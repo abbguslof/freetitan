@@ -3,13 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Local TV</title>
+  <title>FreeTitan</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">Local TV</div>
-    <div class="clock" id="clock">--:--</div>
+    <div class="brand-block">
+      <div class="brand">FreeTitan</div>
+      <div class="credit">created by gulo</div>
+    </div>
+    <div class="datetime">
+      <div class="date" id="date">--</div>
+      <div class="clock" id="clock">--:--</div>
+    </div>
   </header>
 
   <main>
@@ -25,16 +31,21 @@
       </div>
     </section>
 
-    <section class="grid" id="grid" aria-label="Home">
-      <!-- Tiles are rendered from config.json -->
+    <section class="grid" id="grid" aria-label="FreeTitan home">
+      <!-- Tiles are rendered from config.js -->
     </section>
   </main>
 
   <footer class="statusbar">
-    <span id="status">local</span>
+    <span id="status">FreeTitan</span>
     <span id="hint">Arrows move · OK opens · BACK closes</span>
   </footer>
 
+  <p class="browser-ipc-host" aria-hidden="true">
+    <object id="browser_ipc" type="application/browser-ipc"></object>
+  </p>
+
+  <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

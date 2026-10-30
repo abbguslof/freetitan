@@ -1,7 +1,8 @@
 # Local UI PoC
 
-Status: **PLANNED / not yet run.** Do not deploy until you have the USB recovery
-stick and a backup.
+Status: **IN PROGRESS.** The CDP local-page test (E1c) is verified in the
+renderer; E2-E5 have not been run. Do not deploy persistent changes until you
+have the USB recovery stick and a backup.
 
 ## Goal
 
@@ -26,12 +27,19 @@ Use `tools/cdp_probe.py` for a controlled browser test:
 ```bash
 python3 tools/cdp_probe.py --host <TV_IP> version
 python3 tools/cdp_probe.py --host <TV_IP> list
-python3 tools/cdp_probe.py --host <TV_IP> open --url 'data:text/html,<h1>FreeTitan test</h1>' --yes
+python3 tools/cdp_probe.py --host <TV_IP> navigate \
+  --id <target-id> --url 'file:///mtd_rwarea/titanos/mqttv/freetitan/index.html' --yes
+python3 tools/cdp_probe.py --host <TV_IP> screenshot \
+  --id <target-id> --output /tmp/freetitan.png
 ```
 
-Activate the returned target, look at the TV, then close it. If it renders, the
-browser is a viable local-page host; the next step is the local IME test and a
-persistent `/swdl` or `/mtd_apdat/ui/page` path.
+`open` via `/json/new` returns HTTP 500 on this build, even for allowed URLs.
+Use `navigate` on the existing `page_blank` target. The dashboard uses
+`config.js` (a classic script) instead of `fetch()`, so it works from `file://`
+without CORS. The page renders in the browser, but the browser stays on DirectFB
+layer 1 in `BG` state, so the native `idtv` UI remains visible. The next step is
+to foreground `nbrowser` through the app manager (or test the native UI page
+seam in E3), then run the local IME test.
 
 ## E1 result
 
@@ -104,17 +112,30 @@ sed -i '/nvt.app.ini.poc/d' /mtd_rwarea/apdat/customer_env.sh
 
 ## E3: custom UI page
 
-If E2 shows the native UI path:
+**TESTED-NEGATIVE (2026-10-30).** Both UI-page seams were tried:
 
-```sh
-# on the TV
-cp -a /mtd_rwarea/apdat/ui /mtd_rwarea/apdat/ui.bak 2>/dev/null || true
-ls -l /mtd_apdat/ui
-```
+- `/mtd_apdat/ui/page` repointed at a marker: survived cold boot, no change.
+- `/swdl/UI/page` with a minimal marker: the bind mount appeared in `mount`,
+  but no change on the panel.
+- `/swdl/UI/page` with the full stock page plus a cyan banner: bind mount
+  active, banner present in the file, still no banner on the panel. The overlay
+  also broke Home/settings/AirPlay navigation, so it was rolled back.
 
-Start with a **marker** page, not a full replacement. If the native UI loads it,
-expand to a copy of the stock `mframework/webui/PHI/page` with one custom tile.
-Keep the stock page available at the original symlink target for rollback.
+The visible home is `com.tpv.opera/bin/browser.out` (Chromium 122), a child of
+`idtv`, loading `app.titanos.tv`. It is not the native `mframework` page and not
+the `nbrowser` Internet-browser target.
+
+A full `com.tpv.opera` overlay (copied app + modified `run_browser.sh` adding
+`--remote-debugging-port=7001`, bind-mounted via `customer_env.sh`) loaded the
+home once and then went black; the remote did nothing. It was rolled back and
+the UI recovered. Do not repeat that full-app overlay. Safer options:
+
+- an overlayfs with a small upperdir containing only the modified
+  `run_browser.sh` (lowerdir = stock `com.tpv.opera`);
+- app-manager foreground control for `nbrowser` (the Internet browser app);
+- a documented `idtv`/webview URL/config seam for the home.
+
+File-level bind mounts are denied by SELinux; directory bind mounts work.
 
 ## E4: keyboard
 
@@ -141,3 +162,16 @@ mount instead.
 
 Use `tools/capture_evidence.sh` and keep the output in `assets/evidence/`.
 Record the exact manifest diff, the symlink target, and the observed UI.
+
+## 2026-10-30 status update
+
+The stock offline launcher is reachable with the on-device `0x74` trigger and
+accepts remote input. The FreeTitan page is not yet visible: the URL cache is
+output-only, the narrow offline-launcher mount is denied by SELinux, a full
+`com.tpv.opera` overlay black-screens, the native RPC is not browser-reachable,
+and the offline-launcher Browser tile opens a blank `nbrowser`.
+
+Next: Track A+ relabeled overlay, NAM shortcut helper, or native app. Track B is
+blocked by NFSB RSA/verity. See [STATE](../STATE.md),
+[full-access options](../research/08-full-access-options.md), and
+[Track B audit](../research/07-track-b-nfsb.md).

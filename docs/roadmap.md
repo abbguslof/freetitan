@@ -1,5 +1,9 @@
 # Roadmap
 
+The detailed working plan — debloat matrix, local home/input path, network
+policy, and phases — is in [custom-os-plan.md](custom-os-plan.md). This file is
+the short phase summary.
+
 ## Phase 0 — Local UI and keyboard proof (current)
 
 - Map the `idtv`/`nbrowser`/`webui` startup and home selection.

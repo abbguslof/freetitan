@@ -161,6 +161,206 @@ If the page is visible, the browser can render a local page and the local IME
 can be tested. That is a non-persistent proof; the persistent path is still
 `/swdl` or `/mtd_apdat/ui/page`.
 
+## E1c results (2026-10-30): controlled local-page test
+
+The `/json/new` endpoint is closed on this build:
+
+- `open` with a `data:` URL returned HTTP 500.
+- `open` with the allowed
+  `file:///mtd_rwarea/titanos/mqttv/freetitan/index.html` URL also returned
+  HTTP 500.
+
+The fallback works. Driving the existing `page_blank.html` target over WebSocket
+CDP with `Page.navigate` produced `Page.frameNavigated`,
+`Page.domContentEventFired`, and `Page.loadEventFired`. The dashboard was staged
+at `/mtd_rwarea/titanos/mqttv/freetitan/` and rendered at 1920x1080:
+
+- `index.html`, `app.js`, `styles.css`, `config.js`
+- `config.js` is a classic script setting `window.FREETITAN_CONFIG`; it replaced
+  `config.json` because `fetch()` of a sibling file is CORS-blocked under
+  `file://`.
+- The initial `hidden` search panel needed
+  `.search-panel[hidden] { display: none; }`; without it, the author
+  `display: flex` overrode the HTML `hidden` attribute.
+
+A CDP screenshot showed the full tile grid and status `local`. `/json/activate`
+reported `Target activated`, and `Page.bringToFront` returned `{}`, but a human
+check confirmed that the panel still shows the normal TitanOS home. The visible
+home is the cloud `app.titanos.tv` webview, not the `nbrowser` target: on this
+build the `page_blank.html` target belongs to the separate **Internet browser**
+app (`nbrowser`), which is not foreground until that app is launched. The
+dashboard is fine; it is simply in the wrong app/window.
+
+The next test is path B: launch the Internet browser app from the home, then
+navigate its `nbrowser` target to the local page over CDP.
+
+Repeatable commands:
+
+```bash
+python3 tools/cdp_probe.py --host <TV_IP> list
+python3 tools/cdp_probe.py --host <TV_IP> navigate \
+  --id <target-id> --url 'file:///mtd_rwarea/titanos/mqttv/freetitan/index.html' --yes
+python3 tools/cdp_probe.py --host <TV_IP> screenshot \
+  --id <target-id> --output /tmp/freetitan.png
+```
+
+Next: confirm the page on the physical panel. If the browser is backgrounded,
+try `Page.bringToFront` or the browser's own home/launcher path before moving to
+the E4 local-keyboard test.
+
+## E3 results (2026-10-30): `/mtd_apdat/ui/page` symlink is not the native seam
+
+The marker page was staged at `/mtd_rwarea/apdat/ui/page-poc/index.html` and
+`/mtd_apdat/ui/page` was repointed at it. The symlink survived the cold boot and
+the persistent root shell came back. The panel, however, still loaded the stock
+native UI after a long loading state.
+
+This is **TESTED-NEGATIVE** for the `/mtd_apdat/ui/page` symlink on this build.
+`libsocmw.so` contains hardcoded `/mtd_apexe/board/mframework/webui/PHI/page/...`
+paths (and the separate `zeasn.static.page` path), not a lookup through
+`/mtd_apdat/ui/page`. The symlink is not the visible-home selector here.
+
+The symlink was restored to
+`/mtd_apexe/board/mframework/webui/PHI/page`.
+
+## E3b/E3c results (2026-10-30): `/swdl/UI/page` is not the visible home
+
+The vendor-supported overlay was tested twice:
+
+- **E3b:** a minimal marker at `/swdl/UI/page/index.html` was staged. After a
+  cold boot the bind mount existed (`mount` showed `/swdl/UI/page` over
+  `/mtd_apexe/board/mframework/webui/PHI/page`, and the marker was the
+  `index.html` at that path), but the panel still showed the normal TitanOS
+  home.
+- **E3c:** the full stock `mframework/webui/PHI/page` (152 MB, 2,723 files) was
+  copied to `/swdl/UI/page` and given a fixed cyan banner. The bind mount was
+  active and the banner was in the file, but the panel still showed the normal
+  TitanOS home without the banner.
+
+Conclusion: `/swdl/UI/page` replaces the native `mframework` page, but that page
+is **not the visible home** on this build. The visible home is the cloud
+`app.titanos.tv` webview, separate from the `nbrowser` Internet-browser target.
+The full-page overlay also broke Home/settings/AirPlay navigation during the
+test, so the native page is still used by other components even when it is not
+the visible home. The overlay was unmounted and removed, and the panel returned
+to normal after a cold boot.
+
+If the native page must be touched again, use a narrow, single-file overlay and
+verify AirPlay/Home/settings afterward. The more promising local-UI path is the
+Internet browser app (`nbrowser`) or the cloud webview itself, not the
+`mframework` page.
+
+Keep the USB autoroot stick for rollback and do not delete `/swdl/autorun.upg`.
+
+## E3d results (2026-10-30): the visible home is `com.tpv.opera/bin/browser.out`
+
+Process and mount inspection resolved the earlier ambiguity:
+
+- The visible TitanOS home (`app.titanos.tv`) is rendered by
+  `/mtd_apexe/board/com.tpv.opera/bin/browser.out` (Chromium 122), a child of
+  `idtv`. It is not the native `mframework/webui/PHI/page`, and it is not the
+  `nbrowser` Internet-browser app.
+- `nbrowser` (Chrome 124, CDP `:7788`) is the separate **Internet browser** app.
+  Its only page target is `page_blank.html` until that app is launched.
+- `com.tpv.opera/run_browser.sh` defines an `OPTIONS` string containing
+  `--remote-debugging-port=7001`, but never passes `$OPTIONS` to `browser.out`.
+  Port 7001 is therefore closed.
+
+A full `com.tpv.opera` overlay was attempted: copy the 305 MB app to
+`/mtd_rwarea/apdat/ui/opera-app`, add
+`--remote-debugging-port=7001 --remote-debugging-address=0.0.0.0` to
+`run_browser.sh`, and bind-mount the directory over the app path via
+`customer_env.sh`. The directory bind mount itself worked, and the home loaded
+once, but the TV then went black and the remote did nothing. The overlay was
+unmounted, `customer_env.sh` was restored to the root-hook-only line, and the
+UI recovered without a reboot.
+
+Do **not** repeat the full-app overlay. It is too coarse for this UI. A safer
+next test is an overlayfs with a small upperdir containing only the modified
+`run_browser.sh` (lowerdir = the stock `com.tpv.opera`), or app-manager
+foreground control for `nbrowser`. File-level bind mounts are denied by SELinux
+(`mounton`); directory bind mounts work.
+
+Do not use a DNS/TLS hijack of `app.titanos.tv`; the public research documented
+`DP_203` and TLS pinning.
+
+## E4a results (2026-10-30): local page on the panel, input still broken
+
+The local dashboard was loaded in `nbrowser` over CDP and the cloud home was
+removed with a temporary watchdog:
+
+```sh
+while true; do
+  for p in $(pgrep -x browser.out); do kill -9 "$p"; done
+  sleep 0.3
+done
+```
+
+Result: the FreeTitan dashboard was visible on the TV. This is the first real
+UX change. Two blockers remain:
+
+- **Input:** remote keys do not reach `nbrowser`; they still go to `idtv`/the
+  old home. The dashboard is visible but not focused.
+- **Lifecycle:** when the watchdog stopped, `browser.out` was left as a zombie
+  and `idtv` did not relaunch the stock home; a cold boot was required.
+
+The watchdog is a proof only, not a product path. The next step is to make
+`nbrowser` the foreground/focused app through the app manager (NAM
+`CONTROL_PROCESS` / `COM_SwitchOnProcess`), or to load the local page inside the
+existing `browser.out` surface (offline launcher / debug port). A narrow
+overlayfs was tested and is unavailable (`mount -t overlay` returns `No such
+device`). File bind mounts are denied; the full-app overlay is too coarse.
+
+Do not persist the watchdog. Keep `customer_env.sh` root-hook-only until the
+app-manager path is proven.
+
+## E4b results (2026-10-30): URL cache is not the home source
+
+Both `/mtd_rwarea/browser/default_titanlauncher_url.txt` and
+`titanlauncher_dau.txt` were set to
+`file:///mtd_rwarea/titanos/mqttv/freetitan/index.html`, marked immutable with
+`chattr +i`, and the TV was cold booted. The stock cloud home still appeared.
+The files are written at boot (and were restored from backups). They are
+outputs/caches, not the initial home URL source.
+
+A narrow directory bind mount over only
+`browser_dir/pages/offlinelauncher` failed with `Permission denied`; the target
+is `tpvopera_t`, while a directory mount over the whole `com.tpv.opera` root
+was previously allowed. The next implementation is a full `com.tpv.opera`
+overlay using the stock `run_browser.sh` and only the offline-launcher page
+changed, then a trigger (cloud-home block or `BTCTL_CMD_OPEN_OFFLINELAUNCHER`).
+
+The FreeTitan dashboard itself is implemented: wordmark, date/time,
+"created by gulo", 17 tiles, app launch RPC stub, and `browser_ipc` object for
+the offline launcher. Unit tests pass.
+
+## E4c results (2026-10-30): stock offline launcher works; page replacement is blocked
+
+A small ARM preload helper (`tools/open_offline_launcher.c`) sends
+`BTCTL_CMD_OPEN_OFFLINELAUNCHER` (`0x74`) as a 7668-byte message to
+`/brctl_mq`. It opened the **stock offline launcher** on the panel, with no
+Pi-hole or network block. The launcher is local, focused, and accepts remote
+input; it shows the stock app list (TV, Netflix, Prime, Disney+, YouTube,
+Browser, Alexa, Files).
+
+The following page-replacement attempts failed:
+
+- Narrow directory bind mount over only `pages/offlinelauncher`: `Permission
+  denied` (`tpvopera_t` mounton).
+- Full `com.tpv.opera` directory overlay with the stock `run_browser.sh` and
+  only the offline-launcher page replaced: black screen; rolled back.
+- URL cache files set to the local page + `chattr +i`: stock cloud home still
+  booted; the files are outputs.
+- Native RPC `ws://127.0.0.1:28001/jsonrpc`: raw/proxied handshake returns HTTP
+  400 from WebSocket++ 0.8.2; the `nbrowser` page gets `ws-error`. It is not a
+  general browser action bridge.
+- The offline launcher's Browser tile opens `nbrowser` as a blank page; CDP
+  navigation to FreeTitan changes the target but the panel stays blank.
+
+Conclusion: the stock offline launcher is the viable Track A local home. The
+FreeTitan page needs Track B (modified image / native webview app). The stock
+store is the only known Stremio bookmark path.
+
 ## Hypotheses
 
 1. The cloud TitanOS home is loaded by `nbrowser`/`webui`, while `idtv` is the

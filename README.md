@@ -2,7 +2,7 @@
 
 [![Private](https://img.shields.io/badge/repo-private-black.svg)](#)
 [![Phase](https://img.shields.io/badge/phase-0%20local%20UI%2Fkeyboard-blue.svg)](docs/roadmap.md)
-[![Tests](https://img.shields.io/badge/tests-9-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-11-brightgreen.svg)](tests/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **A local-first custom OS layer for Philips Titan OS televisions.**
@@ -23,7 +23,7 @@ a privacy-first network posture.
 | A reversible userspace project. Changes live on `apdat` and `/swdl`; the USB root shell is the recovery path. | A bootloader/eMMC experiment. No rootfs or boot-partition writes in Phase 1. |
 | A place to build the features I actually want: fast local UI, Stremio/Moonlight/AirPlay/HomeKit candidates, Ambilight/Hue, and full local control. | A DNS/TLS hijack of `eu.app.titanos.tv`. The goal is a real local UI, not a brittle interception. |
 
-**Start here:** [Vision](docs/vision.md) · [Architecture](docs/architecture.md) · [Local UI/keyboard spike](docs/research/01-local-ui-and-keyboard.md) · [Recovery](docs/guides/recovery.md) · [Roadmap](docs/roadmap.md)
+**Start here:** [State and handoff](docs/STATE.md) · [Custom OS plan](docs/custom-os-plan.md) · [Full-access options](docs/research/08-full-access-options.md) · [Vision](docs/vision.md) · [Local UI/keyboard spike](docs/research/01-local-ui-and-keyboard.md) · [Recovery](docs/guides/recovery.md) · [Roadmap](docs/roadmap.md)
 
 ---
 
@@ -62,11 +62,15 @@ dependencies.”
 | Persistent root | **Verified** | `customer_env.sh` hook, cold boot without USB |
 | Local UI/keyboard inventory | **Verified (static)** | Native OSK, browser IME, offline launcher, `/swdl` overlay |
 | E1 live state capture | **Verified** | `idtv`, `appmgr`, `weston`, `nbrowser`, `omi_worker` running; `/swdl` 726 MB free |
-| Local UI as primary home | **OPEN** | Phase 0 experiment E2/E3 |
-| Local keyboard in a custom page | **OPEN** | Phase 0 experiment E4 |
-| Dashboard | **Prototype** | `src/dashboard` (static, no external deps) |
-| Deploy/recovery tooling | **Prototype** | `tools/deploy_swdl.py`, `tools/capture_evidence.sh`, `tools/cdp_probe.py` |
+| Local UI as primary home | **OPEN** | The stock offline launcher works and is focused. The FreeTitan page is not yet the visible home; next is a relabeled runtime overlay (Track A+) or a NAM shortcut. Track B is blocked by NFSB RSA. |
+| Local keyboard in a custom page | **OPEN** | The stock offline launcher accepts remote input; a custom page needs Track A+/NAM. |
+| Dashboard | **Prototype** | `src/dashboard` (static, no external deps, `file://` safe); branding/date/credit/app tiles implemented. |
+| Deploy/recovery tooling | **Prototype** | `tools/deploy_swdl.py`, `tools/capture_evidence.sh`, `tools/cdp_probe.py`, `tools/open_offline_launcher.c` |
 | Browser CDP debug port | **Verified** | `:7788` reachable; Chrome 124; native UI + blank browser page target |
+| Local page on panel | **Verified (temporary)** | The dashboard is visible when `nbrowser` is loaded over CDP and the cloud `browser.out` is stopped; remote input does not reach it. |
+| Stock offline launcher + trigger | **Verified** | `0x74` to `/brctl_mq` opens it; local, focused, input works; no Pi-hole needed. |
+| FreeTitan page | **OPEN** | Requires Track A+ relabeled overlay, NAM shortcut, or a native app. |
+| Track B (modified NFSB image) | **BLOCKED** | NFSB SHA-256/verity + RSA-2048; kernel `nfsb_verify`; do not flash. |
 
 ---
 
@@ -82,7 +86,9 @@ The first milestone is deliberately small:
 
 The experiment plan is in
 [`docs/research/01-local-ui-and-keyboard.md`](docs/research/01-local-ui-and-keyboard.md),
-with the live E1 findings and the next steps.
+with the live findings. Current state is in [`docs/STATE.md`](docs/STATE.md);
+the next options, effort/risk/time estimates and recommended sequence are in
+[`docs/research/08-full-access-options.md`](docs/research/08-full-access-options.md).
 
 ---
 
