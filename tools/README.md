@@ -6,6 +6,7 @@
 | `deploy_swdl.py` | workstation | Build/inspect a local UI/config bundle. Does not touch the TV. |
 | `backup_restore.sh` | TV (root) | Back up the small `apdat`/UI state; reset the UI symlink. |
 | `capture_evidence.sh` | TV (root) | Capture a redacted state snapshot for an experiment. |
+| `cdp_probe.py` | workstation | List/control the TV browser's CDP `:7788` discovery endpoints. `open`/`activate`/`close` require `--yes`. |
 | `research/` | workstation | Copies of the public repo's research tools (JointSpace, Ambilight, NVM, EDID, channel maps, staging). |
 
 ## Root recovery

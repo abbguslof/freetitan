@@ -2,7 +2,7 @@
 
 [![Private](https://img.shields.io/badge/repo-private-black.svg)](#)
 [![Phase](https://img.shields.io/badge/phase-0%20local%20UI%2Fkeyboard-blue.svg)](docs/roadmap.md)
-[![Tests](https://img.shields.io/badge/tests-7-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-9-brightgreen.svg)](tests/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **A local-first custom OS layer for Philips Titan OS televisions.**
@@ -65,7 +65,8 @@ dependencies.”
 | Local UI as primary home | **OPEN** | Phase 0 experiment E2/E3 |
 | Local keyboard in a custom page | **OPEN** | Phase 0 experiment E4 |
 | Dashboard | **Prototype** | `src/dashboard` (static, no external deps) |
-| Deploy/recovery tooling | **Prototype** | `tools/deploy_swdl.py`, `tools/capture_evidence.sh` |
+| Deploy/recovery tooling | **Prototype** | `tools/deploy_swdl.py`, `tools/capture_evidence.sh`, `tools/cdp_probe.py` |
+| Browser CDP debug port | **Verified** | `:7788` reachable; Chrome 124; native UI + blank browser page target |
 
 ---
 
@@ -122,5 +123,5 @@ python3 -m pip install -r requirements.txt
 python3 -m unittest discover tests
 ```
 
-The tests cover dashboard config safety and the `/swdl` bundle builder. Hardware
+The tests cover dashboard config safety, the `/swdl` bundle builder, and the CDP helper. Hardware
 steps are documented, not faked.

@@ -108,6 +108,59 @@ cat /proc/984/cmdline | tr '\0' ' '; echo
 Do not delete `/swdl/autorun.upg`; it is a vendor update payload. Use
 `/mtd_rwarea` for the local page and keep `/swdl` for small overlays.
 
+
+## E1b results (2026-10-30)
+
+- `/mtd_apexe/board/com.zeasn.framework` **does not exist** on the live TV. The
+  `zeasn.static.page` symlink is dangling; the native `mframework` page is the
+  real UI page.
+- Native OSK files exist: `pages/oskb/oskb.js` (143,970 bytes) and
+  `oskb_number.js` (53,544 bytes).
+- `idtv` command line is just `idtv`; `nbrowser` runs with
+  `--remote-debugging-port=7788` and
+  `--browser_home=/mtd_rwarea/browser_home`.
+- `/mtd_rwarea/browser_home/config.json` contains a `DeviceToken` and
+  `ProductInstanceId`; **redact them** in any log. Do not commit that file.
+- `browser.log` is absent; the browser log path is not `/tmp/browser.log` on
+  this boot.
+- Weston: 3840x2160 panel, current 1920x1080, `nvt_shell.so`, and no input
+  devices (`--continue-without-input`).
+
+### CDP on `:7788`
+
+The browser's DevTools endpoint is reachable from the LAN:
+
+```text
+GET http://<TV_IP>:7788/json/version
+  Browser: Chrome/124.0.6367.119
+  OMI: 4.25.0.64.Tango7.129
+GET http://<TV_IP>:7788/json/list
+  target: page_blank.html
+  url: file:///mtd_apexe/board/com.nvt.opera/browser_dir/pages/misc/page_blank.html
+```
+
+Only a blank browser page target was present while the native `idtv` UI was
+running. This suggests the native UI may be the actual foreground and the cloud
+browser is idle/background. Confirm on screen, then test CDP navigation.
+
+```
+# read-only
+python3 tools/cdp_probe.py --host <TV_IP> version
+python3 tools/cdp_probe.py --host <TV_IP> list
+
+# controlled UI test (changes TV state; use --yes)
+python3 tools/cdp_probe.py --host <TV_IP> open \
+  --url 'data:text/html,<h1>FreeTitan local UI test</h1>' --yes
+# then activate the new target id from the JSON response
+python3 tools/cdp_probe.py --host <TV_IP> activate --id <target-id> --yes
+# close it afterwards
+python3 tools/cdp_probe.py --host <TV_IP> close --id <target-id> --yes
+```
+
+If the page is visible, the browser can render a local page and the local IME
+can be tested. That is a non-persistent proof; the persistent path is still
+`/swdl` or `/mtd_apdat/ui/page`.
+
 ## Hypotheses
 
 1. The cloud TitanOS home is loaded by `nbrowser`/`webui`, while `idtv` is the

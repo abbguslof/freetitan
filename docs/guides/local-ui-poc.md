@@ -12,6 +12,27 @@ Prove one of these paths:
 - **C:** a small local page on `apdat` loads in the native UI with the native OSK.
 
 
+
+## E1b + CDP result
+
+- `com.zeasn.framework` is missing; the Zeasn symlink is dangling. Ignore it.
+- The native OSK exists (`oskb.js`, `oskb_number.js`).
+- `nbrowser` has a blank page target and CDP on `:7788`; the native `idtv` UI is
+  likely the foreground.
+- `browser_home/config.json` contains a device token; do not copy it.
+
+Use `tools/cdp_probe.py` for a controlled browser test:
+
+```bash
+python3 tools/cdp_probe.py --host <TV_IP> version
+python3 tools/cdp_probe.py --host <TV_IP> list
+python3 tools/cdp_probe.py --host <TV_IP> open --url 'data:text/html,<h1>FreeTitan test</h1>' --yes
+```
+
+Activate the returned target, look at the TV, then close it. If it renders, the
+browser is a viable local-page host; the next step is the local IME test and a
+persistent `/swdl` or `/mtd_apdat/ui/page` path.
+
 ## E1 result
 
 E1 was run on 2026-10-30. Both `idtv`/`framework-daemon` and
