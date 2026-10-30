@@ -44,7 +44,7 @@ BASE=/mtd_rwarea/apdat
 cp /tmp/nvt.app.ini "$BASE/nvt.app.ini"
 # append a bind mount before appmgr: customer_env.sh is sourced earlier
 grep -q 'nvt.app.ini.poc' "$BASE/customer_env.sh" 2>/dev/null || \
-  printf '\n[ -f /mtd_rwarea/apdat/nvt.app.ini ] && mount --bind /mtd_rwarea/apdat/nvt.app.ini /mtd_apexe/board/data/nvt.app.ini\n' >> "$BASE/customer_env.sh"
+  printf '\n[ -f /mtd_rwarea/apdat/nvt.app.ini ] && mount --bind /mtd_rwarea/apdat/nvt.app.ini /mtd_apexe/board/data/nvt.app.ini # nvt.app.ini.poc\n' >> "$BASE/customer_env.sh"
 ```
 
 Cold boot. Observe:
