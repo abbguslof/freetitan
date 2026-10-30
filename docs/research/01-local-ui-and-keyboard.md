@@ -73,6 +73,41 @@ read-only application partition:
 injection point. `customer_env.sh` is sourced earlier and can add a small bind
 mount (for example a custom `nvt.app.ini` or a UI page) before `appmgr` starts.
 
+
+## E1 results (2026-10-30)
+
+Read-only capture from the TV root shell:
+
+| Observation | Result |
+| :--- | :--- |
+| `/mtd_apdat/ui/page` | symlink to `/mtd_apexe/board/mframework/webui/PHI/page` |
+| `/mtd_apdat/ui/zeasn.static.page` | symlink to `/mtd_apexe/board/com.zeasn.framework/PHI/zeasn.static.page` |
+| `/swdl` | 1.7 GB, 876 MB used, **726 MB free**; contains `autorun.upg` (917 MB), `autorun_size.txt`, `autorun_version.txt`, `rdl/` |
+| `/mtd_rwarea` | 1.8 GB, 63 MB used, **1.6 GB free** |
+| Processes | `idtv` (PID 539), `appmgr` (511), `weston` (971), `nbrowser` (984), `omi_worker` (1152/1155) |
+| Mounts | `mtd_apexe` and `apexe_ext` ro; `sw_dl` and `apdat` rw |
+| `:2323` | listener present (persistent hook) |
+
+Both the native stack (`idtv`/`framework-daemon`) and the Opera/Chromium stack
+(`nbrowser`/`omi_worker`) are running. The UI symlink currently points at the
+native `mframework` page, while a second symlink points at the Zeasn page. The
+next question is which window is actually foreground and whether the Zeasn page
+exists on the live `ap0`.
+
+### E1b (read-only follow-up)
+
+```sh
+ls -la /mtd_apexe/board/com.zeasn.framework 2>&1
+readlink -f /mtd_apdat/ui/zeasn.static.page
+ls -la /mtd_apexe/board/com.zeasn.framework/PHI/zeasn.static.page 2>&1
+ls -la /mtd_apexe/board/mframework/webui/PHI/page/pages/oskb
+cat /proc/539/cmdline | tr '\0' ' '; echo
+cat /proc/984/cmdline | tr '\0' ' '; echo
+```
+
+Do not delete `/swdl/autorun.upg`; it is a vendor update payload. Use
+`/mtd_rwarea` for the local page and keep `/swdl` for small overlays.
+
 ## Hypotheses
 
 1. The cloud TitanOS home is loaded by `nbrowser`/`webui`, while `idtv` is the

@@ -4,7 +4,7 @@
   build, GPLv2. Source: https://sources.debian.org/src/busybox/ and
   https://busybox.net/.
 - `tools/research/` contains sanitized copies of tools from the public
-  `philips-titan-tools` repository (MIT).
+  `philips-titanos-tools` repository (MIT).
 - `samples/` contains small, non-identifying factory samples from the research
   device.
 - Vendor firmware, extracted filesystems, and raw captures are **not** included

@@ -6,7 +6,7 @@ when you are testing; remove it and cold boot for the ephemeral path.
 ## 1. Regain root
 
 ```bash
-cd /path/to/philips-titan-tools
+cd /path/to/philips-titanos-tools
 sudo ./tools/autoroot_usb.py --device /dev/sdX --host <TV_IP>
 ```
 

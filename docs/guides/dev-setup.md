@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - Python 3.9+ on the workstation.
-- The public `philips-titan-tools` repo for the root/USB recovery path.
+- The public `philips-titanos-tools` repo for the root/USB recovery path.
 - A USB autoroot stick and a known-good NVM/EDID backup.
 - The TV's LAN address.
 

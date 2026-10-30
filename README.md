@@ -1,58 +1,89 @@
-# Titan OS Local-First Custom OS (private)
+# FreeTitan
 
-Private research repo for a **local-first enhancement layer** on the Philips
-`55PUS8000/12` (chassis `TPA256E`/`TPN256E`, Novatek `NT72690`, firmware
-`TPA256E_V056.002.236.191`).
+[![Private](https://img.shields.io/badge/repo-private-black.svg)](#)
+[![Phase](https://img.shields.io/badge/phase-0%20local%20UI%2Fkeyboard-blue.svg)](docs/roadmap.md)
+[![Tests](https://img.shields.io/badge/tests-7-brightgreen.svg)](tests/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-The goal is to keep the TV's normal functions and certified media pipeline
-(tuner, HDMI, picture/audio processing, Widevine L1, hardware decode), while
-removing bloat, adding local features, and making the TV private and fast.
+**A local-first custom OS layer for Philips Titan OS televisions.**
 
-This is **not** a full Linux replacement. The stock rootfs is a read-only
-SquashFS inside an RSA/SHA-256 `NFSB` wrapper; replacing it would risk the DRM
-and VPU path. The project uses the writable, vendor-supported seams instead:
-`/mtd_rwarea/apdat/customer_env.sh`, `/swdl`, and the existing local
-`idtv`/Opera UI and keyboard assets.
+FreeTitan keeps the TV's best parts — the panel, tuner, HDMI, picture/audio
+pipeline, Ambilight hardware, Widevine L1, and the Novatek VPU — and replaces
+the cloud-dependent parts with a local UI, a local keyboard, local services, and
+a privacy-first network posture.
 
-## Status
+> **Private project.** This repo is a personal research/build space for an owned
+> `55PUS8000/12` (chassis `TPA256E`/`TPN256E`, Novatek `NT72690`, firmware
+> `TPA256E_V056.002.236.191`). The public research and root path live in
+> [philips-titanos-tools](https://github.com/abbguslof/philips-titanos-tools).
 
-Phase 0: **local UI and keyboard research.** No custom UI is deployed yet. The
-first milestone is a reversible proof that the native local UI and on-screen
-keyboard can replace the cloud launcher without DNS tricks.
-
-The public research repo is
-[`philips-titan-tools`](https://github.com/abbguslof/philips-titan-tools). It
-contains the root path, firmware format, JointSpace/SAM notes, and the verified
-findings. This repo builds on top of it and does not duplicate the vendor
-firmware.
-
-## Project goals
-
-- **Normal TV still works:** tuner, HDMI, picture modes, audio, Ambilight,
-  remote, CEC, Widevine L1, and native streaming apps.
-- **Local-first:** no TitanOS cloud dependency for the home UI, keyboard, or
-  basic control.
-- **Debloat:** remove telemetry, ad auctions, and unnecessary background work.
-- **Features:** local dashboard, input remap, Stremio/Moonlight/AirPlay/HomeKit
-  candidates, Ambilight/Hue tools.
-- **Fast:** small TV-side footprint; no Electron/Go/Node unless necessary.
-- **Private/secure:** block telemetry, keep credentials local, no remote
-  listeners beyond what you explicitly start.
-- **Reversible:** every experiment has a cold-boot/USB recovery path.
-
-## Documentation
-
-| Read this | Why |
+| What this is | What this is not |
 | :--- | :--- |
-| [Docs index](docs/README.md) | All docs and status labels |
-| [Vision](docs/vision.md) | Goals, non-goals, success criteria |
-| [Architecture](docs/architecture.md) | Stock layers, seams, Phase 1 approach |
-| [Local UI and keyboard](docs/research/01-local-ui-and-keyboard.md) | The current research spike |
-| [App framework](docs/research/02-app-framework.md) | `nvt.app.ini`, `idtv`, `nbrowser`, `/swdl` |
-| [Input path](docs/research/03-input-path.md) | Remote keys, native OSK, browser IME |
-| [Recovery](docs/guides/recovery.md) | USB root, persistence removal, `/swdl` restore |
-| [Roadmap](docs/roadmap.md) | Phase 0 -> Phase 3 |
-| [Decisions](docs/decisions/) | Why local-first, why `/swdl`, why no rootfs writes |
+| A local-first enhancement layer on **stock Titan OS**: local home UI, local keyboard, telemetry sink, input remap, and small services. | A full Debian/Arch replacement. That would lose the certified DRM/VPU and picture pipeline. |
+| A reversible userspace project. Changes live on `apdat` and `/swdl`; the USB root shell is the recovery path. | A bootloader/eMMC experiment. No rootfs or boot-partition writes in Phase 1. |
+| A place to build the features I actually want: fast local UI, Stremio/Moonlight/AirPlay/HomeKit candidates, Ambilight/Hue, and full local control. | A DNS/TLS hijack of `eu.app.titanos.tv`. The goal is a real local UI, not a brittle interception. |
+
+**Start here:** [Vision](docs/vision.md) · [Architecture](docs/architecture.md) · [Local UI/keyboard spike](docs/research/01-local-ui-and-keyboard.md) · [Recovery](docs/guides/recovery.md) · [Roadmap](docs/roadmap.md)
+
+---
+
+## Why this is possible
+
+The TV is not a sealed black box. It already ships most of what a local UI needs:
+
+```text
+XBoot -> ATF -> Linux 6.1 (arm64) -> armv7l userspace
+  ├── rootfs (squashfs, ro)
+  ├── ap0  (ro)  idtv / framework-daemon, appmgr, run.sh, mframework UI
+  ├── apext0 (ro) Opera/Chromium, local virtual keyboard, offline launcher
+  └── apdat (rw)  customer_env.sh, persistent root hook
+       └── /swdl (rw) vendor overlay for UI/browser/framework updates
+```
+
+The stock software already contains:
+
+- a native `idtv` launcher and on-screen keyboard (`mframework/webui/PHI/page`);
+- a local browser keyboard (`virtual_keyboard_v2.pak`, `imeui.html`);
+- a local offline launcher (`browser_dir/pages/offlinelauncher`);
+- a writable `/swdl` overlay that `run_custom_impl.sh` bind-mounts at boot;
+- a root persistence hook in `/mtd_rwarea/apdat/customer_env.sh`.
+
+So the job is not “write a keyboard.” It is “make the local UI and local
+keyboard the primary path, keep the stock media stack, and remove the cloud
+dependencies.”
+
+---
+
+## Current status
+
+| Area | Status | Notes |
+| :--- | :--- | :--- |
+| Public research + USB root path | **Verified** | [philips-titanos-tools](https://github.com/abbguslof/philips-titanos-tools) |
+| Persistent root | **Verified** | `customer_env.sh` hook, cold boot without USB |
+| Local UI/keyboard inventory | **Verified (static)** | Native OSK, browser IME, offline launcher, `/swdl` overlay |
+| E1 live state capture | **Verified** | `idtv`, `appmgr`, `weston`, `nbrowser`, `omi_worker` running; `/swdl` 726 MB free |
+| Local UI as primary home | **OPEN** | Phase 0 experiment E2/E3 |
+| Local keyboard in a custom page | **OPEN** | Phase 0 experiment E4 |
+| Dashboard | **Prototype** | `src/dashboard` (static, no external deps) |
+| Deploy/recovery tooling | **Prototype** | `tools/deploy_swdl.py`, `tools/capture_evidence.sh` |
+
+---
+
+## Phase 0: local UI and keyboard first
+
+The first milestone is deliberately small:
+
+1. Determine whether the native `idtv` UI or the browser’s local offline launcher
+   can be the primary home without the cloud app.
+2. Prove the native OSK or browser IME works in a local page.
+3. Keep the stock TV, DRM, and recovery path intact.
+4. Only then build the dashboard and block telemetry.
+
+The experiment plan is in
+[`docs/research/01-local-ui-and-keyboard.md`](docs/research/01-local-ui-and-keyboard.md),
+with the live E1 findings and the next steps.
+
+---
 
 ## Repository layout
 
@@ -64,21 +95,25 @@ firmware.
 │   └── services/         small TV-side services
 ├── tools/                deploy/bundle, recovery, capture, root tooling
 │   └── research/         copies of the public research tools
-├── payloads/             autoroot/persistence payloads (from the public repo)
-├── samples/              small NVM/channel-map test fixtures
+├── payloads/             autoroot/persistence payloads
+├── samples/              small NVM/channel-map fixtures
 ├── tests/                unit tests
 ├── assets/               gitignored: firmware, rootfs, apext0, raw evidence
 └── .github/workflows/    CI
 ```
 
+---
+
 ## Safety
 
-- This repo is private and contains vendor firmware references only under
-  `assets/` (gitignored). Do not publish `assets/`.
+- Private repo. `assets/` contains vendor firmware and raw evidence and is
+  gitignored; do not publish it.
 - Phase 1 does not write to the rootfs, bootloader, or eMMC.
-- Keep the USB autoroot stick and a known-good NVM/EDID backup.
-- Read [SECURITY.md](SECURITY.md) and [recovery](docs/guides/recovery.md) before
-  changing anything on the TV.
+- Keep the USB autoroot stick and a pristine NVM/EDID backup.
+- Every experiment needs a one-line rollback and a cold-boot recovery.
+- Read [SECURITY.md](SECURITY.md) and [recovery](docs/guides/recovery.md) first.
+
+---
 
 ## Tests
 
@@ -86,3 +121,6 @@ firmware.
 python3 -m pip install -r requirements.txt
 python3 -m unittest discover tests
 ```
+
+The tests cover dashboard config safety and the `/swdl` bundle builder. Hardware
+steps are documented, not faked.

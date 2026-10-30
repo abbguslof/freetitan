@@ -11,6 +11,26 @@ Prove one of these paths:
 - **B:** the browser's local `offlinelauncher` + local IME is the home.
 - **C:** a small local page on `apdat` loads in the native UI with the native OSK.
 
+
+## E1 result
+
+E1 was run on 2026-10-30. Both `idtv`/`framework-daemon` and
+`nbrowser`/`omi_worker` are running. `/mtd_apdat/ui/page` points at the native
+`mframework` page; `/mtd_apdat/ui/zeasn.static.page` points at the Zeasn page.
+`/swdl` has 726 MB free and a 917 MB `autorun.upg` that must not be deleted.
+`/mtd_rwarea` has 1.6 GB free; prefer it for a local page.
+
+Run E1b (read-only) before E2:
+
+```sh
+ls -la /mtd_apexe/board/com.zeasn.framework 2>&1
+readlink -f /mtd_apdat/ui/zeasn.static.page
+ls -la /mtd_apexe/board/com.zeasn.framework/PHI/zeasn.static.page 2>&1
+ls -la /mtd_apexe/board/mframework/webui/PHI/page/pages/oskb
+cat /proc/539/cmdline | tr '\0' ' '; echo
+cat /proc/984/cmdline | tr '\0' ' '; echo
+```
+
 ## Before you start
 
 ```sh
