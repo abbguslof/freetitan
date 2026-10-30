@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# Local secrets and generated credentials
+.env
+*.pem
+*.key
+*.crt
+.jointspace_credentials.json
+tools/research/.certs/
+tools/research/*telemetry.json
+
+# Raw research assets (large, device-specific, vendor firmware)
+assets/
+dist/
+*.pkg
+*.zip
+*.sqsh
+*.img
+*.raw
+*.bin
+*.dtb
+*.gz
+networkdump/
+usbdump/
+
+# Keep the known-good payload and small samples tracked
+!payloads/busybox-armhf
+!samples/channel-maps/**/*.bin
+
+# Editor/OS noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~

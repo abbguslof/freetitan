@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local TV</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Local TV</div>
+    <div class="clock" id="clock">--:--</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>What do you want to watch?</h1>
+      <button class="search" id="search-button" type="button">
+        <span id="search-label">Search</span>
+      </button>
+      <div class="search-panel" id="search-panel" hidden>
+        <input id="search-input" type="text" autocomplete="off" spellcheck="false"
+               placeholder="Type with the TV keyboard">
+        <div class="search-hint">Press BACK to close</div>
+      </div>
+    </section>
+
+    <section class="grid" id="grid" aria-label="Home">
+      <!-- Tiles are rendered from config.json -->
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span id="status">local</span>
+    <span id="hint">Arrows move · OK opens · BACK closes</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

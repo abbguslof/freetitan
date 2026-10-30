@@ -1,0 +1,20 @@
+{
+  "name": "Local TV",
+  "version": "0.1.0",
+  "tiles": [
+    {"id": "watch-tv", "label": "Watch TV", "action": "input.tv"},
+    {"id": "hdmi1", "label": "HDMI 1", "action": "input.hdmi1"},
+    {"id": "hdmi2", "label": "HDMI 2", "action": "input.hdmi2"},
+    {"id": "hdmi3", "label": "HDMI 3", "action": "input.hdmi3"},
+    {"id": "hdmi4", "label": "HDMI 4", "action": "input.hdmi4"},
+    {"id": "sources", "label": "Sources", "action": "ui.sources"},
+    {"id": "settings", "label": "Settings", "action": "ui.settings"},
+    {"id": "apps", "label": "Apps", "action": "ui.apps"},
+    {"id": "ambilight", "label": "Ambilight", "action": "ui.ambilight"},
+    {"id": "system", "label": "System", "action": "ui.system"}
+  ],
+  "search": {
+    "label": "Search",
+    "placeholder": "Type with the TV keyboard"
+  }
+}
