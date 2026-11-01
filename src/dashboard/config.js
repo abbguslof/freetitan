@@ -1,13 +1,14 @@
 window.FREETITAN_CONFIG = {
   "name": "FreeTitan",
-  "version": "0.1.0",
+  "version": "0.1.9",
   "tiles": [
+    {"id": "search", "label": "Search", "action": "ui.search"},
     {"id": "watch-tv", "label": "Watch TV", "action": "input.tv"},
     {"id": "hdmi1", "label": "HDMI 1", "action": "input.hdmi1"},
     {"id": "hdmi2", "label": "HDMI 2", "action": "input.hdmi2"},
     {"id": "hdmi3", "label": "HDMI 3", "action": "input.hdmi3"},
     {"id": "hdmi4", "label": "HDMI 4", "action": "input.hdmi4"},
-    {"id": "apps", "label": "Apps", "action": "ui.apps"},
+    {"id": "epg", "label": "TV Guide", "action": "ui.epg"},
     {"id": "browser", "label": "Browser", "action": "app.browser"},
     {"id": "stremio", "label": "Stremio", "action": "app.stremio"},
     {"id": "netflix", "label": "Netflix", "action": "app.netflix"},
@@ -21,34 +22,13 @@ window.FREETITAN_CONFIG = {
     {"id": "system", "label": "System", "action": "ui.system"}
   ],
   "apps": {
-    "app.browser": {
-      "method": "setup.system.apps.openNetBrowser",
-      "params": {"url": "about:blank", "postdata": ""}
-    },
-    "app.stremio": {
-      "method": "setup.system.mqtt.open.app",
-      "params": {"appName": "generic", "url": "https://web.stremio.com/", "is_fvp_app": false}
-    },
-    "app.netflix": {
-      "method": "setup.system.mqtt.open.app",
-      "params": {"appName": "Netflix", "url": "", "is_fvp_app": false}
-    },
-    "app.prime": {
-      "method": "setup.system.mqtt.open.app",
-      "params": {"appName": "Prime_video", "url": "", "is_fvp_app": false}
-    },
-    "app.disney": {
-      "method": "setup.system.mqtt.open.app",
-      "params": {"appName": "Disney", "url": "", "is_fvp_app": false}
-    },
-    "app.youtube": {
-      "method": "setup.system.mqtt.open.app",
-      "params": {"appName": "Youtube", "url": "", "is_fvp_app": false}
-    },
-    "app.spotify": {
-      "method": "setup.system.mqtt.open.app",
-      "params": {"appName": "Spotify", "url": "", "is_fvp_app": false}
-    }
+    "app.browser": {"local": "GotoOpenInternet", "args": []},
+    "app.stremio": {"local": "GotoOpenInternet", "args": []},
+    "app.netflix": {"local": "GotoNetflix", "args": ["localfunction:gotonetflix", "favorite_apps"]},
+    "app.prime": {"local": "GotoAIV", "args": ["localfunction:gotoaiv"]},
+    "app.disney": {"local": "GotoDisney", "args": ["localfunction:gotodisney", "favorite_apps"]},
+    "app.youtube": {"local": "GotoYoutube", "args": ["https://www.youtube.com/tv?launch=menu?launch=menu", "favorite_apps"]},
+    "app.spotify": {"local": "loadApp", "name": "Spotify"}
   },
   "search": {
     "label": "Search",

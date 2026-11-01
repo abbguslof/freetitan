@@ -4,23 +4,30 @@ The detailed working plan — debloat matrix, local home/input path, network
 policy, and phases — is in [custom-os-plan.md](custom-os-plan.md). This file is
 the short phase summary.
 
-## Phase 0 — Local UI and keyboard proof (current)
+## Phase 0 — Local UI and keyboard proof (verified 2026-10-31)
 
-- Map the `idtv`/`nbrowser`/`webui` startup and home selection.
-- Prove the native OSK or the browser's local IME in a local page.
-- Decide between the native `idtv` launcher, the browser `offlinelauncher`, and
-  a small local page.
-- Build a deploy/restore script for `/swdl` and `customer_env.sh`.
-- Exit criteria: local UI + local keyboard on screen, no DNS/TitanOS hijack,
-  recovery verified.
+- [DONE] Mapped `idtv`/`nbrowser`/`webui` startup and home selection.
+- [DONE] Local UI: FreeTitan in the stock offline launcher via the `/swdl`
+  app copy; boot trigger; remote input works.
+- [OPEN] Local keyboard/OSK in a local text field.
+- [DONE] Deploy/restore tooling: `tools/opera_overlay.sh`,
+  `tools/freetitan_boot.sh`.
+- Exit criteria: local UI works; keyboard and the cloud-home removal remain.
 
 ## Phase 1 — Stable local TV
 
-- Local dashboard/home with Watch TV, HDMI, Sources, Settings, Apps.
-- Telemetry/ad sink that does not break the local UI.
-- Input remap for sponsored keys.
-- Service supervisor and boot log.
-- Persistent root and recovery drill.
+- [DONE] Cloud home blocked at the Pi-hole; FreeTitan opens at boot.
+- [OPEN] Home still shows the ~2-minute cloud retry before FreeTitan. Set the
+  Pi-hole blocking mode to NXDOMAIN/fast-fail or extend the loading watcher.
+- [DONE] Local dashboard/home with Watch TV, HDMI/Sources, Settings, Apps, and
+  streaming apps; the native bridge was tested.
+- [DONE] Debloat via the appmgr data seam (`/swdl/data` custom `nvt.app.ini`);
+  voice supervisor; update payload/DB renamed or removed.
+- [OPEN] Local keyboard (the `nbrowser` IME assets are not triggered; native
+  app/IME protocol next) and the local app manager.
+- [DONE] Telemetry/ACR/voice app flags disabled through the custom manifest.
+- [OPEN] Input remap for sponsored keys; Settings page cleanup.
+- [DONE] Service supervisor/boot log and persistent root.
 - Exit: acceptance criteria in [vision](vision.md).
 
 ## Phase 2 — Media and companions

@@ -11,11 +11,18 @@ Status labels:
 
 | Document | Status | Contents |
 | :--- | :--- | :--- |
+| [Full-control report](FULL-CONTROL-REPORT.md) | **HANDOFF** | Firmware, boot, cloud TitanOS, keyboard, SELinux, kernel, limits, and cloud-free options. |
 | [State and handoff](STATE.md) | **HANDOFF** | Current TV/repo state, backups, findings, next actions, recovery. |
 | [Custom OS plan](custom-os-plan.md) | **PLAN** | Debloat/removal strategy, local home, input path, network allowlist, phased roadmap. |
 | [Vision](vision.md) | — | Goals, non-goals, acceptance criteria. |
 | [Architecture](architecture.md) | — | Stock layers, seams, Phase 1 approach. |
 | [Roadmap](roadmap.md) | — | Phase 0 -> Phase 3. |
+
+## Design
+
+| Document | Status | Contents |
+| :--- | :--- | :--- |
+| [Dashboard design](dashboard-design.md) | **PLANNED** | Approved Cinema look, design tokens, screen anatomy, panel patterns, Settings blueprint. |
 
 ## Research
 

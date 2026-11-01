@@ -1,0 +1,67 @@
+.v-split .home::before {
+  content: "";
+  position: absolute;
+  inset: 0 1280px 0 0;
+  z-index: 1;
+  background: var(--ink);
+  border-right: 1px solid var(--line);
+}
+
+.v-split .brand {
+  min-width: 0;
+}
+
+.v-split .titleblock {
+  left: var(--pad-x);
+  bottom: 150px;
+  width: 500px;
+}
+
+.v-split .title {
+  font-size: 88px;
+}
+
+.v-split .copy-idle .title {
+  font-size: 100px;
+}
+
+.v-split .subtitle {
+  font-size: 21px;
+}
+
+.v-split .dock {
+  left: auto;
+  right: var(--pad-x);
+  transform: scale(var(--dock-scale));
+}
+
+.v-split .allapps::before {
+  content: "";
+  position: absolute;
+  inset: 0 1280px 0 0;
+  z-index: 0;
+  background: var(--ink);
+  border-right: 1px solid var(--line);
+}
+
+.v-split .allapps-head {
+  top: 206px;
+  left: var(--pad-x);
+}
+
+.v-split .allapps-grid {
+  top: 190px;
+  left: 740px;
+  right: var(--pad-x);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 32px 20px;
+}
+
+.v-split .allapps-back {
+  left: var(--pad-x);
+  bottom: 54px;
+}
+
+.v-split .wallpaper {
+  inset: 0 0 0 640px;
+}

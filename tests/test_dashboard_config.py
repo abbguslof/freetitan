@@ -44,6 +44,18 @@ class TestDashboardConfig(unittest.TestCase):
         self.assertIn("app.js", html)
         self.assertIn("styles.css", html)
 
+    def test_local_keyboard_is_present(self):
+        html = (DASHBOARD / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="keyboard"', html)
+        self.assertIn('data-key="backspace"', html)
+        self.assertIn('data-key="space"', html)
+        self.assertIn('data-key="close"', html)
+
+        app = (DASHBOARD / "app.js").read_text(encoding="utf-8")
+        self.assertIn("activateKey", app)
+        self.assertIn("moveKey", app)
+        self.assertNotIn("start-ime", app)
+
     def test_no_external_runtime_dependencies(self):
         html = (DASHBOARD / "index.html").read_text(encoding="utf-8")
         for match in re.finditer(r'(?:src|href)="([^"]+)"', html):

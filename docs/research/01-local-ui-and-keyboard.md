@@ -3,6 +3,13 @@
 Status: **VERIFIED (static)** for the components; **OPEN** for which UI path can
 become the primary home. This is the Phase 0 spike.
 
+**Update 2026-11-01 (root cause):** the keyboard assets are local, but the stock home/search and input
+bootstrap are cloud-gated. Blocking `titanos.tv` in Pi-hole removes both the
+home search and browser keyboard; unblocking restores them. A stock A/B boot confirmed this
+independent of FreeTitan, seloff, and USB. The FreeTitan dashboard's D-pad
+keyboard is local, but dashboard-only. The historical native-IME investigation
+below is unchanged.
+
 ## What is already local
 
 The TV is not a blank Chromium kiosk. It ships three relevant UI/keyboard paths.

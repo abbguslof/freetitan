@@ -36,6 +36,26 @@ The `/swdl` overlay is vendor-supported: `run_custom_impl.sh` bind-mounts
 read-only application partition. `customer_env.sh` is sourced even earlier and
 can add a small bind mount before `appmgr` starts.
 
+## Verified runtime overlay (2026-10-31)
+
+A full copy of `com.tpv.opera` at `/swdl/com.tpv.opera` is bind-mounted over the
+live app by `run_custom_impl.sh` at boot. The copy's label scheme is:
+
+- directories `idtv_data_t`
+- regular files `default_t`
+- executables `tpvopera_exec_t` (`bin/browser.out`, `browser_env.sh`,
+  `run_browser.sh`, `setup_fontconfig.sh`, `setup_sandbox.sh`)
+- symlinks `default_t`
+
+`/mtd_rwarea` cannot host this copy: `run.sh` runs `restorecon -RF /mtd_rwarea`
+after `customer_env.sh`, which resets the labels. `/swdl` is not relabeled.
+
+The FreeTitan page is installed in the copy's
+`browser_dir/pages/offlinelauncher` slot. `freetitan_boot.sh` sends `0x74` to
+`/brctl_mq` after `browser.out` starts, opening the local dashboard. The
+dashboard uses the stock offline-launcher native bridge; the visible cloud
+`browser.out` surface remains behind it.
+
 ## Phase 1 approach
 
 1. **Prove the local UI/keyboard path.**

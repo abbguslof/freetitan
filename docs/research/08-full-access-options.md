@@ -1,32 +1,86 @@
 # Full-access options and next steps
 
-Status: **ASSESSMENT / PLAN** (2026-10-30). No signed image was modified.
+Status: **ASSESSMENT / PLAN** (updated 2026-10-31). No signed image was
+modified.
+
+## Verified update 2026-10-31
+
+Track A+ is **verified**. The working path is a copy of `com.tpv.opera` at
+`/swdl/com.tpv.opera`; the vendor `run_custom_impl.sh` mounts it at boot.
+Labels: directories `idtv_data_t`, regular files `default_t`, executables
+`tpvopera_exec_t`, symlinks `default_t`. The `/mtd_rwarea` overlay fails because
+`run.sh` runs `restorecon -RF /mtd_rwarea` after `customer_env.sh`.
+
+The FreeTitan page is installed in the offline-launcher slot and opened by a
+one-shot boot trigger (`freetitan_boot.sh`, `0x74`). The dashboard is visible,
+remote input works, and Settings/Netflix/Watch TV were tested through the stock
+native bridge. The local Pi-hole denies `app.titanos.tv` and
+`eu.app.titanos.tv`; boot shows FreeTitan, and Home falls back to it after a
+brief load. The blocked `ui/page` shell is blank. Next: local keyboard/search,
+the blank-shell polish, and the local app manager. SELinux stays Enforcing.
+
+## Debloat and keyboard update (2026-10-31, evening)
+
+- The appmgr binary bind mount is denied by SELinux (`appmgr_t` mounton), even
+  from `/swdl` with an `unlabeled_t` root. The working debloat seam is a data
+  directory bind mount: `/swdl/data` over `/mtd_apexe/board/data`; the stock
+  appmgr reads the custom `nvt.app.ini`. Disabled `det`, `cul`, `xtv`, `poss`,
+  `sambatv`, `apvr`, HbbTV/opapp, `cpumonitor`, `dabservice`, `dialserver`,
+  `p2pmgr`, `wfdapp`, `uhttpd`, `youtubekids`, `upgrade_airserver`. The voice
+  supervisor stops the Alexa/Google/iot children.
+- Update prompt: `/swdl/autorun.*` renamed `.bak`; `NetUpdate_DB` removed at
+  boot; `poss`/`upgrade_airserver` disabled.
+- Home: the Pi-hole blocks the cloud home; `freetitan_home.sh` watches the
+  webui focus, but Home still shows a ~2-minute cloud retry. The next fix is
+  the Pi-hole NXDOMAIN/fast-fail mode or a loading-window watcher.
+- Keyboard: the main `com.tpv.opera` has no IME; `com.nvt.opera` has
+  `browser_ui/imeui.html` + `virtual_keyboard_v2.pak`; FreeTitan renders in
+  `nbrowser` over CDP, but page input, `start-ime`, `loadLocalUI('osk')`,
+  `--enable-virtual-keyboard`, `--ime-mode`, and `IME_VIRTUAL_KEYBOARD` did not
+  open the native IME. The `/swdl/com.nvt.opera` flag test also broke Settings
+  and was rolled back. The next path is a native webview app or the
+  IME/`omi_platform` protocol.
+- SELinux stays Enforcing.
 
 ## Goal
 
 A full FreeTitan experience: local dashboard/home, local apps and keyboard, no
 cloud home/ads/ACR/telemetry, preserved DRM/VPU/picture pipeline, and as much
-filesystem control as possible. The short answer: this is achievable without
-cracking secure boot, but the page/input host is still unsolved.
+filesystem control as possible. The page/input host is now solved; the
+cloud-home removal and app manager remain.
 
 ## What is already known
 
 - We have root and a persistent root shell; read access to the whole running
   filesystem.
-- The visible home is `com.tpv.opera/bin/browser.out` (cloud
-  `app.titanos.tv`), not the native `mframework` page.
-- `nbrowser` is a separate browser; its CDP target can render FreeTitan, but the
-  visible browser page and CDP target do not match (blank page).
+- The visible home is `com.tpv.opera/bin/browser.out`; the Pi-hole blocks the
+  cloud `app.titanos.tv`, so the browser shows the `ui/page` blank/loading shell
+  and the `0x74` offline launcher supplies FreeTitan.
+- `nbrowser` is a separate browser; its CDP target renders the FreeTitan page
+  (screenshot verified), but page input/`start-ime`/`loadLocalUI('osk')` do not
+  open its local IME.
 - The stock offline launcher is local, focused, and accepts remote input. A
   small ARM preload helper sends `0x74` to `/brctl_mq` and opens it without
   Pi-hole or a network block.
-- The FreeTitan dashboard code is implemented and tested; it is staged on the
-  TV but not visible.
+- A full `com.tpv.opera` copy on `/swdl` is bind-mounted by the vendor
+  `run_custom_impl.sh` and works with the directory/file/executable labels
+  above. The FreeTitan page is installed in the offline-launcher slot and is
+  visible with working remote input.
+- The FreeTitan dashboard uses the stock native bridge (`loadLocalUI`,
+  `GotoOpenInternet`, `GotoNetflix`, `GotoYoutube`, `GotoDisney`, `GotoAIV`,
+  `loadApp`); Settings, Netflix, and Watch TV were tested.
+- Debloat uses `/swdl/data` over `/mtd_apexe/board/data`; the stock appmgr
+  reads the custom `nvt.app.ini`; the appmgr binary mount is denied by SELinux.
+- The appmgr children `det`/`cul`/`xtv`/`poss`/`sambatv`/`apvr`/HbbTV/etc. are
+  gone; the voice supervisor stops Alexa/Google/iot; `autorun.*`/
+  `NetUpdate_DB` are renamed/removed.
+- Home still shows a ~2-minute cloud retry; the Home watcher is a prototype;
+  Pi-hole NXDOMAIN/fast-fail is the next fix.
 - The native URL cache files are outputs; a narrow offline-launcher bind mount
-  is denied by SELinux; a full `com.tpv.opera` overlay with the stock
-  `run_browser.sh` and only the page changed black-screens.
+  is denied by SELinux; a full copy under `/mtd_rwarea` is reset by the boot
+  `restorecon -RF /mtd_rwarea`. Use `/swdl`.
 - The native RPC at `28001` returns HTTP 400 to a raw/proxied WebSocket and
-  `ws-error` from `nbrowser`.
+  `ws-error` from `nbrowser`; it is not the page bridge.
 - Track B (modified `apext0`/`apexe_ext`) is blocked by NFSB SHA-256/verity +
   RSA-2048. The active slot is `p35`; `p33` is an identical backup; both raw
   slots are backed up on `apdat`. The stored kernel image is obfuscated and the
@@ -50,22 +104,21 @@ the USB stick, the root hook, and the raw `apexe_ext` backups available.
 - **Outcome:** real local home, input works, but stock launcher UI and stock app
   tiles. Stremio remains a store bookmark.
 
-### Track A+ — relabeled runtime overlay (recommended first)
+### Track A+ — `/swdl` runtime overlay (VERIFIED 2026-10-31)
 
-- **Why:** the previous full-app overlay black-screened while the app files in
-  the copy were `idtv_data_t` and the live app uses `tpvopera_t` /
-  `tpvopera_exec_t`. The failure may be SELinux labels, not the overlay itself.
-- **How:** copy the stock `com.tpv.opera` app to `apdat`; relabel the copy with
-  `chcon --reference` from the live app, per file; bind-mount the directory over
-  `/mtd_apexe/board/com.tpv.opera`; cold boot with **no page change** first. If
-  the stock UI works, replace only the offline-launcher page with FreeTitan and
-  use the `0x74` trigger.
-- **Effort:** 2-5 days to prove/reject; 1-2 additional days for the page;
-  1-2 weeks to stabilize the local home/action bridge.
-- **Risk:** medium (black screen; recoverable via cold boot/root shell; no
-  signed image writes).
-- **Outcome:** FreeTitan page without secure-boot changes; signed `apext0`
-  stays untouched; DRM/VPU preserved.
+- **Status: verified.** Copy `com.tpv.opera` to `/swdl/com.tpv.opera`; the
+  vendor boot script mounts it. Label dirs `idtv_data_t`, files `default_t`,
+  execs `tpvopera_exec_t`, symlinks `default_t`. Do not use `/mtd_rwarea`
+  because `run.sh` runs `restorecon -RF /mtd_rwarea` after `customer_env.sh`.
+- **How:** `tools/opera_overlay.sh stage` (while not mounted), `page`, `verify`;
+  the boot trigger `freetitan_boot.sh` sends `0x74`;
+  `tools/opera_overlay.sh trigger` opens it manually.
+- **Outcome:** stock UI loads with `browser.out` as `tpvopera_t`; the FreeTitan
+  offline launcher is visible, input works, and the native action bridge works.
+  The Pi-hole blocks the cloud home; Home falls back to FreeTitan after a brief
+  load. The blocked `ui/page` shell is blank.
+- **Next:** local keyboard/search and the blank-shell polish, then the local
+  app manager.
 
 ### Track A++ — NAM/appmgr shortcut helper
 
@@ -122,29 +175,34 @@ control is the runtime overlay/native-app path, not modifying the signed image.
 - **Outcome:** Stremio available, but the no-store/ad-free goal is compromised.
   Capture the exact Stremio URL if possible.
 
-## Recommended sequence
+## Recommended sequence (updated)
 
-1. **Track A+ relabeled stock overlay.** Copy stock app, relabel to the live
-   `tpvopera_t`/`tpvopera_exec_t` contexts, bind-mount, cold boot stock-copy
-   test. This answers whether the black screen was labels.
-2. If the stock copy works, put FreeTitan in the copied offline-launcher page
-   and use `0x74`; test remote input.
-3. If Track A+ fails, build the **NAM shortcut helper** to launch `nbrowser`
-   with a URL and foreground it.
-4. If both fail, ship **Track A** (stock offline launcher + curated app list)
-   while continuing the native-app/overlay research.
-5. Only then build the full experience: local home, action bridge, app manager,
-   network policy, companions, and Stremio.
+1. [DONE] Track A+ via `/swdl/com.tpv.opera`: stock UI works, FreeTitan page
+   visible, input works, boot trigger opens it.
+2. [DONE] Action bridge via the stock offline-launcher native API; Settings,
+   Netflix, and Watch TV tested.
+3. [DONE] Cloud home blocked at the Pi-hole (`app.titanos.tv` and
+   `eu.app.titanos.tv`); boot shows FreeTitan, Home falls back to it after a
+   brief load. The blocked `ui/page` shell is blank.
+4. [DONE] Debloat via the appmgr data seam (`/swdl/data` custom
+   `nvt.app.ini`); voice supervisor; update payload/DB renamed or removed.
+5. [NEXT] Fix the ~2-minute Home cloud retry (Pi-hole NXDOMAIN/fast-fail);
+   pursue the native keyboard (`nbrowser` IME/native webview); customize
+   Settings via `/swdl/UI/page`; then the local app manager and broader network
+   policy. Stremio is a web app/bookmark until a local app path exists.
+6. Keep Track B blocked. Do not flash. Do not disable SELinux.
 
 Estimated full experience: **3-6 weeks** via Track A+ / NAM, preserving DRM.
 Track B/kernel cracking is not on the critical path and may never be needed.
 
 ## Open questions
 
-- Can `chcon --reference` relabel an `apdat` copy to `tpvopera_t` /
-  `tpvopera_exec_t` under enforcing SELinux?
-- Was the full-app overlay black screen caused by labels, ownership, or the
-  copy itself?
+- **Answered:** `chcon` to `tpvopera_t` on directories is denied, and
+  `restorecon -RF /mtd_rwarea` resets an `apdat` copy. The working `/swdl`
+  scheme uses `idtv_data_t` directories, `default_t` files, and
+  `tpvopera_exec_t` executables.
+- **Answered:** the earlier black screen was the label reset (especially the
+  executable entrypoint), not ownership or file content.
 - Can the appmgr/Nam shortcut launch `nbrowser` with a URI and give it focus?
 - Can the native RPC at `28001` be reached by a native UI process only?
 - Exact Stremio store URL; whether the store bookmark can be extracted.

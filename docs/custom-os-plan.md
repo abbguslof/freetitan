@@ -14,6 +14,41 @@ The short version:
 > allowlist for the few services that genuinely need the internet. The only
 > install surface is a local app manager; the stock cloud store is removed.
 
+## Update 2026-10-31 — Track A+ verified
+
+The runtime app copy works through the vendor `/swdl` seam, not `apdat`:
+
+- `com.tpv.opera` is copied to `/swdl/com.tpv.opera`; the stock
+  `run_custom_impl.sh` mounts it over the live app at boot.
+- Label scheme: directories `idtv_data_t`, regular files `default_t`,
+  executables `tpvopera_exec_t`, symlinks `default_t`. The `/mtd_rwarea`
+  overlay is dead because `run.sh` runs `restorecon -RF /mtd_rwarea` after
+  `customer_env.sh`.
+- The FreeTitan dashboard is in the offline-launcher slot. A one-shot boot
+  trigger (`freetitan_boot.sh`, `0x74` to `/brctl_mq`) opens it after
+  `browser.out` starts. The dashboard is visible and the remote moves focus.
+- The action bridge is the stock offline-launcher native API
+  (`loadLocalUI`, `GotoOpenInternet`, `GotoNetflix`, `GotoYoutube`,
+  `GotoDisney`, `GotoAIV`, `loadApp`), not the unproven `28001` WebSocket.
+  Settings, Netflix, and Watch TV were tested.
+- The local Pi-hole denies `app.titanos.tv` and `eu.app.titanos.tv`; the cloud
+  home is blocked. Boot shows FreeTitan, and Home spins/loads then falls back
+  to FreeTitan. The blocked `ui/page` shell is blank and briefly visible when
+  Settings closes the offline launcher; Settings still opens.
+- Debloat (verified): `/swdl/data` custom `nvt.app.ini` over the live data dir;
+  the appmgr binary mount is denied by SELinux. Disabled `det`, `cul`, `xtv`,
+  `poss`, `sambatv`, `apvr`, HbbTV/opapp, `cpumonitor`, `dabservice`,
+  `dialserver`, `p2pmgr`, `wfdapp`, `uhttpd`, `youtubekids`,
+  `upgrade_airserver`. Voice supervisor; `autorun.*`/`NetUpdate_DB` handled.
+- Home still shows a ~2-minute cloud retry before FreeTitan; the Pi-hole
+  NXDOMAIN/fast-fail mode is the next fix.
+- Keyboard (open): the main `com.tpv.opera` has no IME; the `nbrowser` IME
+  assets are not triggered by page input, `start-ime`, `loadLocalUI('osk')`,
+  `--enable-virtual-keyboard`, `--ime-mode`, or `IME_VIRTUAL_KEYBOARD`. The
+  `/swdl/com.nvt.opera` flag test broke Settings and was rolled back. A native
+  webview app or the IME/`omi_platform` protocol is next.
+- SELinux stays Enforcing.
+
 ---
 
 ## 1. Goals
@@ -112,23 +147,21 @@ These are verified on this TV and must be respected:
 ### Input path
 
 **Primary: use the built-in offline launcher inside `browser.out`.** It is
-already the focused surface, so input works. Replace only its page directory
-with the FreeTitan dashboard. Keep the same `offlinelauncher` URL/origin and
-the stock `browser_ipc` object so page privileges and input stay intact. Use a
-narrow directory bind mount over only
-`browser_dir/pages/offlinelauncher`; a full `com.tpv.opera` overlay is too
-coarse and previously broke the UI.
+already the focused surface, so input works. Stage a full copy of
+`com.tpv.opera` on `/swdl`; the vendor `run_custom_impl.sh` mounts it at boot.
+Replace the FreeTitan page in the copy's `offlinelauncher` slot. Keep the
+`offlinelauncher` URL/origin and the stock `browser_ipc` object so page
+privileges and input stay intact. A narrow page bind mount is denied by
+SELinux; the full `/mtd_rwarea` overlay is reset by the boot restorecon. Use
+`/swdl`.
 
-The preferred trigger is to **block the cloud home** (`app.titanos.tv` /
-`eu.app.titanos.tv`) at the local DNS/firewall so `browser.out` falls back to
-the offline launcher. This also removes the cloud home, which is the goal.
-`BTCTL_CMD_OPEN_OFFLINELAUNCHER` (`0x74` to `/brctl_mq`) or
-`feapi_openofflinelauncher` are fallbacks if the network block does not trigger
-the fallback cleanly. The public research warned that blocking the cloud origin
-breaks the stock launcher/keyboard; the offline launcher replacement is what
-avoids that breakage. Test it with the USB recovery stick ready.
+The verified trigger is `BTCTL_CMD_OPEN_OFFLINELAUNCHER` (`0x74` to
+`/brctl_mq`), run by `freetitan_boot.sh` after `browser.out` starts. The
+**cloud-home block** (`app.titanos.tv` / `eu.app.titanos.tv`) at the local
+DNS/firewall is still the path to make the offline launcher the only home;
+test it with the USB recovery stick. Do not hijack TLS.
 
-Two implementation facts from the first attempt:
+Implementation facts:
 
 - The URL cache files (`default_titanlauncher_url.txt`,
   `titanlauncher_dau.txt`) are **outputs**, not the initial home source. Setting
@@ -136,28 +169,32 @@ Two implementation facts from the first attempt:
   cloud home.
 - A narrow directory bind mount over only `pages/offlinelauncher` is denied by
   SELinux (`tpvopera_t` mounton).
-- A full `com.tpv.opera` directory overlay with the stock `run_browser.sh` and
-  only the offline-launcher page changed **also black-screens**. The full-app
-  overlay path is dead.
+- A full `com.tpv.opera` copy under `/mtd_rwarea` **black-screens** because
+  `run.sh` runs `restorecon -RF /mtd_rwarea` after `customer_env.sh` and resets
+  the copy's labels. The same copy under `/swdl/com.tpv.opera` works; `/swdl`
+  is not relabeled by that restorecon.
 - The native RPC at 28001 accepts the native UI but returns HTTP 400 to a raw
   proxy and `ws-error` from `nbrowser`; it is not a general browser action
-  bridge on this build.
-- The stock offline launcher itself works: a preload helper sends `0x74` to
-  `/brctl_mq`, the launcher opens, is focused, and accepts remote input. No
-  Pi-hole or network block is needed.
+  bridge on this build. The dashboard uses the stock offline-launcher native
+  API instead (see section 7).
+- The stock offline launcher works: the preload helper sends `0x74` to
+  `/brctl_mq`, the launcher opens, is focused, and accepts remote input. The
+  FreeTitan page is installed in that slot and the boot trigger opens it.
 
-### Current Track A home
+### Current Track A+ home (verified 2026-10-31)
 
-The working local home is the **stock offline launcher** plus the on-device
-`0x74` trigger. It is local, focused, and input works. Its app list is the
-writable JSON at
-`/mtd_rwarea/browser/offlinepage/app/json/offlineAppDefaultSettings.json`; use
-that to remove bloat. The FreeTitan dashboard itself is not the visible page:
-putting it there requires a modified image (Track B, blocked), a relabeled
-runtime overlay (Track A+), or a native webview app. The stock store is the
-only known Stremio bookmark path; decide whether to keep a hidden store link
-for Stremio or accept that Stremio is unavailable until a browser/app path
-works.
+The working local home is the **stock offline launcher** with the FreeTitan page
+installed in the `/swdl/com.tpv.opera` copy, opened by the one-shot boot trigger
+or `0x74`. It is local, focused, and input works. The dashboard's tile actions
+use the stock native bridge; Settings, Netflix, and Watch TV were tested. The
+visible cloud `browser.out` surface remains behind it, and Home returns to the
+cloud home.
+
+Next, either test a direct local URL in the copy's `run_browser.sh` (one reboot,
+rollback to the stock script) or block the cloud home at the network layer
+(test with the USB stick) so `browser.out` falls back to the local launcher. The
+stock store is a bookmark front; Stremio is not an installed app. The stock
+offline launcher's app list JSON can still be used to remove bloat.
 
 The next options, effort/risk/time estimates, and the recommended sequence are
 in [full-access options](research/08-full-access-options.md). Current TV and
@@ -187,23 +224,20 @@ removed; the local app manager is the install path. "Bloat" means ads, ACR,
 telemetry, recommendations, preloaded ad surfaces, the cloud store, and unused
 background apps — not the browser or the local installer.
 
-### 5.2 Remove at the app-manager layer
+### 5.2 Remove at the app-manager layer (verified via the data dir)
 
-Use a custom app manifest instead of editing the read-only stock file:
+The appmgr binary bind mount is denied by SELinux (`appmgr_t` mounton), even
+from `/swdl` with an `unlabeled_t` root. The working seam is the data
+directory:
 
-1. Copy the `com.nvt.appmgr` directory (about 3.3 MB) to a writable location on
-   `apdat`.
-2. Add a wrapper named `com.nvt.appmgr` that execs the real binary with
-   `--applist=/mtd_rwarea/apdat/nvt.app.ini`. The stock `run.sh` invokes the
-   binary at that path, so the wrapper receives the stock `--applist` and
-   replaces it.
-3. Bind-mount the directory over `/mtd_apexe/board/com.nvt.appmgr` from
-   `customer_env.sh` (directory bind mounts work; file bind mounts do not).
-4. Keep only the apps required for the TV functions and the local UI. Set the
-   rest to `n` in `[apps]` or remove their sections.
+1. Copy `/mtd_apexe/board/data` (1.6 MB) to `/swdl/data`.
+2. Edit `/swdl/data/nvt.app.ini`; set the bloat flags to `n`.
+3. Mount `/swdl/data` over `/mtd_apexe/board/data` from `customer_env.sh` before
+   appmgr.
+4. The stock appmgr reads the custom manifest; no wrapper or binary mount.
 
-This removes the bloat from the boot path without touching the read-only image.
-It is reversible: remove the bind-mount line and cold boot.
+This removes the appmgr bloat without touching the read-only image. It is
+reversible: remove the mount line and `/swdl/data`, then cold boot.
 
 ### 5.3 Startup supervisor
 
@@ -297,29 +331,25 @@ The dashboard already has these actions in `src/dashboard/config.js`:
 `input.tv`, `input.hdmi1`-`input.hdmi4`, `ui.sources`, `ui.settings`,
 `ui.apps`, `ui.ambilight`, `ui.system`.
 
-The next work is an **action bridge** that maps them to real native calls:
+The dashboard now uses the **stock offline-launcher native bridge**, verified
+from the page:
 
-- input/HDMI and source switching: native source/RPC calls or appmgr shortcuts;
-- Settings/Sources: open the native `idtv` pages;
-- Apps: open only the essential apps on demand;
-- Ambilight: existing JointSpace/Ambilight tools;
-- System: power, network, storage, update status.
+- `window.loadLocalUI('tv'|'epg'|'sources'|'setting'|...)` for TV, guide,
+  sources, settings, and other local pages.
+- `window.GotoOpenInternet()` for the browser.
+- `window.GotoNetflix(...)`, `GotoYoutube(...)`, `GotoDisney(...)`,
+  `GotoAIV(...)` for the installed streaming apps.
+- `window.loadApp(...)` for other manifest apps.
+- `browser_ipc` for language/country/error/time queries.
 
 The bridge must not reintroduce the cloud home. It is a local control surface
-over the native functions.
+over the native functions. Settings, Netflix, and Watch TV were tested.
 
-The practical launch path is the native framework RPC at
-`ws://127.0.0.1:28001/jsonrpc`:
-
-- `setup.system.mqtt.open.app` with
-  `{appName, url, is_fvp_app}` — the same path the paired mobile app and cloud
-  UI use; it opens/foregrounds an app.
-- `setup.system.apps.openNetBrowser` with `{url, postdata}` — URL-only.
-
-The native web UI already connects to this endpoint without a token. The
-offline-launcher page can call it directly. Browser CDP `:7788` remains a
-URL-only fallback. Do not use the MQTT `deeplink` topic from a page: anonymous
-clients only have pairing ACLs.
+The native framework RPC at `ws://127.0.0.1:28001/jsonrpc` is **not** the
+working page bridge on this build: a raw/proxied WebSocket gets HTTP 400 and
+`nbrowser` gets `ws-error`. Do not use it from a page. Browser CDP `:7788`
+remains a URL-only fallback. Do not use the MQTT `deeplink` topic from a page:
+anonymous clients only have pairing ACLs.
 
 ### 7.1 App installation and custom apps
 
@@ -423,18 +453,24 @@ Do not use a DNS/TLS hijack of `app.titanos.tv`; remove the cloud home instead.
 
 ## 9. Phased roadmap
 
-### Phase 1 — Local home and input (next)
+### Phase 1 — Local home and input (mostly verified)
 
-- Resolve `nbrowser` focus/input via the app manager, or use the offline
-  launcher inside `browser.out`.
-- Boot to the local dashboard; Home opens it; Back returns to the last input.
+- [VERIFIED] Use the offline launcher inside `browser.out` via the `/swdl`
+  app copy; the boot trigger opens FreeTitan and remote input works.
+- [VERIFIED] Dashboard tiles use the stock native bridge; Settings, Netflix,
+  and Watch TV were tested.
+- [VERIFIED] The Pi-hole denies `app.titanos.tv` and `eu.app.titanos.tv`; boot
+  shows FreeTitan and Home falls back to it after a brief load. The blocked
+  `ui/page` shell is blank.
+- [OPEN] Local keyboard/search and the blank-shell polish.
 - Keep native Settings/Sources/HDMI/tuner/picture/audio/Ambilight.
 - Ship the FreeTitan dashboard: wordmark, current date/time, "created by gulo".
 - Keep the browser and the local app manager reachable on demand; no stock
   store, background ads, or recommendations.
-- No network lockdown yet; no cloud home.
+- The cloud home is blocked at the Pi-hole; the broader default-deny allowlist
+  is Phase 3.
 
-Exit: the dashboard is the stable home and the remote works in it.
+Exit: the dashboard is the stable home, Home reopens it, and the remote works.
 
 ### Phase 2 — Manifest debloat
 
@@ -492,8 +528,10 @@ Exit: the features the user actually wants work locally.
 
 ## 11. Open decisions
 
-1. Offline-launcher page replacement + force open is the primary path; NAM
-   helper is fallback. The primary reuses the focused `browser.out` surface.
+1. Offline-launcher page replacement + force open is **verified** via the
+   `/swdl` app copy and the 0x74 boot trigger. NAM helper is fallback. Next:
+   a direct local `run_browser.sh` URL or a cloud-home block so Home reopens
+   FreeTitan.
 2. How `idtv` launches `browser.out`, and how to stop that without breaking
    native Settings/Sources.
 3. Custom appmgr wrapper viability and the exact minimal app set.
@@ -511,18 +549,18 @@ Exit: the features the user actually wants work locally.
    scripts/binaries later via the custom manifest.
 9. Branding is settled for now: FreeTitan, cyan dark theme, current date/time,
    "created by gulo"; a nicer design comes later.
-10. Action bridge is settled as the native RPC at
-    `ws://127.0.0.1:28001/jsonrpc`
-    (`setup.system.mqtt.open.app` / `setup.system.apps.openNetBrowser`), with
-    CDP fallback. The runtime test for unauthenticated local calls and
-    foregrounding is still open.
+10. Action bridge is **settled and verified** as the stock offline-launcher
+    native API (`loadLocalUI`, `GotoOpenInternet`, `GotoNetflix`, `GotoYoutube`,
+    `GotoDisney`, `GotoAIV`, `loadApp`). The `28001` WebSocket is not
+    page-reachable on this build; CDP `:7788` remains a URL-only fallback.
 11. Which of `cmd_daemon`, `det`, `ntts`, `apvr`, `dialserver`, `bluetoothd`,
     AirPlay, and `avs_test` are actually needed.
 12. Per-app allowlists, measured rather than guessed.
 13. Track B is **blocked** by NFSB RSA/verity; do not flash. See
     [Track B audit](research/07-track-b-nfsb.md).
-14. Track A+ relabeled stock overlay (recommended next) vs NAM shortcut helper
-    vs native webview app. Track B is blocked.
+14. Track A+ is **verified** via `/swdl/com.tpv.opera`. Next is a direct local
+    `run_browser.sh` URL test or a cloud-home block, then the local app manager.
+    Track B is blocked.
 15. Stremio: keep a hidden stock-store bookmark link, capture the exact Stremio
     URL, or leave Stremio unavailable until a browser/app path works.
 16. NFSB verifier test on the inactive `p33` slot through the `nfsb` mapper,
@@ -537,9 +575,12 @@ Exit: the features the user actually wants work locally.
 - Settings, Sources, HDMI, tuner, volume, picture, audio, Ambilight, standby,
   CEC, and DRM playback work.
 - Netflix/YouTube/Prime/Disney hardware decode and Widevine still work.
-- Track A: the stock offline launcher is the local home (focused, input works,
-  no cloud home). Track B: the FreeTitan dashboard shows the wordmark, current
-  date/time, and "created by gulo"; it is simple, intuitive, and ad-free.
+- Track A+: the FreeTitan dashboard is the boot-opened local home (focused,
+  input works); the tile actions use the stock native bridge. The cloud home is
+  blocked at the Pi-hole; Home falls back to FreeTitan after a brief load. The
+  blocked `ui/page` shell is blank.
+- The dashboard shows the wordmark, current date/time, and "created by gulo";
+  it is simple, intuitive, and ad-free.
 - The browser and the local app manager work on demand; the stock store is gone
   and missing apps can be added locally.
 - No ads, ACR, telemetry, recommendations, or automatic OTA.
