@@ -42,6 +42,21 @@ the blank-shell polish, and the local app manager. SELinux stays Enforcing.
   IME/`omi_platform` protocol.
 - SELinux stays Enforcing.
 
+## Runtime NFSB bypass and full custom rootfs (VERIFIED 2026-11-05)
+
+The NFSB verifier is only exercised by the `nfsb` mount. The inner SquashFS at
+offset `0x1000` mounts directly with the normal `squashfs` driver. Verified on
+the live TV with `fs1` (p20): copy the raw SquashFS, `losetup`, and
+`mount -t squashfs`, with no NFSB/RSA/dm-verity.
+
+The product runs a full custom rootfs from `/swdl/freetitan/rootfs.sqsh` and
+`data.img`. The hook binds the stock labeled `/bin`, `/lib`, `/sbin`, `/usr`,
+seeds the cinema dashboard and init into the data `/etc`, and starts the custom
+init. The stock UI continues. This is the practical full-userspace path on the
+stock kernel, and it does **not** make a modified NFSB image
+flashable/bootable. See [09](09-runtime-squashfs-bypass.md) and
+[10](10-custom-rootfs.md).
+
 ## Goal
 
 A full FreeTitan experience: local dashboard/home, local apps and keyboard, no
@@ -146,6 +161,10 @@ the USB stick, the root hook, and the raw `apexe_ext` backups available.
 - **Status: blocked.** NFSB has SHA-256/verity plus RSA-2048; the kernel has
   `nfsb_verify` / `nvt_dm_check_nfsb`; the stored kernel is obfuscated. A
   modified inner filesystem cannot be re-signed.
+- **Runtime correction (VERIFIED 2026-11-05):** the verifier only guards the
+  `nfsb` mount. The inner SquashFS mounts directly with the normal `squashfs`
+  driver. This is a runtime overlay path, not a flash/boot path; do not
+  confuse the two.
 - **What could still be tested:** map the **inactive** `p33` slot through the
   `nfsb` device-mapper target and see whether the verifier rejects a changed
   hash tree, or only the RSA. This is 1-2 days and does not touch the active
@@ -177,6 +196,11 @@ control is the runtime overlay/native-app path, not modifying the signed image.
 
 ## Recommended sequence (updated)
 
+0. [DONE] Runtime NFSB bypass + full custom rootfs (2026-11-05): the raw
+   SquashFS and the 64 MiB data image are installed at `/swdl/freetitan` and
+   mounted by `customer_env.sh`; the stock exec binds and the cinema dashboard
+   are verified after a cold boot. This is the primary full-userspace path.
+   See [10](10-custom-rootfs.md).
 1. [DONE] Track A+ via `/swdl/com.tpv.opera`: stock UI works, FreeTitan page
    visible, input works, boot trigger opens it.
 2. [DONE] Action bridge via the stock offline-launcher native API; Settings,

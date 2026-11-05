@@ -3,6 +3,11 @@
 | Tool | Runs on | Purpose |
 | :--- | :--- | :--- |
 | `autoroot_usb.py` + `../payloads/` | workstation | Build the USB root shell (from the public repo). |
+| `build_custom_rootfs.py` | workstation | Build the full custom rootfs (`rootfs.sqsh`) and the 64 MiB `data.img` from the stock rootfs, the overlay, and `design/variants`. |
+| `build_usb_deploy.py` | workstation | Build the TV-side USB installer bundle with checksums. |
+| `deploy_custom_rootfs.py` | workstation -> TV | Push the images over the root shell with resume and progress. The TV network is slow; use USB. |
+| `tv_shell.py` | workstation | Minimal root-shell client for `:2323`. |
+| `custom_rootfs_boot.sh` | TV boot hook | Mount the rootfs/data, bind the stock executables, seed the dashboard/init, and run the custom init. |
 | `deploy_swdl.py` | workstation | Build/inspect a local UI/config bundle. Does not touch the TV. |
 | `backup_restore.sh` | TV (root) | Back up the small `apdat`/UI state; reset the UI symlink. |
 | `capture_evidence.sh` | TV (root) | Capture a redacted state snapshot for an experiment. |
@@ -14,6 +19,45 @@
 | `open_offline_launcher.c` | TV (preload) | Sends `BTCTL_CMD_OPEN_OFFLINELAUNCHER` (`0x74`) to `/brctl_mq`; open the stock offline launcher without a network block or Pi-hole. |
 | `cdp_probe.py` | workstation | List/control the TV browser's CDP `:7788` endpoints. `navigate` drives an existing target over WebSocket and `screenshot` captures its viewport; `open`/`activate`/`close`/`navigate` require `--yes`. |
 | `research/` | workstation | Copies of the public repo's research tools (JointSpace, Ambilight, NVM, EDID, channel maps, staging). |
+
+## Custom rootfs
+
+```sh
+python3 tools/build_custom_rootfs.py --check
+python3 tools/build_custom_rootfs.py
+python3 tools/build_usb_deploy.py
+# copy dist/freetitan-usb/freetitan-deploy/ to a FAT32 USB stick
+```
+
+On the TV root shell:
+
+```sh
+mkdir -p /tmp/usb
+mount -t vfat /dev/sda1 /tmp/usb
+sh /tmp/usb/freetitan-deploy/install.sh
+reboot -f
+```
+
+The installer verifies SHA-256, copies `rootfs.sqsh` and `data.img` to
+`/swdl/freetitan`, and installs the boot hook with a backup.
+
+Verify after reboot:
+
+```sh
+chroot /tmp/freetitan-root /bin/sh
+chroot /tmp/freetitan-root /bin/sh /etc/freetitan/freetitan-init check
+cat /mtd_rwarea/apdat/freetitan-dashboard-url
+```
+
+The hook mounts the SquashFS at `/tmp/freetitan-root` and the data at
+`/tmp/freetitan-data`. It binds the stock labeled `/bin`, `/lib`, `/sbin`,
+`/usr`, seeds the dashboard and init into the data `/etc`, applies
+`/etc/freetitan/bind-mounts`, and runs the custom init. The stock UI continues.
+
+Kill switch: `touch /mtd_rwarea/apdat/no_custom_rootfs` and cold boot. Hook
+backups: `/mtd_rwarea/apdat/customer_env.sh.bak-before-clean-hook-*` and
+`bak-before-custom-rootfs-*`. The full design is in
+[research/10](../docs/research/10-custom-rootfs.md).
 
 ## Root recovery
 
@@ -121,3 +165,7 @@ the marker/PoC stage is understood.
 
 `capture_evidence.sh` writes to `/mtd_rwarea/apdat/evidence-<timestamp>.txt`.
 Copy it to `assets/evidence/` on the workstation; `assets/` is gitignored.
+
+The custom rootfs tests cover `build_custom_rootfs.py --check`, the USB bundle,
+the boot hook syntax, and the TV shell client. Run
+`python3 -m unittest discover tests`; 26 tests.

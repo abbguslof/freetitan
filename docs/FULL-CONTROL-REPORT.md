@@ -4,28 +4,54 @@ Date: 2026-11-01. Target: `55PUS8000/12`, chassis `TPA256E`/`TPN256E`,
 mainboard `715GD542`, firmware `TPA256E_V056.002.236.191`, kernel
 `6.1.124-gd063554eebf5-ab6` (aarch64, armv7l userspace).
 
-This is the consolidated record of the root, SELinux, kernel, cloud, and
-keyboard work. It links to the detailed research pages instead of duplicating
-every raw probe.
+This is the consolidated record of the root, SELinux, kernel, cloud, keyboard,
+and custom rootfs work. It links to the detailed research pages instead of
+duplicating every raw probe.
+
+## 2026-11-05 update
+
+The full custom rootfs is verified on hardware. The NFSB verifier runs only for
+the `nfsb` mount; the inner SquashFS mounts directly at runtime. The product
+uses a raw SquashFS (`/swdl/freetitan/rootfs.sqsh`) and a 64 MiB ext4 data image
+over `/etc`, `/var`, `/home`, `/root`, `/opt`, and `/usr/local`. The boot hook
+runs before `appmgr`/`idtv`, binds the stock labeled `/bin`, `/lib`, `/sbin`,
+`/usr`, seeds the dashboard and init into the data `/etc`, and starts the custom
+init. The stock UI continues.
+
+Verified: `chroot /tmp/freetitan-root /bin/sh` runs as `uid=0`;
+`freetitan-init check` reports `httpd: listening`; the served page is
+`FreeTitan — Cinema`; `/etc/freetitan/test` keeps writes across reboots.
+
+The boot chain, eMMC, XBoot, ATF, kernel, and NFSB images are untouched. Track B
+flash stays blocked. The custom rootfs is a chroot on the stock kernel.
+
+See [research/09](research/09-runtime-squashfs-bypass.md),
+[research/10](research/10-custom-rootfs.md), and
+[ADR 0007](decisions/0007-runtime-custom-rootfs.md).
 
 ## 1. Executive summary
 
 We have root, a persistent permissive SELinux policy, a boot-loaded kernel
-payload that clears `selinux_state.initialized`, and a working custom userspace
-overlay. The stock cloud TitanOS launcher/search keyboard was not broken by
-FreeTitan or SELinux. It is **cloud-bootstrapped**: blocking `titanos.tv` in
-Pi-hole removes the home search and the Browser on-screen keyboard; unblocking
-restores them.
+payload that clears `selinux_state.initialized`, a full custom rootfs (chroot),
+and a local cinema dashboard. The stock cloud TitanOS launcher/search keyboard
+was not broken by FreeTitan or SELinux. It is **cloud-bootstrapped**: blocking
+`titanos.tv` in Pi-hole removes the home search and the Browser on-screen
+keyboard; unblocking restores them.
 
 The keyboard **assets** are local, but the working browser/systemwide keyboard
 is gated by the TitanOS cloud boot/IME path. The only fully local keyboard we
 have is the FreeTitan dashboard keypad, which types only into the dashboard.
 A genuinely local systemwide keyboard still needs a custom input layer.
 
-We have not cracked the signed boot chain, the NFSB image verification, or
-Widevine/VPU replacement. No boot-chain or partition writes were made.
+We have not cracked the signed boot chain, the boot-time NFSB verification, or
+Widevine/VPU replacement. The runtime raw mount is a separate read-only
+userspace path. No boot-chain or partition writes were made.
 
 ## 2. Current TV state
+
+This section is the 2026-11-01 record. The 2026-11-05 update above covers the
+current custom rootfs, data image, and dashboard. The stock UI and the overlay
+`.off` state are unchanged.
 
 - Stock `com.tpv.opera` app is active; FreeTitan is preserved at
   `/swdl/com.tpv.opera.off`.
@@ -302,6 +328,8 @@ requirement.
 | Persistent seloff kernel payload | Yes, with audit noise |
 | Kernel code execution via unsigned vendor module | Yes, research-grade |
 | Custom home UI / dashboard | Yes (FreeTitan overlay, currently off) |
+| Full custom rootfs (chroot) | Yes; `/swdl/freetitan/rootfs.sqsh` + `data.img`, stock exec binds, dashboard |
+| Runtime raw SquashFS mount | Yes; read-only, no `nfsb` verifier for that mount |
 | Local dashboard keyboard | Yes, dashboard-only |
 | App overlay / mounton | Yes |
 | Debloat stock apps via data seam | Yes, reversible; previously broke Settings |
@@ -333,6 +361,12 @@ requirement.
 9. **Cloud app not locally hostable** — TLS pinning, auth, dynamic APIs, ads.
 10. **No serial recovery** — serial RX is dead; SAM/USB and hardware recovery
     only.
+11. **Stock image xattrs** — the host-built rootfs loses the stock
+    `security.selinux` xattrs. The hook binds the stock labeled
+    `/bin`, `/lib`, `/sbin`, `/usr`; the custom dashboard and init live in the
+    data `/etc`.
+12. **Chroot, not boot chain** — the custom rootfs runs on the stock kernel.
+    A custom kernel, ATF, or PID-1 rootfs is still blocked.
 
 ## 10. Cloud-free options
 
@@ -367,17 +401,23 @@ ads/telemetry, and service-worker/cache semantics. Inspectable, not hostable.
 
 Blocked by NFSB RSA/SHA-256 and secure boot. Do not flash.
 
+### F. Runtime custom rootfs (VERIFIED)
+
+The raw SquashFS mount and data image run a full custom rootfs as a chroot on
+the stock kernel. The stock UI continues and the boot chain stays stock. See
+[research/09](research/09-runtime-squashfs-bypass.md) and
+[research/10](research/10-custom-rootfs.md).
+
 ## 11. Recommended next steps
 
-1. Decide the priority: normal cloud keyboard (B) vs fully local keyboard (C).
-2. For C, prototype a local OSK trigger/overlay with `uinput` and the local
-   OSK page; keep the dashboard local keyboard as the fallback.
-3. If restoring FreeTitan, use a clean hook without the failed browser VK
-   flags; keep `titanos.tv` allowed for the default browser keyboard.
-4. Keep seloff and permissive policy as the stable control layer; avoid
-   boot-chain writes.
-5. Reapply debloat only in small, reversible groups and test Settings each
-   time.
+1. Integrate the cinema dashboard into the visible UI through
+   `/etc/freetitan/bind-mounts` and reboot.
+2. Resize the data image or install local packages under `/usr/local`.
+3. Keep the boot chain stock. Custom kernel/ATF/XBoot work remains blocked by
+   the signed chain, encrypted images, and `NVHC`.
+4. Keep the seloff and permissive policy as the stable control layer; keep
+   Track B blocked.
+5. Reapply debloat only in small reversible groups if needed.
 
 ## 12. Evidence and detailed pages
 
@@ -400,6 +440,10 @@ Blocked by NFSB RSA/SHA-256 and secure boot. Do not flash.
 - Local UI/keyboard: `freetitan/docs/research/01-local-ui-and-keyboard.md`
 - Custom OS plan: `freetitan/docs/custom-os-plan.md`
 - State handoff: `freetitan/docs/STATE.md`
+- Runtime NFSB: `freetitan/docs/research/09-runtime-squashfs-bypass.md`; public
+  `philips-titan-tools/docs/research/17-runtime-nfsb-squashfs.md`
+- Full custom rootfs: `freetitan/docs/research/10-custom-rootfs.md`
+- Custom rootfs ADR: `freetitan/docs/decisions/0007-runtime-custom-rootfs.md`
 
 Cloud bundle inspection (host copy, not TV): `/tmp/opencode/titanos-cloud/`
 - `index.html` (7,949 bytes)
@@ -410,6 +454,10 @@ Cloud bundle inspection (host copy, not TV): `/tmp/opencode/titanos-cloud/`
 
 ## 13. Safety and recovery
 
+- The custom rootfs and data are runtime layers on `/swdl/freetitan`. The kill
+  switch is `no_custom_rootfs`; hook backups are
+  `customer_env.sh.bak-before-clean-hook-*` and
+  `bak-before-custom-rootfs-*`.
 - No boot-chain, eMMC, or partition writes were made.
 - Keep the root hook, permissive policy, and seloff backup.
 - `no_kernel_module` skips seloff for one boot.

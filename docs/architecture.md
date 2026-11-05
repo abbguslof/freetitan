@@ -56,6 +56,35 @@ The FreeTitan page is installed in the copy's
 dashboard uses the stock offline-launcher native bridge; the visible cloud
 `browser.out` surface remains behind it.
 
+## Custom rootfs (2026-11-05)
+
+The current product runs a full custom rootfs as a chroot on the stock kernel:
+
+```text
+stock kernel -> stock NFSB rootfs -> customer_env.sh
+  -> /swdl/freetitan/rootfs.sqsh at /tmp/freetitan-root (squashfs, ro)
+  -> /swdl/freetitan/data.img at /tmp/freetitan-data (ext4, rw)
+  -> stock labeled /bin /lib /sbin /usr binds
+  -> seed /etc/freetitan/dashboard + freetitan-init into the data /etc
+  -> data binds over /etc /var /home /root /opt /usr/local
+  -> bind /proc /sys /dev /run /tmp /mtd_apexe /mtd_rwarea /swdl
+  -> apply /etc/freetitan/bind-mounts
+  -> chroot /bin/sh /etc/freetitan/freetitan-init boot
+  -> local httpd on :8088
+stock UI continues
+```
+
+The raw SquashFS mount bypasses the `nfsb` verifier for that mount. The boot
+chain, the signed NFSB images, and the stock media stack stay untouched. The
+stock `/usr` bind is required because the host-built image loses the stock
+SELinux xattrs. The custom dashboard and init live in the writable data `/etc`.
+
+The root shell starts before the hook. The kill switch is
+`/mtd_rwarea/apdat/no_custom_rootfs`. See
+[research/09](research/09-runtime-squashfs-bypass.md),
+[research/10](research/10-custom-rootfs.md), and
+[ADR 0007](decisions/0007-runtime-custom-rootfs.md).
+
 ## Phase 1 approach
 
 1. **Prove the local UI/keyboard path.**
@@ -78,3 +107,5 @@ dashboard uses the stock offline-launcher native bridge; the visible cloud
   path, tuner, HDMI, CEC, and Widevine/VPU stack.
 - The native `idtv` framework and the Opera browser binary; we customize their
   pages/config through the seams, not by replacing the media stack.
+- The signed boot chain (XBoot, ATF, kernel, FDT, NFSB images). The custom
+  rootfs is a runtime chroot, not a boot-chain replacement.

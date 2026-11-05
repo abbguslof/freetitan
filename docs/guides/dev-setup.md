@@ -16,6 +16,9 @@ python3 -m pip install -r requirements.txt
 python3 -m unittest discover tests
 ```
 
+The suite has 26 tests. It covers dashboard config, `/swdl` bundles, CDP, the
+custom rootfs build checks, the USB bundle, the boot hook, and the TV shell.
+
 ## Local assets
 
 `assets/` is gitignored and holds the vendor firmware and extracted partitions
@@ -38,7 +41,14 @@ Do not commit `assets/`.
 python3 tools/firmware/parse_timg.py assets/firmware/PH_...pkg
 python3 tools/firmware/parse_timg.py assets/firmware/PH_...pkg --extract fs0 -o assets/firmware/out
 python3 tools/autoroot_usb.py --stage /tmp/autoroot-stick
+python3 tools/build_custom_rootfs.py --check
+python3 tools/build_custom_rootfs.py
+python3 tools/build_usb_deploy.py
 ```
+
+`dist/` is gitignored and holds the built rootfs/data images and the USB
+bundle. The custom rootfs is in
+[research/10](../research/10-custom-rootfs.md).
 
 The research tools are in `tools/research/`; they are copies of the public
 repo's sanitized tools. The root recovery tool is `tools/autoroot_usb.py` with

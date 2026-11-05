@@ -1,0 +1,4 @@
+FreeTitan custom rootfs.
+
+Dashboard: http://127.0.0.1:8088/
+Custom init: /usr/bin/freetitan-init

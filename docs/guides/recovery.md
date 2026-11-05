@@ -3,6 +3,24 @@
 The USB autoroot stick is the first-class recovery path. Keep it inserted only
 when you are testing; remove it and cold boot for the ephemeral path.
 
+## 0. Custom rootfs
+
+The custom rootfs runs in a chroot. The stock UI and the root shell start
+before the hook, so a broken layer does not remove the recovery path.
+
+```sh
+# disable the layer for the next boot
+touch /mtd_rwarea/apdat/no_custom_rootfs
+
+# or restore a known-good hook
+cp /mtd_rwarea/apdat/customer_env.sh.bak-before-clean-hook-<ts> \
+   /mtd_rwarea/apdat/customer_env.sh
+```
+
+Cold boot after either change. To remove the images, delete
+`/swdl/freetitan/rootfs.sqsh` and `/swdl/freetitan/data.img` and cold boot. The
+full design is in [research/10](../research/10-custom-rootfs.md).
+
 ## 1. Regain root
 
 ```bash

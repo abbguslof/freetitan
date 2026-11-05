@@ -1,6 +1,33 @@
 # Deploy to `/swdl`
 
-Status: **PLANNED.** Use only with a recovery stick.
+Status: **CURRENT: full custom rootfs.** This guide also covers the older
+`/swdl` UI payloads, which remain optional.
+
+The current product installs `/swdl/freetitan/rootfs.sqsh` and `data.img`. Build
+and install:
+
+```sh
+python3 tools/build_custom_rootfs.py
+python3 tools/build_usb_deploy.py
+# copy dist/freetitan-usb/freetitan-deploy/ to a FAT32 USB stick
+```
+
+On the TV root shell:
+
+```sh
+mkdir -p /tmp/usb
+mount -t vfat /dev/sda1 /tmp/usb
+sh /tmp/usb/freetitan-deploy/install.sh
+reboot -f
+```
+
+The boot hook mounts the images, binds the stock labeled executables, seeds the
+dashboard and init into the data `/etc`, and runs the custom init. The stock UI
+continues. Kill switch: `touch /mtd_rwarea/apdat/no_custom_rootfs` and cold
+boot. The full design is in
+[research/10](../research/10-custom-rootfs.md).
+
+The rest of this guide covers the earlier `/swdl` UI payload path.
 
 `/swdl` is a writable ext4 partition. `run_custom_impl.sh` bind-mounts parts of
 it over the read-only application partition early in boot. The vendor checks:

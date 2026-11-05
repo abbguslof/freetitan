@@ -8,14 +8,20 @@ attacks on third parties.
 
 - Physical access to the TV and its USB port is assumed for the root path.
 - The persistent hook is installed from a root shell you already control.
-- Phase 1 does not modify the read-only rootfs, bootloader, or eMMC.
-- No remote listener is started except the recovery shell you explicitly run.
+- The custom rootfs installs under `/swdl/freetitan` and writes the data image;
+  the hook writes its backup and dashboard URL under `/mtd_rwarea/apdat`. The
+  read-only rootfs, bootloader, eMMC, and signed NFSB images stay untouched.
+- The custom rootfs runs as a chroot on the stock kernel. The stock UI
+  continues; the kill switch is `no_custom_rootfs`.
+- The local dashboard httpd listens on `:8088`. Restrict it at the firewall if
+  you do not want LAN access.
 
 ## Rules
 
-- Keep `assets/`, `.env`, pairing credentials, certificates, and private keys
-  out of git.
-- Do not publish vendor firmware or extracted vendor filesystems.
+- Keep `assets/`, `dist/`, `.env`, pairing credentials, certificates, private
+  keys, and the raw `live-recon/` captures out of git.
+- Do not publish vendor firmware, extracted vendor filesystems, or the built
+  rootfs/data images.
 - Keep the USB autoroot stick and a pristine NVM/EDID backup.
 - Test one change at a time; capture evidence before and after.
 - If a change can break the UI before the recovery shell starts, do not deploy
@@ -24,7 +30,10 @@ attacks on third parties.
 ## Recovery first
 
 The public repo's USB autoroot stick is the recovery path. The persistence hook
-is removable from `/mtd_rwarea/apdat/customer_env.sh`. See
+is removable from `/mtd_rwarea/apdat/customer_env.sh`. The custom rootfs has a
+kill switch (`no_custom_rootfs`) and hook backups
+(`customer_env.sh.bak-before-clean-hook-*` and
+`bak-before-custom-rootfs-*`). See
 [docs/guides/recovery.md](docs/guides/recovery.md).
 
 ## Reporting

@@ -51,6 +51,19 @@ The runtime app copy works through the vendor `/swdl` seam, not `apdat`:
 
 ---
 
+## Update 2026-11-05: full custom rootfs
+
+The runtime NFSB bypass makes a full custom userland practical without a
+boot-chain write. `tools/build_custom_rootfs.py` builds the stock rootfs +
+FreeTitan overlay + `design/variants` dashboard as an LZO SquashFS, with a
+separate 64 MiB ext4 data image for writable `/etc`, `/var`, `/home`,
+`/root`, `/opt`, and `/usr/local`. The boot hook mounts both under `/tmp`,
+binds the stock labeled `/bin`/`/lib`/`/sbin`/`/usr`, seeds the dashboard and
+init into the writable data `/etc`, and runs `freetitan-init`; the stock
+kernel, PID 1, drivers, DRM, and recovery layer remain. **Verified on
+hardware 2026-11-05** (root chroot, dashboard server, cinema page, persistent
+`/etc` writes). See [10-custom-rootfs.md](research/10-custom-rootfs.md).
+
 ## 1. Goals
 
 1. **Local-first UX.** Boot to the local dashboard or the last input. The Home
@@ -505,6 +518,15 @@ Exit: no ads/ACR/telemetry traffic; only the allowlist is reachable.
 
 Exit: the features the user actually wants work locally.
 
+### Phase 5a — Runtime full rootfs (VERIFIED)
+
+- A full custom SquashFS and writable data image run as a chroot on the stock
+  kernel. The hook binds the stock labeled `/bin`, `/lib`, `/sbin`, `/usr`,
+  seeds the dashboard and init into the data `/etc`, and starts the custom init.
+- The stock UI continues. The boot chain stays stock.
+- See [10-custom-rootfs.md](research/10-custom-rootfs.md) and
+  [ADR 0007](decisions/0007-runtime-custom-rootfs.md).
+
 ### Phase 5 — Aggressive image (BLOCKED)
 
 - Modified `ap0`/rootfs or full overlay with unwanted binaries removed.
@@ -567,6 +589,9 @@ Exit: the features the user actually wants work locally.
     only if Track A+/NAM fail; do not flash the active slot.
 17. Kernel/secure-boot cracking: months-long, uncertain, high risk; not
     recommended. See [full-access options](research/08-full-access-options.md).
+18. Runtime full rootfs is **verified**. It runs as a chroot on the stock
+    kernel with a writable data image and the stock exec binds. The boot chain
+    remains stock. See [10-custom-rootfs.md](research/10-custom-rootfs.md).
 
 ## 12. Success criteria
 
@@ -586,4 +611,6 @@ Exit: the features the user actually wants work locally.
 - No ads, ACR, telemetry, recommendations, or automatic OTA.
 - Outbound traffic is default-deny with a tested allowlist; user-initiated apps
   work only while open, and no telemetry leaks.
+- The full custom rootfs is installed; the cinema dashboard is served locally;
+  the stock labeled executables and the writable data image are in use.
 - Recovery works after any change.

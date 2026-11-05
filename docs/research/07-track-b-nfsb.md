@@ -34,6 +34,14 @@ The inner SquashFS (`apext0.sqsh`, 447 MB) has SHA-256
 verity/hash-tree wrapper with an RSA signature, not a plain SHA-256 of the
 SquashFS file.
 
+## Runtime note (2026-11-05)
+
+The NFSB verifier guards the `nfsb` mount. The inner SquashFS mounts directly
+with the `squashfs` driver at runtime. This is a read-only userspace path; it
+does not make a modified NFSB image bootable or flashable. The boot-time
+RSA/verity, the signed chain, and the `NVHC` checks stay. See
+[09](09-runtime-squashfs-bypass.md) and [10](10-custom-rootfs.md).
+
 ## Kernel verification
 
 The running kernel exposes:
@@ -61,8 +69,9 @@ shell; a bootloader/verifier rejection could happen before that.
 
 **Do not flash a modified NFSB image.** Track B is blocked unless a signing
 key or a proven secure-boot bypass appears. The viable paths are Track A
-(stock offline launcher + curated app list) or a native/NAM-based app that does
-not modify the signed image.
+(stock offline launcher + curated app list), a native/NAM-based app, or the
+runtime raw SquashFS mount (09). The runtime mount is a userspace layer; the
+NFSB flash and boot stay blocked.
 
 The backups remain on `apdat`; copy them to a USB stick or the PC before
 freeing that space.

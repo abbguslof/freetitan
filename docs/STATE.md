@@ -1,38 +1,98 @@
-# State and handoff — 2026-11-01
+# State and handoff: 2026-11-05
 
 **Consolidated report:** [FULL-CONTROL-REPORT.md](FULL-CONTROL-REPORT.md) covers firmware, cloud TitanOS, keyboard, SELinux, kernel control, limits, and cloud-free options.
 
-Current TV: **stock A/B test**, FreeTitan overlay off, persistent root shell,
-permissive v33 SELinux policy, and persistent seloff kernel payload. No signed
-image was modified, no partition was flashed, and the boot chain is untouched.
+Current TV: full custom rootfs (chroot) on stock Titan OS. The stock UI runs.
+The persistent root shell on TCP `:2323`, the permissive v33 SELinux policy, and
+the seloff carrier are active. The custom rootfs is mounted at
+`/tmp/freetitan-root` with the 64 MiB data image at `/tmp/freetitan-data`. No
+signed image was modified, no partition was flashed, and the boot chain is
+untouched.
 
 - The stock `com.tpv.opera` app is active. The FreeTitan overlay is preserved at
-  `/swdl/com.tpv.opera.off`; `/swdl/data` is not mounted.
-- SELinux control is active: `ndp_logo` seloff carrier loaded; `/proc/modules`
-  shows it; permissive v33 policy loaded.
-- **Keyboard root cause found:** the keyboard assets are local
-  (`virtual_keyboard_v2.pak`, `imeui.html`, `mframework/pages/oskb`), but the
-  stock home/search and input bootstrap are cloud-gated. With `titanos.tv`
-  blocked in Pi-hole, the bootstrap never runs: the stock offline launcher has
-  no search and the Browser app has no keyboard. Unblocking `titanos.tv`
-  restores both. FreeTitan and seloff were not the cause.
-- The browser VK flags and nbrowser bind mount are removed in this stock test;
-  the stock browser now has its default keyboard with `titanos.tv` unblocked.
-- The FreeTitan dashboard has its own D-pad keyboard; it remains in the `.off`
-  overlay and is not active now.
-- Restore FreeTitan: rename `/swdl/com.tpv.opera.off` to
-  `/swdl/com.tpv.opera`, add the `freetitan-boot.sh` line, and cold boot. Use
-  the pre-FreeTitan backup for a clean boot hook if needed.
+  `/swdl/com.tpv.opera.off`; `/swdl/data` is not mounted; stock appmgr data is
+  active; Settings works.
+- The custom rootfs is installed at `/swdl/freetitan/rootfs.sqsh` and
+  `data.img`. The hook in `customer_env.sh` mounts them, binds the stock labeled
+  `/bin`, `/lib`, `/sbin`, `/usr`, seeds the dashboard and init into the data
+  `/etc`, and runs the custom init. The stock UI continues.
+- The cinema dashboard is served at `http://127.0.0.1:8088/`. The custom root
+  shell is `chroot /tmp/freetitan-root /bin/sh`. The data `/etc` keeps writes
+  across reboots.
+- The stock keyboard assets remain cloud-gated. The stock UI uses the Titan
+  cloud path when `titanos.tv` is allowed; the custom dashboard has its own local
+  UI and does not depend on it. The Pi-hole state from the last stock test is
+  unchanged; verify it before changing the network.
+- SELinux: the `ndp_logo` seloff carrier is loaded and the permissive v33 policy
+  is active. The stock exec binds avoid the missing xattrs on the host-built
+  image.
+- Restore the FreeTitan overlay: rename `/swdl/com.tpv.opera.off` to
+  `/swdl/com.tpv.opera`, add the `freetitan-boot.sh` line, and cold boot. The
+  custom rootfs is separate. Kill it with `no_custom_rootfs`.
 
-## TV state
+## Runtime NFSB bypass and full custom rootfs (VERIFIED 2026-11-05)
+
+The NFSB verifier only guards the `nfsb` mount. The inner SquashFS at offset
+`0x1000` mounts directly with the stock `squashfs` driver, with no NFSB header,
+RSA check, or dm-verity. The public research is
+`philips-titan-tools/docs/research/17-runtime-nfsb-squashfs.md`.
+
+The product uses the raw mount to run a full custom rootfs (see below and
+[10-custom-rootfs.md](research/10-custom-rootfs.md)). The earlier small
+`/tmp/custom` layer and `/mtd_rwarea/apdat/custom.sqsh` are historical. The
+current kill switch is `/mtd_rwarea/apdat/no_custom_rootfs`; the old
+`no_custom_squash` name is not used.
+
+The raw mount is a runtime read-only path. It does not make a modified NFSB
+image flashable or bootable and does not replace the kernel, ATF, or XBoot.
+Details: [09-runtime-squashfs-bypass.md](research/09-runtime-squashfs-bypass.md).
+
+## Full custom rootfs (VERIFIED 2026-11-05)
+
+A full custom rootfs build/deploy path now exists and is installed on the TV:
+
+- `tools/build_custom_rootfs.py` builds `dist/custom-rootfs/rootfs.sqsh`
+  (stock rootfs + `rootfs-overlay/` + `design/variants` dashboard, LZO) and a
+  64 MiB `data.img` writable ext4 image.
+- `tools/build_usb_deploy.py` creates a TV-side USB bundle with checksums and
+  an installer.
+- `tools/deploy_custom_rootfs.py` pushes over the root shell with resume and
+  progress (the TV's network is slow; USB is preferred).
+- `tools/custom_rootfs_boot.sh` is the `customer_env.sh` hook: mounts
+  `/swdl/freetitan/rootfs.sqsh` + `data.img` at `/tmp/freetitan-root` and
+  `/tmp/freetitan-data`, binds the stock labeled `/bin`/`/lib`/`/sbin`/`/usr`,
+  seeds the dashboard and init into the writable data `/etc`, binds the data
+  and pseudo/stock mounts, applies `/etc/freetitan/bind-mounts`, then runs
+  `chroot /bin/sh /etc/freetitan/freetitan-init boot`.
+- `rootfs-overlay/usr/bin/freetitan-init` is the seed source; the live init
+  starts the local dashboard server (`http://127.0.0.1:8088/`) and writes
+  `/mtd_rwarea/apdat/freetitan-dashboard-url`.
+
+Verified after reboot: `chroot /tmp/freetitan-root /bin/sh` runs as `uid=0`;
+`freetitan-init check` reports `httpd: listening`; the served page is
+`FreeTitan — Cinema`; `/etc/freetitan/test` keeps writes across reboots. The
+stock UI remains intact. The stock `/usr` bind is needed because the
+host-built image lost the stock SELinux xattrs; see the SELinux note in the
+research doc.
+
+The stock kernel and PID 1 remain the base/recovery layer; this is a chroot
+full userland, not a boot-chain replacement. Recovery: kill switch
+`/mtd_rwarea/apdat/no_custom_rootfs`, hook backups
+`customer_env.sh.bak-before-custom-rootfs-*`, and the root shell starts before
+the hook. Details: [10-custom-rootfs.md](research/10-custom-rootfs.md).
+
+## TV state (2026-11-05)
 
 - Stock Titan OS is running; the persistent root shell on TCP `:2323` works.
   The shell starts as `system_u:system_r:initrc_t`.
-- FreeTitan is re-enabled through `/swdl/com.tpv.opera`; the vendor
-  `run_custom_impl.sh` mounts it over stock `com.tpv.opera`. `/swdl/data` is
-  present but **not** mounted over `/mtd_apexe/board/data`, so stock appmgr data
-  and Settings remain. The FreeTitan boot trigger is called by
-  `customer_env.sh`.
+- The stock `com.tpv.opera` app is active. The FreeTitan overlay is preserved at
+  `/swdl/com.tpv.opera.off`; `/swdl/data` is not mounted; stock appmgr data is
+  active; Settings works.
+- The custom rootfs is mounted at `/tmp/freetitan-root` from
+  `/swdl/freetitan/rootfs.sqsh`; the data is at `/tmp/freetitan-data` from
+  `/swdl/freetitan/data.img`; the stock `/bin`, `/lib`, `/sbin`, `/usr` are
+  bound into it. The dashboard is at `/etc/freetitan/dashboard` and the httpd
+  listens on `:8088`.
 - SELinux: `getenforce` still says `Enforcing` and `enforcing=1`. All 1120
   types are **permissive** in the loaded v33 policy, and a persistent carrier
   clears `selinux_state.initialized` at boot. `setenforce 0` and
@@ -41,20 +101,20 @@ image was modified, no partition was flashed, and the boot chain is untouched.
   `appmgr_t` target succeeds. Dmesg logs `security_sid_to_context_core` errors.
   Details: `philips-titan-tools/docs/research/15-selinux-runtime-control.md`
   and `16-kernel-and-hardware-control.md`.
-- Settings/native menus: **working** (user report 2026-11-01) with the overlay
-  re-enabled and stock appmgr data active. The only known gap is the intentional
-  Pi-hole block on `app.titanos.tv`/`eu.app.titanos.tv`; cloud TitanOS services
-  are unreachable by design until those entries are removed.
+- Cloud and keyboard: the stock UI uses the Titan cloud path when `titanos.tv`
+  is allowed. The Pi-hole state from the last stock test is unchanged. The local
+  cinema dashboard does not depend on the cloud.
 - Firmware: TV is `TPA256E_V056.002.236.191`; the extracted package is the same
   version and is not an update path.
 - Reboot: use `reboot -f`; plain `reboot` did not reboot this build.
-- Autoroot USB: currently the SAM/PHILIPS stick; the verified autoroot backup
-  and restore script are on the host. Restore is pending.
+- USB: the install used the autoroot stick. Its `autoscript.txt` is renamed
+  `autoscript.txt.freetitan-bak`. The custom rootfs lives on `/swdl`; the stick
+  is not required at boot. Restore the autoscript name for the autoroot path,
+  and keep the stick for recovery.
 
-The 2026-10-31 sections below are historical. They describe the earlier
-overlay, debloat, keyboard, and pre-permissive SELinux work. The current TV has
-the overlay re-enabled, stock appmgr data, permissive policy, and the persistent
-seloff payload.
+The 2026-10-31 and 2026-11-01 sections below record the earlier overlay,
+debloat, keyboard, and SELinux work. The current TV has the overlay `.off`, the
+custom rootfs, stock appmgr data, the permissive policy, and the seloff payload.
 
 ## Kernel and hardware control (2026-11-01)
 
@@ -128,11 +188,14 @@ seloff payload.
   permissive v33 policy. The load failure was `cat` chunking the policy
   (`ebitmap: truncated map`), not a version mismatch. The current permissive
   policy is loaded at boot; see the top of this file and titan-tools doc 15.
-  `kexec`/`/dev/mem`/`/proc/kcore`/`/lib/modules` remain absent; NVM p9 has no
-  `bootargs`; `mmcblk0boot0` was read to `/swdl/boot0.bin`. The raw
+  `kexec`/`/dev/mem`/`/proc/kcore`/`/lib/modules` remain absent; the NVM area
+  (`nvm_dat`/p11 and the SAM wrapper) has no `bootargs`; `mmcblk0boot0` was read
+  to `/swdl/boot0.bin`. The raw
   `wget --post-file` truncates at the first NUL; base64 text uploads work.
 
 ## customer_env.sh (root hook)
+
+The current file is the clean pre-hook base plus the full custom-rootfs hook.
 
 ```sh
 rm -f /mtd_rwarea/apdat/NetUpdate_DB
@@ -142,15 +205,29 @@ setsebool allow_mount_anyfile=1 allow_execmem=1 allow_execstack=1 allow_execmod=
 
 # Load permissive SELinux policy (v33) early.
 [ -f /mtd_rwarea/apdat/policy.33.perm.bin ] && /bin/dd if=/mtd_rwarea/apdat/policy.33.perm.bin of=/sys/fs/selinux/load bs=1048576 count=1 2>/dev/null || true
+
+# Persistent seloff carrier; create no_kernel_module to skip.
+if [ ! -f /mtd_rwarea/apdat/no_kernel_module ]; then
+  /sbin/insmod /mtd_rwarea/apdat/ndp_logo_seloff_boot.ko 2>/dev/null || true
+fi
 ```
+
+The full hook is `tools/custom_rootfs_boot.sh`. It mounts
+`/swdl/freetitan/rootfs.sqsh` and `data.img`, binds the stock labeled `/bin`,
+`/lib`, `/sbin`, `/usr`, seeds the dashboard and init into the data `/etc`,
+binds the data and pseudo mounts, applies `/etc/freetitan/bind-mounts`, and runs
+`chroot /bin/sh /etc/freetitan/freetitan-init boot`. The stock UI continues.
 
 Backups: `customer_env.root-only`, `customer_env.pre-overlay`,
 `customer_env.pre-boot`, `customer_env.pre-data`, `customer_env.pre-supervisor`,
-`customer_env.sh.bak-20261101` (pre-permissive-policy).
+`customer_env.sh.bak-20261101` (pre-permissive-policy),
+`customer_env.sh.bak-before-clean-hook-*`, and
+`customer_env.sh.bak-before-custom-rootfs-*`. Kill switch:
+`/mtd_rwarea/apdat/no_custom_rootfs`.
 
-## Verified findings
+## Historical overlay findings (2026-10-31)
 
-### Track A+ runtime overlay works through `/swdl`
+### Historical: Track A+ runtime overlay through `/swdl`
 
 - Copy `/mtd_apexe/board/com.tpv.opera` to `/swdl/com.tpv.opera` (307 MB).
 - Label exactly:
@@ -164,7 +241,7 @@ Backups: `customer_env.root-only`, `customer_env.pre-overlay`,
 - `browser.out` runs as `tpvopera_t`; the stock web UI loads.
 - The copy is byte-identical to the live app (1211 files, hash verified).
 
-### FreeTitan page and input
+### Historical: FreeTitan page and input
 
 - The page is installed in the copy's offline-launcher slot.
 - The boot trigger opens the stock offline launcher with FreeTitan.
@@ -172,7 +249,7 @@ Backups: `customer_env.root-only`, `customer_env.pre-overlay`,
   and the remote moves the tile focus. A human confirmed the dashboard was
   visible and working.
 
-### Cloud-home block and Home fallback (verified)
+### Historical: cloud-home block and Home fallback
 
 - The TV's DNS is the local Pi-hole (`<PIHOLE_IP>`). `app.titanos.tv` and
   `eu.app.titanos.tv` are denied there.
@@ -180,7 +257,7 @@ Backups: `customer_env.root-only`, `customer_env.pre-overlay`,
 - The blocked `ui/page` shell is blank; Settings opens after a brief blank.
 - Rollback: remove the two Pi-hole denies, reload DNS, and cold boot.
 
-### Action bridge works
+### Historical: action bridge
 
 The stock offline launcher exposes the native bridge, and the dashboard now
 uses it instead of the unproven WebSocket RPC:
@@ -201,7 +278,7 @@ Verified by the browser log:
 - The physical Settings button does nothing while the offline launcher is
   focused; this is key routing, not SELinux.
 
-### Keyboard finding (2026-10-31)
+### Historical: keyboard finding (2026-10-31)
 
 - The offline-launcher `browser_ipc` plugin (`libbrowser_ipc.so`) exposes only
   getters (`get_lang`, `get_country`, `get_time`, `get_option_code`). Probing
@@ -228,7 +305,7 @@ Verified by the browser log:
   IME/`omi_platform` protocol. This is not a quick page fix. The Search tile is
   a placeholder until one works.
 
-## Why the `/mtd_rwarea` overlay failed
+## Historical: why the `/mtd_rwarea` overlay failed
 
 `run.sh` sources `customer_env.sh` at line 461, then runs
 `restorecon -RF /mtd_rwarea` at line 515. The `restorecon` resets the copy's
@@ -244,89 +321,82 @@ RSA-2048. Do not flash.
 ## Files and space on the TV
 
 ```text
-/swdl/com.tpv.opera/                         307 MB app copy + FreeTitan page
-/mtd_rwarea/apdat/freetitan-boot.sh          one-shot boot trigger
-/mtd_rwarea/apdat/freetitan-boot.on          enable flag
-/mtd_rwarea/apdat/freetitan-boot.log         boot trigger log
-/mtd_rwarea/apdat/open-offline.log           helper result ("sent")
-/mtd_rwarea/apdat/libfreetitan-open-offline.so
-/mtd_rwarea/apdat/offlinelauncher.stock.tar  stock page backup
-/mtd_rwarea/apdat/offlinelauncher.stock/     extracted stock page (working copy)
-/mtd_rwarea/apdat/ui/freetitan-page/         page staging directory
-/mtd_rwarea/apdat/opera-exec.list            executable-path list
-/mtd_rwarea/apdat/opera-app.md5              app-copy manifest
+/swdl/freetitan/rootfs.sqsh        46.8 MB custom rootfs
+/swdl/freetitan/data.img           64 MB writable ext4
+/swdl/com.tpv.opera.off            307 MB preserved FreeTitan overlay
+/swdl/autorun.upg                  vendor update payload; do not delete
+/mtd_rwarea/apdat/custom.sqsh      earlier small-layer image (4 KB, historical)
+/mtd_rwarea/apdat/customer_env.sh  clean base + full rootfs hook
+/mtd_rwarea/apdat/freetitan-dashboard-url
+/mtd_rwarea/apdat/apexe_ext0.backup / apexe_ext1.backup  raw app backups
+/mtd_rwarea/apdat/ui-page.stock.tar  stock UI backup
 ```
 
-`/swdl` has about 419 MB free; `apdat` about 481 MB free after removing the
-obsolete `apdat` app copy. The two raw `apexe_ext` backups (550 MB each) remain
-on `apdat`.
+`/swdl` free is about 297 MB; `/mtd_rwarea` free is about 317 MB. The data image
+uses 64 MB, the dashboard seed about 26 MB, and `/etc` about 5 MB. The two raw
+`apexe_ext` backups (550 MB each) and `ui-page.stock.tar` remain on
+`/mtd_rwarea`.
 
 ## Repo state
 
-- Dashboard: `src/dashboard/` version 0.1.9; local bridge in `app.js`;
-  `config.js` has the tile/app map. The `nbrowser` page also carries 0.1.9.
-- Tools: `tools/opera_overlay.sh` (stage/label/verify/page/trigger),
-  `tools/freetitan_boot.sh` (boot trigger),
-  `tools/freetitan_supervisor.sh` (voice bloat),
-  `tools/freetitan_home.sh` (Home watcher),
-  `tools/appmgr_wrapper.S` (dead-end appmgr binary wrapper),
-  `tools/open_offline_launcher.c`.
-- Debloat: `/swdl/data` custom app manifest mounted over the live data dir;
-  `/swdl/autorun.*.bak`; `NetUpdate_DB.bak`.
-- Tests: run `python3 -m unittest discover tests`.
-- Docs: this file, `custom-os-plan.md`, `research/08-full-access-options.md`.
+- Custom rootfs: `tools/build_custom_rootfs.py`, `tools/build_usb_deploy.py`,
+  `tools/deploy_custom_rootfs.py`, `tools/custom_rootfs_boot.sh`,
+  `rootfs-overlay/`, and `design/variants/`; docs `research/09` and
+  `research/10`.
+- Dashboard: the approved Cinema reference is `design/variants/`; the older
+  `src/dashboard/` 0.1.9 prototype remains. The live dashboard is seeded to
+  `/etc/freetitan/dashboard`.
+- Older overlay tools: `tools/opera_overlay.sh`, `freetitan_boot.sh`,
+  `freetitan_supervisor.sh`, `freetitan_home.sh`, `appmgr_wrapper.S`, and
+  `open_offline_launcher.c`. The overlay is at `/swdl/com.tpv.opera.off`.
+- Debloat: historical; `/swdl/data` is not mounted.
+- Tests: `python3 -m unittest discover tests`; 26 tests.
+- Docs: this file, `research/09`, `research/10`, `custom-os-plan.md`, and
+  `research/08`.
 
-## Next actions
+## Next actions (2026-11-05)
 
-1. **Fix Settings first.** Re-enable `det`, `cul`, `xtv`, `poss`, `sambatv`,
-   `apvr`, and HbbTV in small groups in `/swdl/data/nvt.app.ini`, rebooting
-   after each, until Settings works. The installed apps still open, so this is
-   likely a debloat dependency, not SELinux. Also check the native
-   `loadLocalUI('setting')`/`idtv` path.
-2. **Home loading.** Set the Pi-hole blocking mode to NXDOMAIN/fast-fail, or
-   extend `freetitan_home.sh` to the loading window so the blank/~2-minute
-   cloud retry does not appear before FreeTitan.
-3. **Local keyboard.** Page input, `start-ime`, `loadLocalUI('osk')`,
-   `--enable-virtual-keyboard`, `--ime-mode`, and `IME_VIRTUAL_KEYBOARD` did
-   not open the native IME; the `/swdl/com.nvt.opera` flag test broke Settings
-   and was rolled back. Next: a native webview app or reverse-engineering the
-   `omi_platform`/`browser_ipc` IME protocol.
-4. **Settings UI cleanup.** Only after Settings opens: customize the native
-   `mframework/webui/PHI/page` via `/swdl/UI/page` and remove junk entries.
-5. Build the local app manager and the remaining action bridge (local web apps,
-   Stremio URL, native ARM apps). Extend the network policy. Keep Track B
-   blocked. Do not flash. Do not attempt SELinux boot-chain changes without a
-   proven unbrick path.
+1. Integrate the cinema dashboard into the visible UI. Add one line to
+   `/etc/freetitan/bind-mounts` for the stock offline-launcher page, confirm the
+   target exists, and reboot. The source is
+   `/etc/freetitan/dashboard/cinema.html`.
+2. Resize the data image if needed. The default 64 MB leaves about 30 MB after
+   the dashboard seed. Build a larger image or resize the ext4 image on the TV.
+3. Add local packages under `/usr/local` (data image) and extend
+   `/etc/freetitan/freetitan-init` with the services you want.
+4. Keep the boot chain stock. Custom kernel/ATF/XBoot work remains blocked by
+   the signed chain, the encrypted images, and the `NVHC` checks.
+
+Historical overlay actions (2026-10-31): Settings debloat bisect, Home loading,
+the native IME path, and the local app manager. These applied to the FreeTitan
+`/swdl` overlay, which is now `.off`.
 
 ## Recovery quick reference
 
-- **Return to stock UI:** remove `/swdl/com.tpv.opera` and
-  `/mtd_rwarea/apdat/freetitan-boot.on`, then cold boot.
-- **Undo the debloat:** remove the `/swdl/data` mount line from
-  `customer_env.sh` (or restore `customer_env.pre-data`), remove `/swdl/data`,
-  and cold boot. The stock appmgr/data and bloat return.
-- **Stop voice/Home helpers:** remove `/mtd_rwarea/apdat/freetitan-supervisor.on`
-  and `/mtd_rwarea/apdat/freetitan-home.on`, or restore
-  `customer_env.pre-supervisor`/`pre-data`/`root-only` as needed; cold boot.
-- **Restore the vendor update:** rename `/swdl/autorun.upg.bak`,
-  `/swdl/autorun_size.txt.bak`, `/swdl/autorun_version.txt.bak`, and
-  `/mtd_rwarea/apdat/NetUpdate_DB.bak` back, and remove the `rm -f
-  NetUpdate_DB` line from `customer_env.sh`.
-- **Unblock the cloud home:** remove `app.titanos.tv` and
-  `eu.app.titanos.tv` from the Pi-hole deny list, reload DNS, and cold boot.
-- **Remove the boot trigger hook:** restore
-  `/mtd_rwarea/apdat/customer_env.root-only` to `customer_env.sh`, or remove the
-  `freetitan-boot.sh` line.
-- **Restore the stock offline launcher page:** extract
-  `/mtd_rwarea/apdat/offlinelauncher.stock.tar` into
-  `/swdl/com.tpv.opera/browser_dir/pages/offlinelauncher` (or remove the /swdl
-  copy and cold boot).
-- **App slot recovery (if ever needed):**
-  `dd if=/mtd_rwarea/apdat/apexe_ext1.backup of=/dev/mmcblk0p35 bs=1M`
-  (and the `p33`/`apexe_ext0.backup` pair for the backup slot).
-- USB autoroot remains the first-class recovery path.
+- **Disable the custom rootfs:** `touch /mtd_rwarea/apdat/no_custom_rootfs` and
+  cold boot. The stock UI and the overlay `.off` remain.
+- **Restore the hook:** copy a
+  `/mtd_rwarea/apdat/customer_env.sh.bak-before-clean-hook-*` or
+  `bak-before-custom-rootfs-*` backup over `customer_env.sh`, then cold boot.
+- **Remove the custom images:** remove `/swdl/freetitan/rootfs.sqsh` and
+  `data.img`; cold boot.
+- **Return to the stock UI:** the stock `com.tpv.opera` is already active; the
+  FreeTitan overlay is `.off`. To remove the overlay, delete
+  `/swdl/com.tpv.opera.off`; cold boot.
+- **Undo the debloat:** historical; `/swdl/data` is not mounted. Remove the mount
+  line if it returns and cold boot.
+- **Restore the vendor update:** historical; rename the `.bak` files back and
+  remove the `NetUpdate_DB` removal line if it returns.
+- **Unblock the cloud home:** remove `app.titanos.tv`/`eu.app.titanos.tv` from
+  the Pi-hole deny list, reload DNS, cold boot.
+- **App slot recovery:** `dd if=/mtd_rwarea/apdat/apexe_ext1.backup of=/dev/mmcblk0p35 bs=1M`
+  and the p33 pair for the backup slot.
+- **USB autoroot:** restore the stick's `autoscript.txt.freetitan-bak` name.
+  The stick remains the first-class recovery path.
 
 ## Do not commit
 
-- `assets/firmware/`, `assets/evidence/`, raw NFSB backups, device tokens,
-  `browser_home/config.json`, or any real serial/MAC/IP.
+- `assets/firmware/`, `assets/evidence/`, `assets/research-archive/`, raw NFSB
+  backups, the built `dist/` rootfs/data/USB images, `browser_home/config.json`,
+  device tokens, or any real serial/MAC/IP.
+- The local `live-recon/` captures outside both repos. They are raw device data.

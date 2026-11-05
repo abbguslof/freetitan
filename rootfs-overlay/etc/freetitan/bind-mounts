@@ -1,0 +1,9 @@
+# FreeTitan custom-rootfs bind-mount manifest.
+#
+# Format:  <source-inside-custom-root>:<target-in-stock-root>
+# Blank lines and lines starting with # are ignored. Both paths must exist.
+# The stock boot hook applies these after mounting the custom root and the
+# writable data image, but before starting the custom init.
+#
+# Example (uncomment and adjust after confirming the stock target):
+# /etc/freetitan/dashboard/cinema.html:/mtd_apexe/board/com.tpv.opera/browser_dir/pages/offlinelauncher/index.html

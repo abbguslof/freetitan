@@ -1,0 +1,78 @@
+#!/bin/sh
+# FreeTitan custom rootfs init.
+#
+# This runs inside the chrooted custom root. It does not replace PID 1 on the
+# TV; the stock init stays as the recovery/base. The stock boot hook mounts the
+# custom root and calls `freetitan-init boot`.
+
+PATH=/sbin:/bin:/usr/sbin:/usr/bin
+BASE=/usr/share/freetitan/dashboard
+RUN=/run/freetitan
+LOG=/var/log/freetitan
+BB=/usr/bin/freetitan-busybox
+URL_FILE="$RUN/dashboard-url"
+URL_TEXT="http://127.0.0.1:8088/"
+
+log() {
+    mkdir -p "$LOG" 2>/dev/null
+    echo "$(date 2>/dev/null) $*" >> "$LOG/boot.log" 2>/dev/null
+}
+
+is_httpd() {
+    "$BB" netstat -ltn 2>/dev/null | grep -q ':8088 '
+}
+
+start_httpd() {
+    mkdir -p "$RUN" 2>/dev/null
+    if is_httpd; then
+        echo "$URL_TEXT" > "$URL_FILE" 2>/dev/null
+        return 0
+    fi
+    if [ ! -x "$BB" ] || [ ! -f "$BASE/index.html" ]; then
+        log "httpd skipped: missing $BB or $BASE/index.html"
+        return 1
+    fi
+    "$BB" httpd -p 8088 -h "$BASE" >/dev/null 2>&1 &
+    echo $! > "$RUN/httpd.pid" 2>/dev/null
+    echo "$URL_TEXT" > "$URL_FILE" 2>/dev/null
+    log "httpd started pid=$(cat "$RUN/httpd.pid" 2>/dev/null) url=$URL_TEXT"
+    return 0
+}
+
+stop_httpd() {
+    if [ -f "$RUN/httpd.pid" ]; then
+        kill "$(cat "$RUN/httpd.pid" 2>/dev/null)" 2>/dev/null
+        rm -f "$RUN/httpd.pid"
+    fi
+    log "httpd stopped"
+}
+
+case "$1" in
+    boot)
+        log "boot version=$(cat /etc/freetitan/version 2>/dev/null) uptime=$(cat /proc/uptime 2>/dev/null)"
+        start_httpd
+        if [ -d /mtd_rwarea/apdat ]; then
+            mkdir -p /mtd_rwarea/apdat 2>/dev/null
+            cp -f "$URL_FILE" /mtd_rwarea/apdat/freetitan-dashboard-url 2>/dev/null
+        fi
+        ;;
+    start)
+        start_httpd
+        ;;
+    stop)
+        stop_httpd
+        ;;
+    check)
+        echo "rootfs: $(cat /etc/freetitan/version 2>/dev/null)"
+        echo "dashboard: $(ls -l "$BASE/index.html" 2>/dev/null)"
+        echo "httpd: $(is_httpd && echo listening || echo not-running)"
+        [ -f "$URL_FILE" ] && echo "url: $(cat "$URL_FILE")"
+        ;;
+    shell)
+        exec /bin/sh
+        ;;
+    *)
+        echo "usage: freetitan-init {boot|start|stop|check|shell}" >&2
+        exit 2
+        ;;
+esac

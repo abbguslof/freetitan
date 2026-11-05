@@ -1,8 +1,13 @@
 # Local UI PoC
 
-Status: **IN PROGRESS.** The CDP local-page test (E1c) is verified in the
-renderer; E2-E5 have not been run. Do not deploy persistent changes until you
-have the USB recovery stick and a backup.
+Status: **HISTORICAL / CURRENT ROOTFS.** The approved Cinema reference is in
+`design/variants`; the full custom rootfs serves it locally at
+`http://127.0.0.1:8088/` (see [research/10](../research/10-custom-rootfs.md)).
+This page records the earlier local page and keyboard experiments.
+
+The CDP local-page test (E1c) is verified in the renderer; E2-E5 have not been
+run. Do not deploy persistent changes until you have the USB recovery stick and
+a backup.
 
 ## Goal
 

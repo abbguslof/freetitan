@@ -1,0 +1,197 @@
+# FreeTitan full custom rootfs
+
+Status: **VERIFIED on hardware** (2026-11-05): the custom root chroots as
+root, the dashboard server is listening, the cinema page is served, and the
+writable data image persists `/etc` changes across reboot.
+
+This is the full-userspace cornerstone: a complete, writable FreeTitan rootfs
+built from the stock Titan OS userland, packed read-only with SquashFS, paired
+with a persistent ext4 data image, and activated by a boot hook on the stock
+kernel. It does not modify XBoot/ATF/kernel/NFSB images.
+
+## Architecture
+
+```text
+stock kernel / drivers (unchanged)
+  -> stock NFSB rootfs at / (unchanged, recovery base)
+     -> customer_env.sh boot hook
+        -> /swdl/freetitan/rootfs.sqsh   (custom SquashFS, read-only)
+        -> /swdl/freetitan/data.img      (ext4 writable state)
+        -> mount at /tmp/freetitan-root + /tmp/freetitan-data
+        -> bind stock /bin /lib /lib32 /sbin /usr (labeled executables)
+        -> seed /etc/freetitan/dashboard + freetitan-init into the data /etc
+        -> bind data over /etc /var /home /root /opt /usr/local
+        -> bind /proc /sys /dev /run /tmp /mtd_apexe /mtd_rwarea /swdl
+        -> apply /etc/freetitan/bind-mounts
+        -> chroot /bin/sh /etc/freetitan/freetitan-init boot
+```
+
+The stock `/bin`, `/lib`, `/sbin`, and `/usr` are bind-mounted from the live
+rootfs because the host-built image lost the stock SELinux xattrs; this keeps
+the complete stock userland executable. The custom dashboard and init are
+seeded into the writable data `/etc` before the stock `/usr` bind hides the
+image `/usr`.
+
+The image contains the stock rootfs (libs, tools, vendor compatibility) plus:
+
+- `usr/bin/freetitan-init`: custom service entrypoint (seed source).
+- `usr/bin/freetitan-busybox`: static armhf BusyBox (the live hook uses the
+  labeled `/mtd_rwarea/apdat/busybox` instead).
+- `usr/share/freetitan/dashboard/`: the `design/variants` dashboard
+  (index = `cinema.html`; seed source).
+- `etc/freetitan/`: version, build metadata, and the bind-mount manifest.
+- `etc/issue`, `etc/motd`: custom-root branding.
+
+On first boot the hook copies the dashboard to
+`/etc/freetitan/dashboard` and the init to
+`/etc/freetitan/freetitan-init` in the writable data image, rewriting `BASE`
+and `BB` for that location. The stock `/usr` bind then hides the image `/usr`.
+
+The stock kernel and PID 1 remain the base/recovery layer. The custom root is
+a chroot/namespace userland, so a bad image cannot prevent the root shell from
+starting. True PID-1/rootfs replacement still needs boot-chain control.
+
+## Build
+
+```sh
+cd freetitan
+python3 tools/build_custom_rootfs.py --check
+python3 tools/build_custom_rootfs.py
+```
+
+Outputs in `dist/custom-rootfs/`:
+
+- `rootfs.sqsh`: full custom rootfs (LZO, matches the stock kernel).
+- `data.img`: 64 MiB ext4 writable data image.
+- `data.img.gz`: compressed data image for the network deploy.
+- `manifest.json`: sizes and SHA-256/MD5.
+
+The build script copies `assets/firmware/fw/rootfs` (or `--rootfs`), the
+`rootfs-overlay/`, `payloads/busybox-armhf`, and `design/variants/`. It is
+ignored by git (`dist/`, `*.sqsh`, `*.img`).
+
+## Install
+
+### USB (fast, recommended)
+
+```sh
+python3 tools/build_usb_deploy.py
+# copy dist/freetitan-usb/freetitan-deploy/ to the USB stick root
+```
+
+On the TV root shell:
+
+```sh
+mkdir -p /tmp/usb
+mount -t vfat /dev/sda1 /tmp/usb
+sh /tmp/usb/freetitan-deploy/install.sh
+# unplug the stick, then:
+reboot -f
+```
+
+The installer verifies SHA-256, copies rootfs/data locally, removes the old
+partial transfer, installs the boot hook, and backs up `customer_env.sh`.
+
+### Network
+
+```sh
+python3 tools/deploy_custom_rootfs.py --timeout 3500
+```
+
+The deploy resumes a partial `.part` file and prints transfer progress. The
+TV's USB-over-Ethernet path has been very slow (tens of KB/s) on this unit;
+prefer USB for the 45 MB rootfs.
+
+## Boot and use
+
+The hook mounts the images and starts the custom init before `appmgr`/`idtv`.
+The custom init starts a local dashboard server:
+
+```text
+http://127.0.0.1:8088/
+```
+
+The URL is written to `/mtd_rwarea/apdat/freetitan-dashboard-url` and
+`/run/freetitan/dashboard-url`. The stock UI continues normally; the custom
+root is additive.
+
+Useful commands from the TV root shell:
+
+```sh
+chroot /tmp/freetitan-root /bin/sh /etc/freetitan/freetitan-init check
+chroot /tmp/freetitan-root /bin/sh
+cat /mtd_rwarea/apdat/freetitan-dashboard-url
+```
+
+Verified: `check` reports `httpd: listening`, `/bin/sh` runs as `uid=0`,
+`http://127.0.0.1:8088/` is the `FreeTitan — Cinema` page, and
+`/etc/freetitan/test` keeps writes across reboots.
+
+## Writable state
+
+The data image is mounted over `/etc`, `/var`, `/home`, `/root`, `/opt`, and
+`/usr/local`. On first boot, `/etc` is initialized from the image; after that
+the data copy wins. To reset it, unmount and clear the data image (or
+`rm -rf /tmp/freetitan-data/etc` and reboot).
+
+The read-only base is immutable; update it by replacing `rootfs.sqsh` and
+rebooting (data persists). The dashboard and init seed live in the data `/etc`;
+the seed does not update automatically. Delete the data copies to reseed from a
+new image.
+
+## Bind-mount manifest
+
+`/etc/freetitan/bind-mounts` is read by the stock hook after the data binds,
+before the custom init. Format:
+
+```text
+<source-inside-custom-root>:<target-in-stock-root>
+```
+
+Blank lines and `#` comments are ignored. This is the seam for replacing
+stock files (for example the offline-launcher page) with custom-root files
+without touching the signed NFSB image. Example:
+
+```text
+/etc/freetitan/dashboard/cinema.html:/mtd_apexe/board/com.tpv.opera/browser_dir/pages/offlinelauncher/index.html
+```
+
+Confirm the stock target exists before enabling a line; missing targets are
+skipped.
+
+## Dashboard
+
+The data `/etc/freetitan/dashboard` contains the `cinema` variant and all its
+wallpapers (seeded from the image on first boot). The local httpd serves
+`index.html` (`cinema.html`). Integration with the stock browser (CDP navigate
+or the offline-launcher bind) is a separate step.
+
+The image seeds about 26 MB of dashboard assets, so the default 64 MB data
+image leaves roughly 30 MB free for `/var`, `/home`, `/opt`, and
+`/usr/local`. Rebuild with `--data-size 128M` if more writable space is
+needed.
+
+## SELinux note
+
+The image was built on the host, which does not carry the stock
+`security.selinux` xattrs; `mount -o context=...` is rejected by this
+SquashFS. The hook therefore bind-mounts the stock labeled `/bin`, `/lib`,
+`/lib32`, `/sbin`, and `/usr`, and seeds the custom files into the writable
+data `/etc`. A future image built with the live xattrs could drop the binds;
+the runtime result is the same full userland.
+
+## Recovery
+
+- Kill switch: create `/mtd_rwarea/apdat/no_custom_rootfs`, cold boot.
+- Hook backup: `/mtd_rwarea/apdat/customer_env.sh.bak-before-custom-rootfs-*`.
+- The old small-layer hook is disabled by restoring
+  `customer_env.sh.bak-before-custom-squash-20261105` during install.
+- The root shell starts before the hook; USB autoroot remains available.
+- Remove `/swdl/freetitan/rootfs.sqsh` to disable the full layer.
+
+## Limits
+
+- This is a runtime/chroot OS, not a bootloader/kernel replacement.
+- The stock kernel, ATF, XBoot, NFSB rootfs, and the media/DRM stack remain.
+- A full PID-1 rootfs replacement or custom kernel still needs boot-chain
+  control (signed/encrypted images, `NVHC`, no proven unbrick).

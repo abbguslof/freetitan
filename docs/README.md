@@ -13,16 +13,17 @@ Status labels:
 | :--- | :--- | :--- |
 | [Full-control report](FULL-CONTROL-REPORT.md) | **HANDOFF** | Firmware, boot, cloud TitanOS, keyboard, SELinux, kernel, limits, and cloud-free options. |
 | [State and handoff](STATE.md) | **HANDOFF** | Current TV/repo state, backups, findings, next actions, recovery. |
-| [Custom OS plan](custom-os-plan.md) | **PLAN** | Debloat/removal strategy, local home, input path, network allowlist, phased roadmap. |
+| [Custom OS plan](custom-os-plan.md) | **PLAN / VERIFIED** | Debloat/removal strategy, local home, input path, network allowlist, phased roadmap, custom rootfs. |
 | [Vision](vision.md) | — | Goals, non-goals, acceptance criteria. |
-| [Architecture](architecture.md) | — | Stock layers, seams, Phase 1 approach. |
+| [Architecture](architecture.md) | — | Stock layers, seams, custom rootfs, Phase 1 approach. |
 | [Roadmap](roadmap.md) | — | Phase 0 -> Phase 3. |
 
 ## Design
 
 | Document | Status | Contents |
 | :--- | :--- | :--- |
-| [Dashboard design](dashboard-design.md) | **PLANNED** | Approved Cinema look, design tokens, screen anatomy, panel patterns, Settings blueprint. |
+| [Design references](../design/README.md) | **VERIFIED (static)** | Cinema, gallery, and split variants; wallpapers; screenshots; build inclusion. |
+| [Dashboard design](dashboard-design.md) | **REFERENCE** | Approved Cinema look, design tokens, screen anatomy, panel patterns, Settings blueprint. |
 
 ## Research
 
@@ -36,14 +37,17 @@ Status labels:
 | 06 | [Open questions](research/06-open-questions.md) | OPEN | The experiments that decide the architecture. |
 | 07 | [Track B audit: NFSB](research/07-track-b-nfsb.md) | BLOCKED | NFSB RSA/verity, A/B slots, raw backups; do not flash a modified image. |
 | 08 | [Full-access options](research/08-full-access-options.md) | ASSESSMENT | Track A/A+/A++/native/Track B/kernel options, time estimates, recommended sequence. |
+| 09 | [Runtime NFSB bypass](research/09-runtime-squashfs-bypass.md) | VERIFIED | Raw SquashFS mount bypasses the `nfsb` verifier; runtime custom layer. |
+| 10 | [Full custom rootfs](research/10-custom-rootfs.md) | VERIFIED | SquashFS + writable data image, USB/network deploy, boot hook, stock binds, dashboard. |
 
 ## Guides
 
 | Guide | Use it when |
 | :--- | :--- |
-| [Dev setup](guides/dev-setup.md) | First clone, tests, tools. |
+| [Dev setup](guides/dev-setup.md) | First clone, tests, tools, rootfs build. |
 | [Local UI PoC](guides/local-ui-poc.md) | You are testing the local UI/keyboard hypothesis. |
 | [Deploy to `/swdl`](guides/deploy-to-swdl.md) | You are staging a UI/browser payload safely. |
+| [Custom rootfs build/install](research/10-custom-rootfs.md) | You are building, installing, or updating the full custom rootfs. |
 | [Recovery](guides/recovery.md) | Something broke; get back to stock. |
 
 ## Decisions
@@ -54,3 +58,4 @@ Status labels:
 - [0004: solve the local keyboard/input path first](decisions/0004-local-keyboard-first.md)
 - [0005: use the stock offline launcher, not a browser directory overlay](decisions/0005-stock-offline-launcher.md)
 - [0006: do not flash modified NFSB app images](decisions/0006-track-b-nfsb-blocked.md)
+- [0007: runtime custom rootfs with stock exec binds](decisions/0007-runtime-custom-rootfs.md)
