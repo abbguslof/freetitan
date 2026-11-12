@@ -56,6 +56,46 @@
     { id: "lounge", label: "Lounge", icon: "lounge" },
     { id: "music", label: "Music", icon: "music" }
   ];
+  const PRESET_BODY = {
+    off: { power: "Off" },
+    follow: { power: "On", style: "FOLLOW_VIDEO" },
+    lounge: { power: "On", mode: "lounge" },
+    music: { power: "On", style: "FOLLOW_AUDIO", algorithm: "PARTY" }
+  };
+
+  // The server is same-origin when served from :8088, and loopback when the
+  // page is loaded from the offline-launcher file:// slot.
+  const API_BASE = window.FREETITAN_API ||
+    (window.location.protocol === "file:" ? "http://127.0.0.1:8088" : "");
+  const TOKEN_KEY = "cactarium.token";
+  const IN_HOOK = window.parent !== window;
+
+  // Server-backed actions. Native calls are tried first so the offline-launcher
+  // page keeps its proven bridge; the PHI bridge is the path inside the Home
+  // hook and from a phone or computer on the LAN.
+  const APP_ACTIONS = {
+    netflix: { launch: { name: "Netflix" }, native: "GotoNetflix", nativeArgs: ["localfunction:gotonetflix", "favorite_apps"] },
+    youtube: { launch: { name: "YouTube" }, native: "GotoYoutube", nativeArgs: ["https://www.youtube.com/tv?launch=menu?launch=menu", "favorite_apps"] },
+    prime: { launch: { name: "Prime Video" }, native: "GotoAIV", nativeArgs: ["localfunction:gotoaiv"] },
+    disney: { launch: { name: "Disney+" }, native: "GotoDisney", nativeArgs: ["localfunction:gotodisney", "favorite_apps"] },
+    stremio: { launch: { name: "OpenInternet" }, native: "GotoOpenInternet", nativeArgs: [] },
+    spotify: { launch: { name: "Spotify" }, nativeLoadApp: "Spotify" },
+    browser: { launch: { name: "OpenInternet" }, native: "GotoOpenInternet", nativeArgs: [] },
+    media: { launch: { code: "media", name: "Media", url: "localfunction:media" }, native: "loadLocalUI", nativeArgs: ["media"] },
+    inputs: { panel: "inputs" },
+    tvguide: { key: "Guide", native: "loadLocalUI", nativeArgs: ["epg"] },
+    settings: { key: "Settings", native: "loadLocalUI", nativeArgs: ["setting"] },
+    system: { panel: "system" },
+    ambilight: { panel: "ambilight" },
+    moonlight: { unavailable: "Moonlight is not installed on this TV." },
+    airplay: { unavailable: "AirPlay is not installed on this TV." }
+  };
+
+  const KEY_NAME = {
+    8: "Backspace", 13: "Enter", 27: "Escape",
+    37: "ArrowLeft", 38: "ArrowUp", 39: "ArrowRight", 40: "ArrowDown",
+    461: "Escape"
+  };
 
   const home = document.getElementById("home");
   const overlays = document.getElementById("overlays");
@@ -74,6 +114,14 @@
   let searchResults;
   let ambilightSheet;
   let ambilightPresets;
+  let inputsPanel;
+  let inputsGrid;
+  let inputsTopbar;
+  let systemPanel;
+  let systemRows;
+  let systemTopbar;
+  let systemTimer = null;
+  let currentStageId = "stremio";
   let lastFocus = null;
   let idleTimer = null;
   let wpA = null;
@@ -86,6 +134,108 @@
 
   function byId(id) {
     return [...APPS, ...EXTRA].find((item) => item.id === id);
+  }
+
+  function token() {
+    try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (error) { return ""; }
+  }
+
+  (function captureToken() {
+    try {
+      const url = new URL(window.location.href);
+      const value = url.searchParams.get("token");
+      if (!value) return;
+      localStorage.setItem(TOKEN_KEY, value);
+      url.searchParams.delete("token");
+      window.history.replaceState(null, "", url.toString());
+    } catch (error) { /* file:// and old browsers */ }
+  })();
+
+  async function api(path, options) {
+    const opts = options || {};
+    const headers = Object.assign({}, opts.headers || {});
+    if (opts.body) headers["Content-Type"] = "application/json";
+    const value = token();
+    if (value) headers["X-Cactarium-Token"] = value;
+    const res = await fetch(API_BASE + path, Object.assign({}, opts, { headers }));
+    if (!res.ok) {
+      let message = res.statusText || ("HTTP " + res.status);
+      try {
+        const body = await res.json();
+        if (body && body.error) message = body.error;
+      } catch (error) { /* not JSON */ }
+      throw new Error(message);
+    }
+    const type = res.headers.get("content-type") || "";
+    return type.indexOf("application/json") >= 0 ? res.json() : res.text();
+  }
+
+  function hookPost(message) {
+    if (!IN_HOOK) return;
+    try {
+      message.src = "cactarium-launcher";
+      window.parent.postMessage(message, "*");
+    } catch (error) { /* parent gone */ }
+  }
+
+  function pauseWallpaper() {
+    clearInterval(wpTimer);
+    wpTimer = null;
+  }
+
+  function resumeWallpaper() {
+    if (!WALLPAPERS.length) return;
+    clearInterval(wpTimer);
+    wpTimer = setInterval(advanceWallpaper, wpInterval);
+  }
+
+  function keyName(event) {
+    return KEY_NAME[event.keyCode] || event.key || "";
+  }
+
+  function dispatchRemoteKey(message) {
+    if (!message || message.ev !== "keydown") return;
+    const key = KEY_NAME[message.keyCode] || message.key;
+    if (!key) return;
+    document.dispatchEvent(new KeyboardEvent("keydown", {
+      key: key,
+      bubbles: true,
+      cancelable: true
+    }));
+  }
+
+  function setStageNote(text) {
+    const item = BY_ID.get(currentStageId);
+    subtitle.textContent = text || (item && item.blurb) || "";
+  }
+
+  function setSheetNote(text) {
+    const note = ambilightSheet && ambilightSheet.querySelector(".sheet-sub");
+    if (note) note.textContent = text || "Choose how the light follows the room.";
+  }
+
+  function pct(value) {
+    return Number.isFinite(value) ? Math.round(value) + "%" : "—";
+  }
+
+  function bytes(value) {
+    if (!Number.isFinite(value) || value <= 0) return "—";
+    const units = ["B", "KB", "MB", "GB"];
+    let n = value;
+    let i = 0;
+    while (n >= 1024 && i < units.length - 1) { n /= 1024; i += 1; }
+    return (n >= 10 ? Math.round(n) : n.toFixed(1)) + " " + units[i];
+  }
+
+  function duration(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return "—";
+    const total = Math.round(seconds);
+    const d = Math.floor(total / 86400);
+    const h = Math.floor((total % 86400) / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    if (d) return d + "d " + h + "h";
+    if (h) return h + "h " + m + "m";
+    return m + "m";
   }
 
   function iconMarkup(item) {
@@ -166,6 +316,26 @@
         "</div>" +
         '<div class="sheet-presets" id="ambilight-presets"></div>' +
         '<button class="sheet-settings" data-action="ambilight-settings"><span>Open Ambilight settings</span><span class="chev">›</span></button>' +
+      "</section>" +
+      '<section class="panel" id="inputs-panel" aria-label="Inputs" inert>' +
+        '<header class="topbar panel-topbar" id="inputs-topbar"></header>' +
+        '<div class="panel-head">' +
+          '<div class="eyebrow">SOURCE</div>' +
+          '<h1 class="panel-title">Inputs</h1>' +
+          '<p class="panel-sub">Choose what the TV shows.</p>' +
+        "</div>" +
+        '<div class="panel-body"><div class="source-grid" id="inputs-grid"></div></div>' +
+        '<div class="panel-back"><span class="key">BACK</span> Home</div>' +
+      "</section>" +
+      '<section class="panel" id="system-panel" aria-label="System" inert>' +
+        '<header class="topbar panel-topbar" id="system-topbar"></header>' +
+        '<div class="panel-head">' +
+          '<div class="eyebrow">SYSTEM</div>' +
+          '<h1 class="panel-title">System</h1>' +
+          '<p class="panel-sub">Live readings from the TV and the local server.</p>' +
+        "</div>" +
+        '<div class="panel-body"><div class="system-rows" id="system-rows"></div></div>' +
+        '<div class="panel-back"><span class="key">BACK</span> Home</div>' +
       "</section>";
 
     allApps = document.getElementById("allapps");
@@ -175,7 +345,15 @@
     searchResults = document.getElementById("search-results");
     ambilightSheet = document.getElementById("ambilight-sheet");
     ambilightPresets = document.getElementById("ambilight-presets");
+    inputsPanel = document.getElementById("inputs-panel");
+    inputsGrid = document.getElementById("inputs-grid");
+    inputsTopbar = document.getElementById("inputs-topbar");
+    systemPanel = document.getElementById("system-panel");
+    systemRows = document.getElementById("system-rows");
+    systemTopbar = document.getElementById("system-topbar");
     renderTopbar(document.getElementById("allapps-topbar"), {});
+    renderTopbar(inputsTopbar, {});
+    renderTopbar(systemTopbar, {});
     allAppsGrid.innerHTML = ALL.map(function (item) {
       return '<button class="app-tile" data-id="' + item.id + '">' +
         '<span class="icon">' + iconMarkup(item) + "</span>" +
@@ -215,7 +393,7 @@
   }
 
   function isOverlayOpen() {
-    return [allApps, searchOverlay, ambilightSheet].some(function (el) {
+    return [allApps, searchOverlay, ambilightSheet, inputsPanel, systemPanel].some(function (el) {
       return el && el.classList.contains("open");
     });
   }
@@ -319,6 +497,7 @@
   function updateStage(id) {
     const item = BY_ID.get(id);
     if (!item) return;
+    currentStageId = id;
     eyebrow.textContent = item.id === "allapps" ? "ALL" : item.kind === "app" ? "APP" : item.kind === "action" ? "ACTION" : "DESTINATION";
     title.textContent = item.label;
     subtitle.textContent = item.blurb || "";
@@ -374,6 +553,8 @@
     ambilightSheet.classList.add("open");
     const first = ambilightSheet.querySelector(".preset.active") || ambilightSheet.querySelector(".preset");
     if (first) first.focus();
+    setSheetNote("");
+    loadAmbilightState();
     resetIdle();
   }
 
@@ -386,7 +567,58 @@
     resetIdle();
   }
 
+  function openPanel(panel, firstSelector) {
+    lastFocus = document.activeElement;
+    home.setAttribute("inert", "");
+    home.classList.add("is-overlay");
+    panel.removeAttribute("inert");
+    panel.classList.add("open");
+    const first = panel.querySelector(firstSelector || "button");
+    if (first) first.focus();
+    resetIdle();
+  }
+
+  function closePanel(panel) {
+    panel.classList.remove("open");
+    panel.setAttribute("inert", "");
+    home.classList.remove("is-overlay");
+    home.removeAttribute("inert");
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+    resetIdle();
+  }
+
+  function openInputs() {
+    openPanel(inputsPanel, ".source-card");
+    inputsGrid.innerHTML = '<div class="source-empty">Loading inputs…</div>';
+    loadInputs();
+  }
+
+  function closeInputs() {
+    closePanel(inputsPanel);
+  }
+
+  function openSystem() {
+    openPanel(systemPanel, ".system-row");
+    renderSystem();
+    clearInterval(systemTimer);
+    systemTimer = setInterval(renderSystem, 3000);
+  }
+
+  function closeSystem() {
+    clearInterval(systemTimer);
+    systemTimer = null;
+    closePanel(systemPanel);
+  }
+
   function closeTopOverlay() {
+    if (systemPanel.classList.contains("open")) {
+      closeSystem();
+      return true;
+    }
+    if (inputsPanel.classList.contains("open")) {
+      closeInputs();
+      return true;
+    }
     if (ambilightSheet.classList.contains("open")) {
       closeAmbilight();
       return true;
@@ -402,10 +634,207 @@
     return false;
   }
 
+  function sourceCard(source) {
+    const current = source.current ? " is-current" : "";
+    const connected = source.connected === false ? " · not connected" : "";
+    return '<button class="source-card' + current + '" type="button" data-source-id="' + escapeHtml(source.typeId) + '">' +
+      '<span class="source-name">' + escapeHtml(source.name || "Input") + "</span>" +
+      '<span class="source-sub">' + escapeHtml((source.sub || source.kind || "") + connected) + "</span>" +
+      (source.current ? '<span class="source-now">Now</span>' : "") +
+      "</button>";
+  }
+
+  async function loadInputs() {
+    let sources = [];
+    try {
+      const state = await api("/api/state");
+      if (state && state.tv && Array.isArray(state.tv.inputs)) sources = state.tv.inputs;
+    } catch (error) { /* the hook bridge below may still answer */ }
+    if (!inputsPanel.classList.contains("open")) return;
+    if (!sources.length) {
+      try {
+        const answer = await api("/api/tv/phi", {
+          method: "POST",
+          body: JSON.stringify({ method: "sources" })
+        });
+        const result = answer && answer.result;
+        if (result && Array.isArray(result.sources)) sources = result.sources;
+      } catch (error) { /* fall back to the native list */ }
+    }
+    if (!inputsPanel.classList.contains("open")) return;
+    if (!sources.length) {
+      inputsGrid.innerHTML = '<button class="source-card" type="button" data-source-native="1">' +
+        '<span class="source-name">Source list</span>' +
+        '<span class="source-sub">Open the TV’s own source picker</span></button>';
+      const first = inputsGrid.querySelector(".source-card");
+      if (first) first.focus();
+      return;
+    }
+    inputsGrid.innerHTML = sources.map(sourceCard).join("");
+    const current = inputsGrid.querySelector(".source-card.is-current") || inputsGrid.querySelector(".source-card");
+    if (current) current.focus();
+  }
+
+  async function switchSource(typeId) {
+    try {
+      await api("/api/tv/phi", {
+        method: "POST",
+        body: JSON.stringify({ method: "source", params: { typeId: Number(typeId) } })
+      });
+      closeInputs();
+      return;
+    } catch (error) {
+      try {
+        await api("/api/key", { method: "POST", body: JSON.stringify({ key: "Sources" }) });
+      } catch (err) {
+        setStageNote("Could not switch the input.");
+      }
+      closeInputs();
+    }
+  }
+
   function setPreset(id) {
     ambilightPresets.querySelectorAll(".preset").forEach(function (el) {
       el.classList.toggle("active", el.dataset.preset === id);
     });
+  }
+
+  async function loadAmbilightState() {
+    try {
+      const data = await api("/api/ambilight");
+      const style = String((data.config && (data.config.styleName || data.config.style)) || "").toUpperCase();
+      let id = "follow";
+      if (data.power === "Off" || style.indexOf("OFF") >= 0) id = "off";
+      else if (data.mode === "lounge") id = "lounge";
+      else if (style.indexOf("AUDIO") >= 0) id = "music";
+      setPreset(id);
+    } catch (error) { /* keep the last known check */ }
+  }
+
+  async function applyPreset(id) {
+    const body = PRESET_BODY[id];
+    if (!body) return;
+    setPreset(id);
+    setSheetNote("");
+    try {
+      await api("/api/ambilight", { method: "POST", body: JSON.stringify(body) });
+    } catch (error) {
+      setSheetNote("The TV did not accept that mode.");
+      loadAmbilightState();
+    }
+  }
+
+  function systemRow(label, value) {
+    return '<button class="system-row" type="button">' +
+      '<span class="system-label">' + escapeHtml(label) + "</span>" +
+      '<span class="system-value">' + escapeHtml(value) + "</span></button>";
+  }
+
+  async function renderSystem() {
+    if (!systemPanel.classList.contains("open")) return;
+    let state;
+    try {
+      state = await api("/api/state");
+    } catch (error) {
+      if (systemPanel.classList.contains("open")) {
+        systemRows.innerHTML = systemRow("Server", "Unavailable");
+      }
+      return;
+    }
+    if (!systemPanel.classList.contains("open")) return;
+    const stats = state.stats || {};
+    const tv = state.tv || {};
+    const temp = (stats.temps || []).reduce(function (best, item) {
+      return !best || item.c > best.c ? item : best;
+    }, null);
+    const memory = stats.mem_total_kb
+      ? (1 - stats.mem_avail_kb / stats.mem_total_kb) * 100
+      : NaN;
+    const storage = (stats.storage || []).find(function (disk) {
+      return disk.path === "/mtd_rwarea";
+    }) || (stats.storage || [])[0];
+    const net = (stats.net || [])[0];
+    const wifi = stats.wifi;
+    let admin = (window.location.origin || "") + "/admin/";
+    try {
+      const info = await api("/api/tvapp");
+      if (info && info.dashboard && info.dashboard.url) {
+        admin = info.dashboard.url.replace(/\/$/, "") + "/admin/";
+      }
+    } catch (error) { /* shown from the current origin */ }
+    if (!systemPanel.classList.contains("open")) return;
+    systemRows.innerHTML = [
+      systemRow("Model", tv.model || "FreeTitan"),
+      systemRow("Power", tv.power || "—"),
+      systemRow("On screen", (tv.source && tv.source.label) || "—"),
+      systemRow("Processor", pct(stats.cpu_percent) + (stats.load ? " · load " + stats.load.map(function (n) { return n.toFixed(2); }).join(" ") : "")),
+      systemRow("Memory", pct(memory) + (stats.mem_total_kb ? " · " + bytes(stats.mem_total_kb * 1024) : "")),
+      systemRow("Temperature", temp ? Math.round(temp.c) + "°C · " + temp.name : "—"),
+      systemRow("Uptime", duration(stats.uptime_sec)),
+      systemRow("Storage", storage ? bytes(storage.free_b) + " free of " + bytes(storage.total_b) : "—"),
+      systemRow("Network", net ? net.name + " · down " + bytes(net.rx_rate) + "/s, up " + bytes(net.tx_rate) + "/s" : "—"),
+      systemRow("Wi-Fi", wifi ? Math.round(wifi.level_dbm) + " dBm · quality " + Math.round(wifi.quality) + "%" : "—"),
+      systemRow("Server", (state.version || "—") + " · " + (tv.reachable ? "TV reachable" : "TV unreachable") + (tv.paired ? "" : " · not paired")),
+      systemRow("Home Assistant", state.mqtt && state.mqtt.enabled ? (state.mqtt.connected ? "Connected" : "Enabled, not connected") : "Off"),
+      systemRow("Admin", admin)
+    ].join("");
+    if (!systemPanel.contains(document.activeElement)) {
+      const first = systemPanel.querySelector(".system-row");
+      if (first) first.focus();
+    }
+  }
+
+  function nativeAction(spec) {
+    if (spec.nativeLoadApp) {
+      if (typeof window.loadApp !== "function") return false;
+      window.loadApp(JSON.stringify({ offApp: spec.nativeLoadApp, Name: spec.nativeLoadApp, Type: 0 }), "0", "offlineApp", "1080p");
+      return true;
+    }
+    if (spec.native && typeof window[spec.native] === "function") {
+      try {
+        window[spec.native].apply(window, spec.nativeArgs || []);
+        return true;
+      } catch (error) {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  async function activateApp(id) {
+    const spec = APP_ACTIONS[id];
+    if (!spec) return false;
+    if (spec.unavailable) {
+      setStageNote(spec.unavailable);
+      return true;
+    }
+    if (spec.panel === "ambilight") { openAmbilight(); return true; }
+    if (spec.panel === "inputs") { openInputs(); return true; }
+    if (spec.panel === "system") { openSystem(); return true; }
+    if (nativeAction(spec)) {
+      setStageNote("");
+      return true;
+    }
+    if (spec.key) {
+      try {
+        await api("/api/key", { method: "POST", body: JSON.stringify({ key: spec.key }) });
+      } catch (error) {
+        setStageNote("The TV did not accept that key.");
+      }
+      return true;
+    }
+    if (spec.launch) {
+      try {
+        await api("/api/tv/phi", {
+          method: "POST",
+          body: JSON.stringify({ method: "launch", params: spec.launch })
+        });
+      } catch (error) {
+        setStageNote("Could not start it. Install the Home hook or use the TV remote.");
+      }
+      return true;
+    }
+    return true;
   }
 
   function activate(id) {
@@ -421,13 +850,13 @@
       openSearch("");
       return;
     }
-    if (id === "ambilight") {
+    if (APP_ACTIONS[id]) {
       if (allApps.classList.contains("open")) {
         closeAllApps();
       } else if (searchOverlay.classList.contains("open")) {
         closeSearch();
       }
-      openAmbilight();
+      activateApp(id);
       return;
     }
   }
@@ -435,13 +864,28 @@
   function activateElement(el) {
     if (!el) return;
     if (el.dataset.web !== undefined) {
+      closeSearch();
+      activateApp("browser");
       return;
     }
     if (el.dataset.preset) {
-      setPreset(el.dataset.preset);
+      applyPreset(el.dataset.preset);
       return;
     }
     if (el.dataset.action === "ambilight-settings") {
+      closeAmbilight();
+      activateApp("settings");
+      return;
+    }
+    if (el.dataset.sourceId !== undefined) {
+      switchSource(el.dataset.sourceId);
+      return;
+    }
+    if (el.dataset.sourceNative !== undefined) {
+      api("/api/key", { method: "POST", body: JSON.stringify({ key: "Sources" }) }).catch(function () {
+        setStageNote("The TV did not open its source list.");
+      });
+      closeInputs();
       return;
     }
     if (el.dataset.id) {
@@ -535,6 +979,60 @@
     if (best) best.focus();
   }
 
+  function initHook() {
+    if (!IN_HOOK) return;
+    hookPost({ type: "ready", info: { page: "cinema" } });
+    setInterval(function () { hookPost({ type: "alive" }); }, 2000);
+    window.addEventListener("message", function (event) {
+      const data = event.data;
+      if (!data || data.src !== "cactarium-hook") return;
+      if (data.type === "hello") {
+        if (data.visible === false) pauseWallpaper();
+        return;
+      }
+      if (data.type === "shown") {
+        resumeWallpaper();
+        return;
+      }
+      if (data.type === "hidden") {
+        pauseWallpaper();
+        return;
+      }
+      if (data.type === "home") {
+        closeTopOverlay();
+        const first = dock.querySelector(".dock-item");
+        if (first) first.focus();
+        resumeWallpaper();
+        return;
+      }
+      if (data.type === "key") {
+        dispatchRemoteKey(data);
+      }
+    });
+    const first = dock.querySelector(".dock-item");
+    if (first) first.focus();
+  }
+
+  function forwardSpecialKey(event) {
+    if (!IN_HOOK) return false;
+    const code = event.keyCode;
+    if (typeof code !== "string" || code.indexOf("VK_") !== 0) return false;
+    if (code === "VK_BACK") {
+      if (event.type === "keydown" && !closeTopOverlay()) hookPost({ type: "close" });
+      event.preventDefault();
+      return true;
+    }
+    hookPost({
+      type: "key",
+      ev: event.type,
+      keyCode: code,
+      key: event.key || null,
+      repeat: !!event.repeat
+    });
+    event.preventDefault();
+    return true;
+  }
+
   function init() {
     renderTopbar(document.getElementById("home-topbar"), { actions: true });
     renderDock();
@@ -542,6 +1040,7 @@
     startWallpapers();
     renderClock();
     setInterval(renderClock, 10000);
+    initHook();
 
     document.addEventListener("focusin", function (event) {
       const inDock = !!event.target.closest(".dock");
@@ -554,7 +1053,8 @@
     });
 
     document.addEventListener("keydown", function (event) {
-      const key = event.key;
+      if (forwardSpecialKey(event)) return;
+      const key = keyName(event);
       const inSearchInput = event.target === searchInput;
 
       if (key === "Escape" || (key === "Backspace" && !inSearchInput)) {
@@ -562,6 +1062,11 @@
           event.preventDefault();
           dismissIdle();
           resetIdle();
+          return;
+        }
+        if (IN_HOOK) {
+          event.preventDefault();
+          hookPost({ type: "close" });
           return;
         }
       }
@@ -600,6 +1105,8 @@
       }
     });
 
+    document.addEventListener("keyup", forwardSpecialKey, true);
+
     searchInput.addEventListener("input", function (event) {
       renderSearch(event.target.value);
     });
@@ -617,6 +1124,10 @@
       openSearch(params.get("q") || "");
     } else if (state === "ambilight") {
       openAmbilight();
+    } else if (state === "system") {
+      openSystem();
+    } else if (state === "inputs") {
+      openInputs();
     } else if (state === "idle") {
       clearTimeout(idleTimer);
       showIdle(true);

@@ -569,8 +569,10 @@ UI and let the native screen own the interaction.
 
 ### Inputs
 
-Full-screen source picker. Grid of source cards (TV, HDMI 1-4, USB) or a
-native handoff. Mark the current source. Enter switches source. No toast.
+**Implemented in the Cinema reference (server-backed).** Full-screen source
+picker. Grid of source cards (TV, HDMI 1-4) or a native handoff. Mark the
+current source. Enter switches source. No toast. The source list comes from the
+PHI bridge; the server's native `Sources` key is the fallback.
 
 ### TV Guide
 
@@ -585,9 +587,10 @@ Back returns to All Apps. Do not use a sheet.
 
 ### System / About
 
-Read-only full-screen panel. Version, build, storage, network state, uptime,
-and repository links. No destructive local controls; route resets to native
-with a confirmation dialog.
+**Implemented as the System panel (server-backed).** Read-only full-screen
+panel. Version, power, source, processor, memory, temperature, uptime,
+storage, network, Wi-Fi, server and Home Assistant state, plus the admin
+address. No destructive local controls.
 
 ### Media / USB
 

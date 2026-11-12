@@ -3,6 +3,8 @@
 ## Prerequisites
 
 - Python 3.9+ on the workstation.
+- Go 1.22+ to build the vendored Cactarium server (or pass
+  `--server-binary`/`--skip-server` to the rootfs build).
 - The public `philips-titanos-tools` repo for the root/USB recovery path.
 - A USB autoroot stick and a known-good NVM/EDID backup.
 - The TV's LAN address.
@@ -16,8 +18,10 @@ python3 -m pip install -r requirements.txt
 python3 -m unittest discover tests
 ```
 
-The suite has 26 tests. It covers dashboard config, `/swdl` bundles, CDP, the
-custom rootfs build checks, the USB bundle, the boot hook, and the TV shell.
+The suite has 34 tests. It covers dashboard config, `/swdl` bundles, CDP, the
+custom rootfs build checks, the USB bundle, the boot hook, the TV shell, and the
+Cactarium integration (server config, seeding, Cinema actions, the Home hook
+installer, and the vendored Go tests when Go is installed).
 
 ## Local assets
 
@@ -44,6 +48,7 @@ python3 tools/autoroot_usb.py --stage /tmp/autoroot-stick
 python3 tools/build_custom_rootfs.py --check
 python3 tools/build_custom_rootfs.py
 python3 tools/build_usb_deploy.py
+(cd third_party/cactarium && go test ./...)
 ```
 
 `dist/` is gitignored and holds the built rootfs/data images and the USB

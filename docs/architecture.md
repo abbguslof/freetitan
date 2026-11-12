@@ -70,9 +70,17 @@ stock kernel -> stock NFSB rootfs -> customer_env.sh
   -> bind /proc /sys /dev /run /tmp /mtd_apexe /mtd_rwarea /swdl
   -> apply /etc/freetitan/bind-mounts
   -> chroot /bin/sh /etc/freetitan/freetitan-init boot
-  -> local httpd on :8088
+  -> local server on :8088 (Cinema + /admin; BusyBox httpd fallback)
+  -> optional Cactarium Home hook in the native PHI page
 stock UI continues
 ```
+
+The server is the vendored Cactarium engine: JointSpace control/pairing,
+telemetry, MQTT/Home Assistant, the TitanOS cloud-launcher block, and the PHI
+bridge. It serves FreeTitan's Cinema page at `/` and `/launcher`; the original
+Cactarium dashboard stays at `/admin/`. The server binary, init and dashboard
+are seeded into the writable data image because the stock `/usr` bind hides the
+image `/usr`. See [cactarium-integration.md](cactarium-integration.md).
 
 The raw SquashFS mount bypasses the `nfsb` verifier for that mount. The boot
 chain, the signed NFSB images, and the stock media stack stay untouched. The

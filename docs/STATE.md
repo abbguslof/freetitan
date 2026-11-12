@@ -30,6 +30,29 @@ untouched.
   `/swdl/com.tpv.opera`, add the `freetitan-boot.sh` line, and cold boot. The
   custom rootfs is separate. Kill it with `no_custom_rootfs`.
 
+## Cactarium engine and Cinema actions (BUILT 2026-11-12)
+
+The custom rootfs now carries the local Cactarium server engine, vendored under
+`third_party/cactarium` and built static for `linux/arm` (GOARM=7). The boot
+hook seeds the binary, init, config template and Cinema dashboard into the
+writable data image and updates them when `dashboard.version` changes. The
+server listens on `:8088`, serves Cinema at `/` and `/launcher`, and keeps the
+Cactarium dashboard at `/admin/` for pairing, MQTT and settings.
+
+Cinema now reads live telemetry, controls Ambilight through the server, lists
+and switches inputs through the PHI bridge, and launches apps through the PHI
+bridge when the native bridge is absent. The System panel is read-only. The
+approved visual design is unchanged.
+
+The optional Home hook is Cactarium's `phi-hook.js`, installed by
+`tools/install_home_hook.py` into a relabelled copy of the native PHI page under
+`/swdl/UI/page`. Home opens Cinema; Home twice opens the stock TitanOS home. It
+needs a cold boot after install. The older offline-launcher bind mount remains
+a fallback and must not be enabled at the same time.
+
+This is host/unit tested, not yet run on this TV. The full notes, usage,
+obstacles and recovery are in [cactarium-integration.md](cactarium-integration.md).
+
 ## Runtime NFSB bypass and full custom rootfs (VERIFIED 2026-11-05)
 
 The NFSB verifier only guards the `nfsb` mount. The inner SquashFS at offset

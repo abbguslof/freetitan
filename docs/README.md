@@ -16,6 +16,7 @@ Status labels:
 | [Custom OS plan](custom-os-plan.md) | **PLAN / VERIFIED** | Debloat/removal strategy, local home, input path, network allowlist, phased roadmap, custom rootfs. |
 | [Vision](vision.md) | — | Goals, non-goals, acceptance criteria. |
 | [Architecture](architecture.md) | — | Stock layers, seams, custom rootfs, Phase 1 approach. |
+| [Cactarium integration](cactarium-integration.md) | **BUILT (host/unit)** | Vendored local server, Cinema actions, Home hook, HA/MQTT, carried-over obstacles. |
 | [Roadmap](roadmap.md) | — | Phase 0 -> Phase 3. |
 
 ## Design

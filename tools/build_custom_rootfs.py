@@ -32,7 +32,9 @@ DEFAULT_ROOTFS = REPO_ROOT / "assets" / "firmware" / "fw" / "rootfs"
 DEFAULT_DESIGN = REPO_ROOT / "design" / "variants"
 DEFAULT_OVERLAY = REPO_ROOT / "rootfs-overlay"
 DEFAULT_OUT = REPO_ROOT / "dist" / "custom-rootfs"
+DEFAULT_CACTARIUM = REPO_ROOT / "third_party" / "cactarium"
 PAYLOAD_BUSYBOX = REPO_ROOT / "payloads" / "busybox-armhf"
+ASSET_ROOT = REPO_ROOT / "assets" / "firmware" / "apext0" / "root" / "com.tpv.opera"
 BIND_DIRS = ("etc", "var", "home", "root", "opt", "usr/local")
 MOUNT_DIRS = ("proc", "sys", "dev", "run", "tmp", "mtd_apexe", "mtd_rwarea", "swdl")
 
@@ -89,6 +91,8 @@ def validate_inputs(rootfs: Path, design: Path, overlay: Path):
     init = overlay / "usr" / "bin" / "freetitan-init"
     if not init.is_file():
         raise BuildError(f"overlay init not found: {init}")
+    if not (overlay / "etc" / "freetitan" / "server.json").is_file():
+        raise BuildError(f"server config template not found: {overlay}/etc/freetitan/server.json")
     if not PAYLOAD_BUSYBOX.is_file():
         raise BuildError(f"static busybox not found: {PAYLOAD_BUSYBOX}")
 
@@ -158,6 +162,116 @@ def prepare_stage(
         f"version={version}\ncommit={commit}\nbuilt_at={built}\n",
         encoding="utf-8",
     )
+    # The boot hook reseeds the writable dashboard only when this changes.
+    (stage / "etc" / "freetitan" / "dashboard.version").write_text(
+        f"{version}+{commit}+{built}\n", encoding="utf-8"
+    )
+
+
+def build_server(stage: Path, args) -> dict:
+    """Build the vendored Cactarium server for the TV's 32-bit userland."""
+    dst = stage / "usr" / "bin" / "freetitan-server"
+    if args.server_binary:
+        source = Path(args.server_binary).resolve()
+        if not source.is_file():
+            raise BuildError(f"server binary not found: {source}")
+        shutil.copy2(source, dst)
+        dst.chmod(0o755)
+        return {
+            "mode": "prebuilt",
+            "source": str(source),
+            "size": dst.stat().st_size,
+            "sha256": sha256_file(dst),
+        }
+    if args.skip_server:
+        print("warning: --skip-server; the init will use the static httpd fallback")
+        return {"mode": "skipped"}
+
+    cactarium = Path(args.cactarium).resolve()
+    if not (cactarium / "go.mod").is_file() or not (cactarium / "server").is_dir():
+        raise BuildError(f"vendored cactarium server not found: {cactarium}")
+    go = which("go")
+    if not go:
+        raise BuildError(
+            "go not found; install Go 1.22+ or pass --server-binary/--skip-server"
+        )
+    version = (stage / "etc" / "freetitan" / "version").read_text(
+        encoding="utf-8", errors="replace"
+    ).strip()
+    env = os.environ.copy()
+    env.update({"CGO_ENABLED": "0", "GOOS": "linux", "GOARCH": "arm", "GOARM": "7"})
+    cmd = [
+        go,
+        "build",
+        "-trimpath",
+        "-ldflags",
+        f"-s -w -X main.version=freetitan-{version}",
+        "-o",
+        str(dst),
+        "./server",
+    ]
+    result = subprocess.run(
+        cmd, cwd=str(cactarium), env=env, capture_output=True, text=True
+    )
+    if result.returncode != 0:
+        raise BuildError(
+            "cactarium server build failed:\n" + (result.stderr or result.stdout).strip()
+        )
+    dst.chmod(0o755)
+    return {
+        "mode": "built",
+        "arch": "linux/arm (GOARM=7)",
+        "version": f"freetitan-{version}",
+        "size": dst.stat().st_size,
+        "sha256": sha256_file(dst),
+    }
+
+
+def stage_dashboard_assets(stage: Path, asset_root: Path):
+    """Copy the stock font and offline-launcher icons next to the Cinema page.
+
+    The approved design refers to them as ../../assets/firmware/... from a
+    page at the server root, which resolves to /assets/...; the same path works
+    for the repository prototype under design/variants/.
+    """
+    dashboard = stage / "usr" / "share" / "freetitan" / "dashboard"
+    img_src = asset_root / "browser_dir" / "pages" / "offlinelauncher" / "img"
+    font_src = asset_root / "fonts" / "NeueFrutigerWorld-Book.ttf"
+    img_dst = (
+        dashboard
+        / "assets"
+        / "firmware"
+        / "apext0"
+        / "root"
+        / "com.tpv.opera"
+        / "browser_dir"
+        / "pages"
+        / "offlinelauncher"
+        / "img"
+    )
+    font_dst = (
+        dashboard
+        / "assets"
+        / "firmware"
+        / "apext0"
+        / "root"
+        / "com.tpv.opera"
+        / "fonts"
+        / "NeueFrutigerWorld-Book.ttf"
+    )
+    copied = 0
+    if img_src.is_dir():
+        shutil.copytree(img_src, img_dst, dirs_exist_ok=True)
+        copied += sum(1 for p in img_dst.rglob("*") if p.is_file())
+    else:
+        print(f"warning: stock launcher icons not found: {img_src}")
+    if font_src.is_file():
+        font_dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(font_src, font_dst)
+        copied += 1
+    else:
+        print(f"warning: stock font not found: {font_src}")
+    return copied
 
 
 def build_data_image(
@@ -219,11 +333,19 @@ def build(args) -> int:
     )
     stage = stage_parent / "stage"
     version = "unknown"
+    dashboard_version = "unknown"
+    server = {"mode": "skipped"}
+    assets = 0
     try:
         prepare_stage(rootfs, design, overlay, stage)
         version = (stage / "etc" / "freetitan" / "version").read_text(
             encoding="utf-8", errors="replace"
         ).strip()
+        dashboard_version = (
+            stage / "etc" / "freetitan" / "dashboard.version"
+        ).read_text(encoding="utf-8").strip()
+        server = build_server(stage, args)
+        assets = stage_dashboard_assets(stage, Path(args.assets).resolve())
         rootfs_img = out / "rootfs.sqsh"
         run(
             [
@@ -261,6 +383,9 @@ def build(args) -> int:
         "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "rootfs_source": str(rootfs),
         "design_source": str(design),
+        "server": server,
+        "dashboard_assets": assets,
+        "dashboard_version": dashboard_version,
         "rootfs": {
             "file": "rootfs.sqsh",
             "size": (out / "rootfs.sqsh").stat().st_size,
@@ -303,6 +428,10 @@ def main(argv=None) -> int:
     parser.add_argument("--out", default=str(DEFAULT_OUT))
     parser.add_argument("--data-size", default="64M")
     parser.add_argument("--no-data", action="store_true")
+    parser.add_argument("--cactarium", default=str(DEFAULT_CACTARIUM))
+    parser.add_argument("--server-binary", default="", help="use an already built server binary")
+    parser.add_argument("--skip-server", action="store_true", help="omit the server (static httpd fallback)")
+    parser.add_argument("--assets", default=str(ASSET_ROOT), help="stock font and icon source")
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--keep-stage", action="store_true")
     parser.add_argument("--check", action="store_true")
@@ -315,12 +444,17 @@ def main(argv=None) -> int:
         validate_inputs(rootfs, design, overlay)
         tools, missing = check_tools()
         if args.check:
+            cactarium = Path(args.cactarium).resolve()
+            assets = Path(args.assets).resolve()
             print(f"rootfs:  {rootfs}")
             print(f"design:  {design}")
             print(f"overlay: {overlay}")
             print(f"out:     {Path(args.out).resolve()}")
+            print(f"server:  {cactarium} ({'found' if (cactarium / 'server').is_dir() else 'MISSING'})")
+            print(f"assets:  {assets} ({'found' if assets.is_dir() else 'MISSING'})")
             for name, path in tools.items():
                 print(f"tool {name}: {path or 'MISSING'}")
+            print(f"tool go: {which('go') or 'MISSING'}")
             for name in missing:
                 print(f"warning: missing tool: {name}", file=sys.stderr)
             return 0

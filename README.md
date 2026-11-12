@@ -2,7 +2,7 @@
 
 [![Private](https://img.shields.io/badge/repo-private-black.svg)](#)
 [![Custom rootfs](https://img.shields.io/badge/rootfs-custom%20chroot-blue.svg)](docs/research/10-custom-rootfs.md)
-[![Tests](https://img.shields.io/badge/tests-26-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-34-brightgreen.svg)](tests/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **A local-first custom userspace layer for Philips Titan OS televisions.**
@@ -33,7 +33,9 @@ still runs. The custom rootfs runs in a chroot. The boot chain remains stock.
 | Custom rootfs | `/swdl/freetitan/rootfs.sqsh` (46.8 MB) mounted at `/tmp/freetitan-root`. |
 | Writable data | `/swdl/freetitan/data.img` (64 MiB ext4) over `/etc`, `/var`, `/home`, `/root`, `/opt`, `/usr/local`. |
 | Custom init | `/etc/freetitan/freetitan-init` in the data image; the hook runs it through the stock `/bin/sh`. |
-| Dashboard | Cinema variant at `/etc/freetitan/dashboard`; httpd on `http://127.0.0.1:8088/`. |
+| Dashboard | Cinema variant at `/etc/freetitan/dashboard`; local server on `http://127.0.0.1:8088/`. |
+| Local server | Vendored Cactarium engine: JointSpace, telemetry, MQTT/Home Assistant, PHI bridge; `/admin/` for pairing and settings. |
+| Home | Optional Cactarium Home hook: Home opens Cinema, Home twice opens the stock TitanOS home. |
 | Stock executables | Stock labeled `/bin`, `/lib`, `/sbin`, `/usr` bind-mounted into the chroot. |
 | SELinux | Permissive v33 policy plus the persistent seloff carrier. The stock exec binds avoid missing xattrs on the host-built image. |
 | Root shell | TCP `:2323`; the custom root is reachable with `chroot /tmp/freetitan-root /bin/sh`. |
@@ -52,7 +54,8 @@ chroot /tmp/freetitan-root /bin/sh
 chroot /tmp/freetitan-root /bin/sh /etc/freetitan/freetitan-init check
 ```
 
-`check` reports `httpd: listening`. `wget http://127.0.0.1:8088/` returns the
+`check` reports `listener: listening` (and `server: present` when the vendored
+engine is installed). `wget http://127.0.0.1:8088/` returns the
 `FreeTitan — Cinema` page. `/etc/freetitan/test` keeps writes across reboots.
 
 ---
@@ -69,7 +72,8 @@ stock kernel -> stock NFSB rootfs -> customer_env.sh
   -> bind /proc /sys /dev /run /tmp /mtd_apexe /mtd_rwarea /swdl
   -> apply /etc/freetitan/bind-mounts
   -> chroot /bin/sh /etc/freetitan/freetitan-init boot
-  -> local httpd on :8088
+  -> local server on :8088 (static BusyBox httpd if the server is absent)
+  -> optional Home hook in the native PHI page
 stock UI continues
 ```
 
@@ -83,10 +87,14 @@ layer stays recoverable without the USB stick.
 
 ```sh
 python3 tools/build_custom_rootfs.py --check
-python3 tools/build_custom_rootfs.py
+python3 tools/build_custom_rootfs.py   # needs Go 1.22+ for the vendored server
 python3 tools/build_usb_deploy.py
 # copy dist/freetitan-usb/freetitan-deploy/ to a FAT32 USB stick
 ```
+
+Use `--skip-server` to build the static-only fallback, or `--server-binary` for
+an already built ARM binary. See the
+[Cactarium integration](docs/cactarium-integration.md).
 
 On the TV root shell:
 
@@ -107,18 +115,24 @@ but the TV network is slow. Use USB for the rootfs.
 ## Dashboard
 
 The `design/variants` directory holds the approved Cinema reference. The build
-copies it into the image, and the hook seeds it into `/etc/freetitan/dashboard`
-in the writable data image. The local httpd serves `index.html`
-(`cinema.html`).
+copies it into the image, and the boot hook seeds it into
+`/etc/freetitan/dashboard` in the writable data image. The local server serves
+`index.html` (`cinema.html`) at `http://127.0.0.1:8088/` and `/launcher`, and
+the vendored Cactarium dashboard at `/admin/` for pairing, MQTT and settings.
 
-The dashboard is local. Integrating it with the stock visible UI is the next
-step: add a line to `/etc/freetitan/bind-mounts` and reboot. Example target:
+The Cinema page now uses the server for telemetry, Ambilight, live inputs and
+the PHI bridge; native app launches still use the TV's own bridge when
+available. See the [Cactarium integration](docs/cactarium-integration.md).
 
-```text
-/etc/freetitan/dashboard/cinema.html:/mtd_apexe/board/com.tpv.opera/browser_dir/pages/offlinelauncher/index.html
+To make Cinema the visible Home, install the Cactarium Home hook and cold boot:
+
+```sh
+python3 tools/install_home_hook.py --host <TV_IP> --install
 ```
 
-Confirm the stock target before enabling the line. The hook skips missing
+Home opens Cinema; Home twice opens the stock TitanOS home. The older
+offline-launcher bind mount remains a fallback, but do not enable both. Confirm
+the stock target before enabling a bind-mount line; the hook skips missing
 targets.
 
 ---
@@ -131,11 +145,12 @@ targets.
 ├── design/variants/      Cinema, gallery, split references; wallpapers; shots
 ├── rootfs-overlay/       custom init/config copied into the image
 ├── src/dashboard/        older static dashboard prototype
-├── tools/                build, USB deploy, network deploy, recovery, CDP
+├── third_party/cactarium/ vendored local server engine (MIT)
+├── tools/                build, USB deploy, network deploy, recovery, CDP, Home hook
 │   └── research/         copies of the public research tools
 ├── payloads/             autoroot/persistence payloads
 ├── samples/              small NVM/channel-map fixtures
-├── tests/                26 unit tests
+├── tests/                34 unit tests
 ├── assets/               gitignored: firmware, extracted rootfs, raw evidence
 └── dist/                 gitignored: built rootfs/data images and USB bundle
 ```
@@ -150,9 +165,13 @@ targets.
   The hook writes its backup and dashboard URL under `/mtd_rwarea/apdat`. No
   rootfs, bootloader, or eMMC writes.
 - Kill switch: `touch /mtd_rwarea/apdat/no_custom_rootfs` and cold boot.
+- The local server opens port 8088 on the LAN and has no token by default. Set
+  one in `/var/lib/freetitan/server.json` before exposing the network further.
+  Pairing credentials and the MQTT password live there (mode 0600).
 - Keep the USB autoroot stick and the pristine NVM/EDID backups.
-- The data image seeds the dashboard (about 26 MB), so the default 64 MB size
-  leaves roughly 30 MB free. Rebuild with `--data-size 128M` for more space.
+- The data image seeds the dashboard, its stock font/icons (about 31 MB) and
+  the 8.8 MB server binary, so the default 64 MB size leaves roughly 20 MB
+  free. Rebuild with `--data-size 128M` for more space.
 - Read [SECURITY.md](SECURITY.md) and [recovery](docs/guides/recovery.md) first.
 
 ---

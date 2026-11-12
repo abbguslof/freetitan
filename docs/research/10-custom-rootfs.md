@@ -19,11 +19,12 @@ stock kernel / drivers (unchanged)
         -> /swdl/freetitan/data.img      (ext4 writable state)
         -> mount at /tmp/freetitan-root + /tmp/freetitan-data
         -> bind stock /bin /lib /lib32 /sbin /usr (labeled executables)
-        -> seed /etc/freetitan/dashboard + freetitan-init into the data /etc
+        -> seed dashboard + freetitan-init + freetitan-server into the data /etc
         -> bind data over /etc /var /home /root /opt /usr/local
         -> bind /proc /sys /dev /run /tmp /mtd_apexe /mtd_rwarea /swdl
         -> apply /etc/freetitan/bind-mounts
         -> chroot /bin/sh /etc/freetitan/freetitan-init boot
+        -> local server on :8088 (static BusyBox httpd fallback)
 ```
 
 The stock `/bin`, `/lib`, `/sbin`, and `/usr` are bind-mounted from the live
@@ -35,17 +36,22 @@ image `/usr`.
 The image contains the stock rootfs (libs, tools, vendor compatibility) plus:
 
 - `usr/bin/freetitan-init`: custom service entrypoint (seed source).
+- `usr/bin/freetitan-server`: the vendored Cactarium server, static armv7
+  (seed source for `/etc/freetitan/bin/freetitan-server`).
 - `usr/bin/freetitan-busybox`: static armhf BusyBox (the live hook uses the
   labeled `/mtd_rwarea/apdat/busybox` instead).
-- `usr/share/freetitan/dashboard/`: the `design/variants` dashboard
-  (index = `cinema.html`; seed source).
-- `etc/freetitan/`: version, build metadata, and the bind-mount manifest.
+- `usr/share/freetitan/dashboard/`: the `design/variants` dashboard plus the
+  stock font/icons (index = `cinema.html`; seed source).
+- `etc/freetitan/`: version, build metadata, the server config template, and
+  the bind-mount manifest.
 - `etc/issue`, `etc/motd`: custom-root branding.
 
 On first boot the hook copies the dashboard to
-`/etc/freetitan/dashboard` and the init to
-`/etc/freetitan/freetitan-init` in the writable data image, rewriting `BASE`
-and `BB` for that location. The stock `/usr` bind then hides the image `/usr`.
+`/etc/freetitan/dashboard`, the init to `/etc/freetitan/freetitan-init`
+(rewriting `BASE` and `BB`), and the server to
+`/etc/freetitan/bin/freetitan-server` in the writable data image. It reseeds
+the dashboard when `etc/freetitan/dashboard.version` changes and copies a
+changed server binary. The stock `/usr` bind then hides the image `/usr`.
 
 The stock kernel and PID 1 remain the base/recovery layer. The custom root is
 a chroot/namespace userland, so a bad image cannot prevent the root shell from
@@ -123,9 +129,10 @@ chroot /tmp/freetitan-root /bin/sh
 cat /mtd_rwarea/apdat/freetitan-dashboard-url
 ```
 
-Verified: `check` reports `httpd: listening`, `/bin/sh` runs as `uid=0`,
-`http://127.0.0.1:8088/` is the `FreeTitan — Cinema` page, and
-`/etc/freetitan/test` keeps writes across reboots.
+The 2026-11-05 verification reported `httpd: listening`, `/bin/sh` as `uid=0`,
+`http://127.0.0.1:8088/` as the `FreeTitan — Cinema` page, and persistent
+`/etc/freetitan/test` writes. The init now starts the vendored server first and
+reports `listener`; BusyBox httpd is the fallback when the server is absent.
 
 ## Writable state
 
@@ -136,8 +143,10 @@ the data copy wins. To reset it, unmount and clear the data image (or
 
 The read-only base is immutable; update it by replacing `rootfs.sqsh` and
 rebooting (data persists). The dashboard and init seed live in the data `/etc`;
-the seed does not update automatically. Delete the data copies to reseed from a
-new image.
+the boot hook reseeds the dashboard when `etc/freetitan/dashboard.version`
+changes and copies a changed `freetitan-server` binary; the runtime server
+config in `/var/lib/freetitan/server.json` is never overwritten. Delete the
+data copies to force a reseed.
 
 ## Bind-mount manifest
 
@@ -162,14 +171,16 @@ skipped.
 ## Dashboard
 
 The data `/etc/freetitan/dashboard` contains the `cinema` variant and all its
-wallpapers (seeded from the image on first boot). The local httpd serves
-`index.html` (`cinema.html`). Integration with the stock browser (CDP navigate
-or the offline-launcher bind) is a separate step.
+wallpapers (seeded from the image on first boot). The local server serves
+`index.html` (`cinema.html`) at `:8088` and `/launcher`, and the vendored
+Cactarium dashboard at `/admin/`; BusyBox httpd is the static fallback.
+Integration with the visible Home is the Cactarium Home hook
+([integration](../cactarium-integration.md)) or the older offline-launcher bind.
 
-The image seeds about 26 MB of dashboard assets, so the default 64 MB data
-image leaves roughly 30 MB free for `/var`, `/home`, `/opt`, and
-`/usr/local`. Rebuild with `--data-size 128M` if more writable space is
-needed.
+The image seeds about 31 MB of dashboard assets (including the stock
+font/icons) and the 8.8 MB server binary, so the default 64 MB data image
+leaves roughly 20 MB free for `/var`, `/home`, `/opt`, and `/usr/local`.
+Rebuild with `--data-size 128M` if more writable space is needed.
 
 ## SELinux note
 

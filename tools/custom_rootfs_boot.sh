@@ -13,8 +13,8 @@
         mount -t squashfs -o ro /dev/loop6 "$FR" 2>/dev/null
         # The host-built image has no SELinux xattrs. Use the stock labeled
         # executables (same files) and the labeled static BusyBox so the
-        # chroot can execute. The custom dashboard/init are seeded into the
-        # writable data /etc before the stock /usr bind hides the image /usr.
+        # chroot can execute. The custom dashboard/init/server are seeded into
+        # the writable data /etc before the stock /usr bind hides the image /usr.
         for d in bin lib lib32 sbin; do
             mount --bind "/$d" "$FR/$d" 2>/dev/null
         done
@@ -27,14 +27,52 @@
             if [ -z "$(ls -A "$FD/etc" 2>/dev/null)" ]; then
                 cp -a "$FR/etc/." "$FD/etc/" 2>/dev/null
             fi
-            if [ ! -f "$FD/etc/freetitan/freetitan-init" ] &&
-               [ -f "$FR/usr/bin/freetitan-init" ]; then
-                mkdir -p "$FD/etc/freetitan" 2>/dev/null
-                cp -a "$FR/usr/share/freetitan/dashboard" "$FD/etc/freetitan/" 2>/dev/null
-                cp -a "$FR/usr/bin/freetitan-init" "$FD/etc/freetitan/freetitan-init" 2>/dev/null
-                sed -i 's#^BASE=.*#BASE=/etc/freetitan/dashboard#; s#^BB=.*#BB=/mtd_rwarea/apdat/busybox#' "$FD/etc/freetitan/freetitan-init" 2>/dev/null
-                chmod 755 "$FD/etc/freetitan/freetitan-init" 2>/dev/null
+            mkdir -p "$FD/etc/freetitan/bin" "$FD/var/lib/freetitan" 2>/dev/null
+
+            # The dashboard and init are image products, so update them when
+            # the image changes. The runtime server config is never overwritten.
+            want=$(cat "$FR/etc/freetitan/dashboard.version" 2>/dev/null)
+            have=$(cat "$FD/etc/freetitan/dashboard.version" 2>/dev/null)
+            if [ -d "$FR/usr/share/freetitan/dashboard" ] &&
+               { [ ! -d "$FD/etc/freetitan/dashboard" ] ||
+                 { [ -n "$want" ] && [ "$want" != "$have" ]; }; }; then
+                rm -rf "$FD/etc/freetitan/dashboard" 2>/dev/null
+                cp -a "$FR/usr/share/freetitan/dashboard" "$FD/etc/freetitan/dashboard" 2>/dev/null
+                printf '%s\n' "$want" > "$FD/etc/freetitan/dashboard.version" 2>/dev/null
             fi
+
+            if [ -f "$FR/usr/bin/freetitan-init" ]; then
+                cp -a "$FR/usr/bin/freetitan-init" "$FD/etc/freetitan/freetitan-init.new" 2>/dev/null
+                sed -i 's#^BASE=.*#BASE=/etc/freetitan/dashboard#; s#^BB=.*#BB=/mtd_rwarea/apdat/busybox#' \
+                    "$FD/etc/freetitan/freetitan-init.new" 2>/dev/null
+                chmod 755 "$FD/etc/freetitan/freetitan-init.new" 2>/dev/null
+                if ! cmp -s "$FD/etc/freetitan/freetitan-init.new" \
+                            "$FD/etc/freetitan/freetitan-init" 2>/dev/null; then
+                    mv -f "$FD/etc/freetitan/freetitan-init.new" \
+                          "$FD/etc/freetitan/freetitan-init" 2>/dev/null
+                else
+                    rm -f "$FD/etc/freetitan/freetitan-init.new" 2>/dev/null
+                fi
+            fi
+
+            if [ -f "$FR/usr/bin/freetitan-server" ] &&
+               ! cmp -s "$FR/usr/bin/freetitan-server" \
+                         "$FD/etc/freetitan/bin/freetitan-server" 2>/dev/null; then
+                cp -f "$FR/usr/bin/freetitan-server" \
+                      "$FD/etc/freetitan/bin/freetitan-server" 2>/dev/null
+                chmod 755 "$FD/etc/freetitan/bin/freetitan-server" 2>/dev/null
+            fi
+
+            if [ -f "$FR/etc/freetitan/server.json" ] &&
+               [ ! -f "$FD/etc/freetitan/server.json" ]; then
+                cp -f "$FR/etc/freetitan/server.json" "$FD/etc/freetitan/server.json" 2>/dev/null
+            fi
+            if [ -f "$FD/etc/freetitan/server.json" ] &&
+               [ ! -f "$FD/var/lib/freetitan/server.json" ]; then
+                cp -f "$FD/etc/freetitan/server.json" "$FD/var/lib/freetitan/server.json" 2>/dev/null
+                chmod 600 "$FD/var/lib/freetitan/server.json" 2>/dev/null
+            fi
+
             for d in etc var home root opt usr/local; do
                 mount --bind "$FD/$d" "$FR/$d" 2>/dev/null
             done

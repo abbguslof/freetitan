@@ -4,12 +4,22 @@
 # This runs inside the chrooted custom root. It does not replace PID 1 on the
 # TV; the stock init stays as the recovery/base. The stock boot hook mounts the
 # custom root and calls `freetitan-init boot`.
+#
+# The local server is the Cactarium engine (vendored under third_party) with
+# FreeTitan's Cinema page served at / and the Cactarium dashboard at /admin/.
+# If the server binary is missing it falls back to the static BusyBox httpd, so
+# the page still appears without the API.
 
 PATH=/sbin:/bin:/usr/sbin:/usr/bin
-BASE=/usr/share/freetitan/dashboard
+BASE=/etc/freetitan/dashboard
 RUN=/run/freetitan
 LOG=/var/log/freetitan
 BB=/usr/bin/freetitan-busybox
+SERVER=/etc/freetitan/bin/freetitan-server
+SERVER_CONFIG=/var/lib/freetitan/server.json
+SERVER_TEMPLATE=/etc/freetitan/server.json
+SERVER_LOG="$LOG/server.log"
+PORT=8088
 URL_FILE="$RUN/dashboard-url"
 URL_TEXT="http://127.0.0.1:8088/"
 
@@ -18,13 +28,95 @@ log() {
     echo "$(date 2>/dev/null) $*" >> "$LOG/boot.log" 2>/dev/null
 }
 
-is_httpd() {
-    "$BB" netstat -ltn 2>/dev/null | grep -q ':8088 '
+is_dashboard() {
+    "$BB" netstat -ltn 2>/dev/null | grep -q ":$PORT "
+}
+
+seed_server_config() {
+    mkdir -p "$(dirname "$SERVER_CONFIG")" 2>/dev/null
+    if [ ! -f "$SERVER_CONFIG" ] && [ -f "$SERVER_TEMPLATE" ]; then
+        cp "$SERVER_TEMPLATE" "$SERVER_CONFIG" 2>/dev/null
+        chmod 600 "$SERVER_CONFIG" 2>/dev/null
+        log "seeded server config $SERVER_CONFIG"
+    fi
+}
+
+open_firewall() {
+    for cmd in iptables ip6tables; do
+        command -v "$cmd" >/dev/null 2>&1 || continue
+        "$cmd" -w 5 -C INPUT -p tcp --dport "$PORT" -j ACCEPT 2>/dev/null ||
+            "$cmd" -w 5 -I INPUT 1 -p tcp --dport "$PORT" -j ACCEPT 2>/dev/null ||
+            "$cmd" -C INPUT -p tcp --dport "$PORT" -j ACCEPT 2>/dev/null ||
+            "$cmd" -I INPUT 1 -p tcp --dport "$PORT" -j ACCEPT 2>/dev/null
+    done
+}
+
+supervise_server() {
+    crashes=0
+    while :; do
+        "$SERVER" -config "$SERVER_CONFIG" -listen ":$PORT" -dashboard "$BASE" \
+            >>"$SERVER_LOG" 2>&1 &
+        pid=$!
+        echo "$pid" > "$RUN/server.pid" 2>/dev/null
+        wait "$pid"
+        rc=$?
+        rm -f "$RUN/server.pid"
+        [ "$rc" -eq 0 ] && break
+        crashes=$((crashes + 1))
+        [ "$crashes" -ge 5 ] && {
+            log "server crashed 5 times; giving up"
+            break
+        }
+        sleep 5
+    done
+}
+
+start_server() {
+    mkdir -p "$RUN" "$LOG" 2>/dev/null
+    if is_dashboard; then
+        echo "$URL_TEXT" > "$URL_FILE" 2>/dev/null
+        return 0
+    fi
+    if [ ! -x "$SERVER" ]; then
+        log "server skipped: missing $SERVER"
+        return 1
+    fi
+    seed_server_config
+    open_firewall
+    supervise_server &
+    echo $! > "$RUN/server-supervisor.pid" 2>/dev/null
+    n=0
+    while [ "$n" -lt 20 ]; do
+        is_dashboard && break
+        sleep 0.5
+        n=$((n + 1))
+    done
+    if is_dashboard; then
+        echo "$URL_TEXT" > "$URL_FILE" 2>/dev/null
+        # The stock boot firewall may still flush INPUT after this early hook.
+        ( sleep 30; open_firewall ) >/dev/null 2>&1 &
+        log "server started url=$URL_TEXT pid=$(cat "$RUN/server.pid" 2>/dev/null)"
+        return 0
+    fi
+    log "server did not listen within 10s; see $SERVER_LOG"
+    return 1
+}
+
+stop_server() {
+    if [ -f "$RUN/server-supervisor.pid" ]; then
+        kill "$(cat "$RUN/server-supervisor.pid" 2>/dev/null)" 2>/dev/null
+        rm -f "$RUN/server-supervisor.pid"
+    fi
+    if [ -f "$RUN/server.pid" ]; then
+        kill "$(cat "$RUN/server.pid" 2>/dev/null)" 2>/dev/null
+        rm -f "$RUN/server.pid"
+    fi
+    log "server stopped"
 }
 
 start_httpd() {
     mkdir -p "$RUN" 2>/dev/null
-    if is_httpd; then
+    if is_dashboard; then
         echo "$URL_TEXT" > "$URL_FILE" 2>/dev/null
         return 0
     fi
@@ -32,10 +124,10 @@ start_httpd() {
         log "httpd skipped: missing $BB or $BASE/index.html"
         return 1
     fi
-    "$BB" httpd -p 8088 -h "$BASE" >/dev/null 2>&1 &
+    "$BB" httpd -p "$PORT" -h "$BASE" >/dev/null 2>&1 &
     echo $! > "$RUN/httpd.pid" 2>/dev/null
     echo "$URL_TEXT" > "$URL_FILE" 2>/dev/null
-    log "httpd started pid=$(cat "$RUN/httpd.pid" 2>/dev/null) url=$URL_TEXT"
+    log "httpd fallback started pid=$(cat "$RUN/httpd.pid" 2>/dev/null) url=$URL_TEXT"
     return 0
 }
 
@@ -47,26 +139,40 @@ stop_httpd() {
     log "httpd stopped"
 }
 
+start_dashboard() {
+    if ! start_server; then
+        stop_server
+        start_httpd
+    fi
+}
+
 case "$1" in
     boot)
         log "boot version=$(cat /etc/freetitan/version 2>/dev/null) uptime=$(cat /proc/uptime 2>/dev/null)"
-        start_httpd
+        start_dashboard
         if [ -d /mtd_rwarea/apdat ]; then
-            mkdir -p /mtd_rwarea/apdat 2>/dev/null
             cp -f "$URL_FILE" /mtd_rwarea/apdat/freetitan-dashboard-url 2>/dev/null
         fi
         ;;
     start)
-        start_httpd
+        start_dashboard
         ;;
     stop)
+        stop_server
         stop_httpd
         ;;
     check)
         echo "rootfs: $(cat /etc/freetitan/version 2>/dev/null)"
         echo "dashboard: $(ls -l "$BASE/index.html" 2>/dev/null)"
-        echo "httpd: $(is_httpd && echo listening || echo not-running)"
+        echo "server: $([ -x "$SERVER" ] && echo present || echo missing)"
+        echo "listener: $(is_dashboard && echo listening || echo not-running)"
+        [ -f "$SERVER_CONFIG" ] && echo "config: $SERVER_CONFIG"
         [ -f "$URL_FILE" ] && echo "url: $(cat "$URL_FILE")"
+        if [ -f /swdl/UI/page/index.html ] && grep -qE 'freetitan-hook\.js|phi-hook\.js' /swdl/UI/page/index.html 2>/dev/null; then
+            echo "home hook: installed"
+        else
+            echo "home hook: absent"
+        fi
         ;;
     shell)
         exec /bin/sh

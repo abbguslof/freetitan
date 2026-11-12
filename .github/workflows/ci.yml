@@ -16,8 +16,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22.x"
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
+      - name: Go checks and server tests
+        run: |
+          cd third_party/cactarium
+          test -z "$(gofmt -l server)"
+          go vet ./...
+          go test ./...
+      - name: Build the TV server (armv7)
+        run: |
+          cd third_party/cactarium
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -o /tmp/freetitan-server ./server
       - name: Compile tools and tests
         run: python -m compileall -q tools tests
       - name: Run tests

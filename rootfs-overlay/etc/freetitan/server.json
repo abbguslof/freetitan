@@ -1,0 +1,27 @@
+{
+  "name": "FreeTitan",
+  "listen": ":8088",
+  "jointspace": {
+    "host": "127.0.0.1"
+  },
+  "mqtt": {
+    "enabled": false,
+    "host": "",
+    "port": 1883,
+    "prefix": "freetitan",
+    "discovery_prefix": "homeassistant",
+    "interval": 10
+  },
+  "launcher": {
+    "enabled": true,
+    "layer": "page",
+    "block_titanos": false,
+    "apps": [],
+    "catalog": {
+      "market": "NL",
+      "locale": "nl",
+      "model": "",
+      "firmware": ""
+    }
+  }
+}

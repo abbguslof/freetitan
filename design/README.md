@@ -18,18 +18,25 @@ and `common.js`. It renders locally and needs no network.
 
 The build copies `design/variants` into the custom rootfs at
 `/usr/share/freetitan/dashboard`. The boot hook seeds that tree into
-`/etc/freetitan/dashboard` in the writable data image, and the local httpd
-serves `index.html` (`cinema.html`) at `http://127.0.0.1:8088/`.
+`/etc/freetitan/dashboard` in the writable data image, and the local server
+serves `index.html` (`cinema.html`) at `http://127.0.0.1:8088/` and at
+`/launcher` for the Home hook. The build also copies the stock font and
+offline-launcher icons into the page's `assets/` path; the design's existing
+`../../assets/...` references resolve there without changing the look.
 
 The `src/dashboard/` directory is the older static prototype. The approved
-Cinema reference is the design source for the custom rootfs.
+Cinema reference is the design source for the custom rootfs. `common.js` now
+includes the server-backed actions and the optional Cactarium Home-hook
+client; the visual contract is unchanged. The Inputs and System panels follow
+the full-screen panel contract in
+[dashboard-design.md](../docs/dashboard-design.md).
 
-To make the dashboard the visible home, add a bind mount to
-`/etc/freetitan/bind-mounts` after confirming the stock target:
+To make Cinema the visible home, install the Cactarium Home hook and cold boot:
 
-```text
-/etc/freetitan/dashboard/cinema.html:/mtd_apexe/board/com.tpv.opera/browser_dir/pages/offlinelauncher/index.html
+```sh
+python3 tools/install_home_hook.py --host <TV_IP> --install
 ```
 
-The hook skips a line when the source or target is missing. Reboot after the
-change.
+Home opens Cinema; Home twice opens the stock TitanOS home. The older
+offline-launcher bind mount remains a fallback; do not enable both. The hook
+skips a bind-mount line when the source or target is missing.
