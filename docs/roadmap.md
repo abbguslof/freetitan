@@ -1,45 +1,31 @@
 # Roadmap
 
-The detailed working plan — debloat matrix, local home/input path, network
-policy, and phases — is in [custom-os-plan.md](custom-os-plan.md). This file is
-the short phase summary.
+FreeTitan ships the custom userspace, the local server, and the Cinema
+dashboard. The root path and recovery stay in the
+[Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools).
 
-## Phase 0 — Local UI and keyboard proof (verified 2026-10-31)
+## Shipped
 
-- [DONE] Mapped `idtv`/`nbrowser`/`webui` startup and home selection.
-- [DONE] Local UI: FreeTitan in the stock offline launcher via the `/swdl`
-  app copy; boot trigger; remote input works.
-- [OPEN] Local keyboard/OSK in a local text field.
-- [DONE] Deploy/restore tooling: `tools/opera_overlay.sh`,
-  `tools/freetitan_boot.sh`.
-- Exit criteria: local UI works; keyboard and the cloud-home removal remain.
+- Full custom rootfs and writable data image.
+- Boot hook with a kill switch and hook backups.
+- USB and network deploy with SHA-256 verification and data preservation.
+- Cinema dashboard, 50 generated scenes, and the `/admin/` setup page.
+- Vendored Cactarium engine: JointSpace, telemetry, MQTT/Home Assistant, PHI
+  bridge.
+- Optional Home hook.
+- Host tests, Go tests, CI, and release documentation.
 
-## Phase 1 — Stable local TV
+## Next
 
-- [DONE] Cloud home blocked at the Pi-hole; FreeTitan opens at boot.
-- [OPEN] Home still shows the ~2-minute cloud retry before FreeTitan. Set the
-  Pi-hole blocking mode to NXDOMAIN/fast-fail or extend the loading watcher.
-- [DONE] Local dashboard/home with Watch TV, HDMI/Sources, Settings, Apps, and
-  streaming apps; the native bridge was tested.
-- [DONE] Debloat via the appmgr data seam (`/swdl/data` custom `nvt.app.ini`);
-  voice supervisor; update payload/DB renamed or removed.
-- [OPEN] Local keyboard (the `nbrowser` IME assets are not triggered; native
-  app/IME protocol next) and the local app manager.
-- [DONE] Telemetry/ACR/voice app flags disabled through the custom manifest.
-- [OPEN] Input remap for sponsored keys; Settings page cleanup.
-- [DONE] Service supervisor/boot log and persistent root.
-- Exit: acceptance criteria in [vision](vision.md).
+- Verify the Home hook and live Cinema actions on the lab unit.
+- Add local packages under `/usr/local` and extend `freetitan-init`.
+- Run the live server on a second model and record the result.
+- Keep the boot chain stock. A custom kernel or PID-1 rootfs replacement needs
+  a proven recovery path first.
 
-## Phase 2 — Media and companions
+## Not planned
 
-- Local media/streaming path (Stremio or equivalent) with hardware decode.
-- Moonlight/Arch game streaming with input and picture-mode switching.
-- AirPlay/HomeKit bridge, if the local UI/keyboard path is stable.
-- Ambilight/Hue/WLED forwarding.
-
-## Phase 3 — Deeper integration
-
-- Overlayfs/read-write rootfs only if a feature genuinely needs it.
-- Custom boot/UI replacement that preserves DRM/VPU.
-- Performance and power tuning.
-- Anything that touches the boot chain requires a proven unbrick story first.
+- A jailbreak or root path. Use the toolkit.
+- A modified NFSB, bootloader, or eMMC boot-area write.
+- A full Debian/Arch replacement that loses the certified DRM, VPU, or tuner
+  stack.

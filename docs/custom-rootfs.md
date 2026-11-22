@@ -7,7 +7,9 @@ writable data image persists `/etc` changes across reboot.
 This is the full-userspace cornerstone: a complete, writable FreeTitan rootfs
 built from the stock Titan OS userland, packed read-only with SquashFS, paired
 with a persistent ext4 data image, and activated by a boot hook on the stock
-kernel. It does not modify XBoot/ATF/kernel/NFSB images.
+kernel. It does not modify XBoot/ATF/kernel/NFSB images. Root the TV with
+[philips-titanos-tools](https://github.com/abbguslof/philips-titanos-tools)
+first; FreeTitan starts from that root shell.
 
 ## Architecture
 
@@ -24,11 +26,13 @@ stock kernel / drivers (unchanged)
         -> bind /proc /sys /dev /run /tmp /mtd_apexe /mtd_rwarea /swdl
         -> apply /etc/freetitan/bind-mounts
         -> chroot /bin/sh /etc/freetitan/freetitan-init boot
-        -> local server on :8088 (static BusyBox httpd fallback)
+        -> local server on :8088 (static BusyBox httpd fallback via the toolkit)
 ```
 
-The stock `/bin`, `/lib`, `/sbin`, and `/usr` are bind-mounted from the live
-rootfs because the host-built image lost the stock SELinux xattrs; this keeps
+The toolkit's static BusyBox at `/mtd_rwarea/apdat/busybox` enters the chroot
+and runs the httpd fallback. The stock `/bin`, `/lib`, `/sbin`, and `/usr` are
+bind-mounted from the live rootfs because the host-built image lost the stock
+SELinux xattrs; this keeps
 the complete stock userland executable. The custom dashboard and init are
 seeded into the writable data `/etc` before the stock `/usr` bind hides the
 image `/usr`.
@@ -38,8 +42,6 @@ The image contains the stock rootfs (libs, tools, vendor compatibility) plus:
 - `usr/bin/freetitan-init`: custom service entrypoint (seed source).
 - `usr/bin/freetitan-server`: the vendored Cactarium server, static armv7
   (seed source for `/etc/freetitan/bin/freetitan-server`).
-- `usr/bin/freetitan-busybox`: static armhf BusyBox (the live hook uses the
-  labeled `/mtd_rwarea/apdat/busybox` instead).
 - `usr/share/freetitan/dashboard/`: the `design/variants` dashboard plus the
   stock font/icons (index = `cinema.html`; seed source).
 - `etc/freetitan/`: version, build metadata, the server config template, and
@@ -73,7 +75,8 @@ Outputs in `dist/custom-rootfs/`:
 - `manifest.json`: sizes and SHA-256/MD5.
 
 The build script copies `assets/firmware/fw/rootfs` (or `--rootfs`), the
-`rootfs-overlay/`, `payloads/busybox-armhf`, and `design/variants/`. It is
+`rootfs-overlay/`, and `design/variants/`. The stock firmware image is not in
+git; see [dev setup](guides/dev-setup.md). Output goes to `dist/`, which is
 ignored by git (`dist/`, `*.sqsh`, `*.img`).
 
 ## Install
@@ -95,18 +98,20 @@ sh /tmp/usb/freetitan-deploy/install.sh
 reboot -f
 ```
 
-The installer verifies SHA-256, copies rootfs/data locally, removes the old
-partial transfer, installs the boot hook, and backs up `customer_env.sh`.
+The installer verifies SHA-256, writes the images atomically, keeps the
+previous data image as `data.img.bak-*`, installs the boot hook, and backs up
+`customer_env.sh`.
 
 ### Network
 
 ```sh
-python3 tools/deploy_custom_rootfs.py --timeout 3500
+python3 tools/deploy_custom_rootfs.py --host <TV_IP> --timeout 3500
 ```
 
-The deploy resumes a partial `.part` file and prints transfer progress. The
-TV's USB-over-Ethernet path has been very slow (tens of KB/s) on this unit;
-prefer USB for the 45 MB rootfs.
+The deploy resumes a partial `.part` file, verifies SHA-256 on the TV, and
+prints transfer progress. It backs up the current data image; pass
+`--keep-data` to skip the data push. The TV's USB-over-Ethernet path has been
+very slow (tens of KB/s) on this unit; prefer USB for the rootfs.
 
 ## Boot and use
 
@@ -175,11 +180,11 @@ wallpapers (seeded from the image on first boot). The local server serves
 `index.html` (`cinema.html`) at `:8088` and `/launcher`, and the vendored
 Cactarium dashboard at `/admin/`; BusyBox httpd is the static fallback.
 Integration with the visible Home is the Cactarium Home hook
-([integration](../cactarium-integration.md)) or the older offline-launcher bind.
+([integration](cactarium-integration.md)).
 
-The image seeds about 31 MB of dashboard assets (including the stock
-font/icons) and the 8.8 MB server binary, so the default 64 MB data image
-leaves roughly 20 MB free for `/var`, `/home`, `/opt`, and `/usr/local`.
+The image seeds about 6 MB of dashboard assets (including the stock
+font/icons) and the 9 MB server binary, so the default 64 MB data image
+leaves room for `/var`, `/home`, `/opt`, and `/usr/local`.
 Rebuild with `--data-size 128M` if more writable space is needed.
 
 ## SELinux note
@@ -197,7 +202,8 @@ the runtime result is the same full userland.
 - Hook backup: `/mtd_rwarea/apdat/customer_env.sh.bak-before-custom-rootfs-*`.
 - The old small-layer hook is disabled by restoring
   `customer_env.sh.bak-before-custom-squash-20261105` during install.
-- The root shell starts before the hook; USB autoroot remains available.
+- The root shell starts before the hook; the toolkit's USB autoroot remains
+  available.
 - Remove `/swdl/freetitan/rootfs.sqsh` to disable the full layer.
 
 ## Limits

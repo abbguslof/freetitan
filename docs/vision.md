@@ -1,42 +1,30 @@
 # Vision
 
-## What I want
+FreeTitan gives a rooted Philips Titan OS TV a local userspace and a home
+screen the owner controls.
 
-A TV that behaves like a normal, high-quality Philips TV, but without the
-cloud/surveillance layer and with the features I choose.
+## Goals
 
-1. **Normal TV functions stay.** Tuner, HDMI inputs, picture modes, audio,
-   Ambilight, remote, CEC, Widevine L1, Netflix/YouTube/Prime hardware decode.
-2. **No TitanOS cloud dependency** for the home screen, keyboard, or basic
-   local control.
-3. **Debloat.** No ad auctions, ACR, telemetry, or background app store work I
-   did not ask for.
-4. **New features.** A local dashboard, input remapping, local media/streaming,
-   Ambilight/Hue, Apple/Arch companion services, and a real local remote.
-5. **Full control.** Root, a local shell, a service supervisor, and the ability
-   to inspect or replace any userspace component.
-6. **Fast.** Small TV-side footprint; no Electron/Go/Node unless a feature
-   actually requires it.
-7. **Private and secure.** Local credentials only, minimal listeners, no
-   unnecessary outbound traffic.
-8. **Reversible.** Every change has a cold-boot/USB recovery path.
+1. Keep the stock TV working: tuner, HDMI, picture, audio, Ambilight, remote,
+   CEC, Widevine, and hardware decode.
+2. Replace the cloud home with a local dashboard.
+3. Run a small local server for control, telemetry, and Home Assistant.
+4. Keep the install reversible: the stock UI, root shell, and USB recovery
+   remain.
+5. Keep the signed boot chain, kernel, and NFSB images untouched.
+6. Keep credentials local and avoid unnecessary outbound traffic.
 
-## What this is not
+## Non-goals
 
-- Not a full Debian/Arch replacement on the TV. That loses the certified
-  Widevine path, hardware decode, and the Novatek picture pipeline.
-- Not a remote exploit or a cloud bypass for third-party devices.
-- Not a DNS/TLS hijack of `eu.app.titanos.tv`. The goal is a real local UI, not
-  a brittle interception.
-- Not a reason to modify the bootloader or eMMC boot partitions.
+- Rooting or jailbreaking the TV. The toolkit owns that path.
+- Flashing a modified NFSB image or boot area.
+- Replacing the stock kernel, DRM, or media pipeline.
+- A remote exploit or a cloud bypass for a device you do not own.
 
-## Acceptance criteria for Phase 1
+## Acceptance
 
-- Stock TV still boots, tunes, plays DRM content, and switches HDMI.
-- Persistent root works after a cold boot without the USB stick.
-- A local dashboard/home opens from the remote.
-- The local on-screen keyboard works in a local text field.
-- Telemetry/ad domains are blocked without breaking the local UI.
-- A remapped key performs a local action.
-- The recovery USB restores stock.
-- No rootfs, bootloader, or eMMC writes.
+- The stock TV still boots, tunes, plays DRM content, and switches HDMI.
+- The custom rootfs and data image survive a cold boot.
+- Cinema opens from the TV or the LAN and reads live state.
+- The local server starts before `appmgr` and falls back cleanly.
+- The kill switch and hook backup restore the stock UI.

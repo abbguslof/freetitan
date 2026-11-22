@@ -1,67 +1,57 @@
 # Recovery
 
-The USB autoroot stick is the first-class recovery path. Keep it inserted only
-when you are testing; remove it and cold boot for the ephemeral path.
+FreeTitan runs as a chroot. The stock UI, the toolkit's root shell, and the USB
+autoroot stick start before the FreeTitan hook, so a bad image does not remove
+the recovery path.
 
-## 0. Custom rootfs
-
-The custom rootfs runs in a chroot. The stock UI and the root shell start
-before the hook, so a broken layer does not remove the recovery path.
+## Disable FreeTitan for the next boot
 
 ```sh
-# disable the layer for the next boot
 touch /mtd_rwarea/apdat/no_custom_rootfs
+```
 
-# or restore a known-good hook
-cp /mtd_rwarea/apdat/customer_env.sh.bak-before-clean-hook-<ts> \
+Cold boot. The stock UI returns and the custom root is not mounted. Remove the
+file when you want FreeTitan back.
+
+## Restore the boot hook
+
+The installer backs up `customer_env.sh` before editing it:
+
+```sh
+ls -l /mtd_rwarea/apdat/customer_env.sh.bak-before-custom-rootfs-*
+cp /mtd_rwarea/apdat/customer_env.sh.bak-before-custom-rootfs-<ts> \
    /mtd_rwarea/apdat/customer_env.sh
 ```
 
-Cold boot after either change. To remove the images, delete
-`/swdl/freetitan/rootfs.sqsh` and `/swdl/freetitan/data.img` and cold boot. The
-full design is in [research/10](../research/10-custom-rootfs.md).
+Cold boot.
 
-## 1. Regain root
-
-```bash
-cd /path/to/philips-titanos-tools
-sudo ./tools/autoroot_usb.py --device /dev/sdX --host <TV_IP>
-```
-
-Cold boot, wait ~45 s, then:
-
-```bash
-nc <TV_IP> 2323
-id
-```
-
-## 2. Remove the persistent hook
+## Remove the images
 
 ```sh
-sed -i '/root_boot.sh/d' /mtd_rwarea/apdat/customer_env.sh
-rm -f /mtd_rwarea/apdat/root_boot.sh /mtd_rwarea/apdat/busybox \
-      /mtd_rwarea/apdat/root_boot.log /mtd_rwarea/apdat/root_boot.ready \
-      /mtd_rwarea/apdat/root_boot.ready.failed
+rm -f /swdl/freetitan/rootfs.sqsh /swdl/freetitan/data.img
 ```
 
-## 3. Roll back a UI experiment
+Cold boot. The hook finds no image and does nothing.
+
+## Remove the Home hook
 
 ```sh
-# remove the bind-mount line you added
-sed -i '/nvt.app.ini.poc/d' /mtd_rwarea/apdat/customer_env.sh
-
-# restore the native UI symlink
-rm -f /mtd_apdat/ui/page
-ln -s /mtd_apexe/board/mframework/webui/PHI/page /mtd_apdat/ui/page
-
-# remove a staged /swdl page
-rm -rf /swdl/UI/page.poc
+python3 tools/install_home_hook.py --host <TV_IP> --remove
 ```
 
-Cold boot. If the UI is still broken, boot with the USB stick and repeat.
+The tool moves `/swdl/UI` to `/swdl/UI.off-*` and removes the staging
+directory. Cold boot, then delete `/swdl/UI.off-*`.
 
-## 4. Last resort
+## Return to stock root
 
-- SAM `Download from USB` with your pristine NVM/EDID.
-- `Dealer Options -> Set Virgin Mode` for a factory data reset.
-- Do not flash a modified rootfs or `init=` without a proven unbind path.
+Root persistence and the USB root path belong to the
+[Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools).
+Use its
+[restore to stock](https://github.com/abbguslof/philips-titanos-tools/blob/main/docs/guides/restore-to-stock.md)
+guide for the root hook, NVM, and the USB path.
+
+## Last resort
+
+- Toolkit USB autoroot stick.
+- A full eMMC backup and the toolkit's recovery gate before any boot-area work.
+- Do not flash a modified rootfs or `init=` without a proven recovery path.

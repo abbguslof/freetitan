@@ -3,58 +3,62 @@
 ## Prerequisites
 
 - Python 3.9+ on the workstation.
-- Go 1.22+ to build the vendored Cactarium server (or pass
-  `--server-binary`/`--skip-server` to the rootfs build).
-- The public `philips-titanos-tools` repo for the root/USB recovery path.
-- A USB autoroot stick and a known-good NVM/EDID backup.
-- The TV's LAN address.
+- Go 1.22+ to build the vendored Cactarium server. Use `--server-binary` for a
+  prebuilt ARM binary or `--skip-server` for the static fallback.
+- `mksquashfs`, `mkfs.ext4`, and `gzip`.
+- A rooted TV with the toolkit's BusyBox at `/mtd_rwarea/apdat/busybox`.
+- The matching stock rootfs and app assets, extracted locally.
+- `git` and a full backup.
 
-## Setup
+## Set up
 
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-python3 -m pip install -r requirements.txt
 python3 -m unittest discover tests
-```
-
-The suite has 34 tests. It covers dashboard config, `/swdl` bundles, CDP, the
-custom rootfs build checks, the USB bundle, the boot hook, the TV shell, and the
-Cactarium integration (server config, seeding, Cinema actions, the Home hook
-installer, and the vendored Go tests when Go is installed).
-
-## Local assets
-
-`assets/` is gitignored and holds the vendor firmware and extracted partitions
-for research:
-
-```text
-assets/firmware/TPN256E_056.002.236.191_upgrade.zip
-assets/firmware/PH_2K25_ALL_EU_NT72690_TPN256E_V056.002.236.191_upgrade.pkg
-assets/firmware/fw/                     extracted rootfs / ap0
-assets/firmware/apext0/                 extracted browser/UI partition
-assets/evidence/                        usbdump/networkdump raw captures
-assets/research-archive/                old repo docs/tools/git bundle
-```
-
-Do not commit `assets/`.
-
-## Useful commands
-
-```bash
-python3 tools/firmware/parse_timg.py assets/firmware/PH_...pkg
-python3 tools/firmware/parse_timg.py assets/firmware/PH_...pkg --extract fs0 -o assets/firmware/out
-python3 tools/autoroot_usb.py --stage /tmp/autoroot-stick
-python3 tools/build_custom_rootfs.py --check
-python3 tools/build_custom_rootfs.py
-python3 tools/build_usb_deploy.py
 (cd third_party/cactarium && go test ./...)
 ```
 
-`dist/` is gitignored and holds the built rootfs/data images and the USB
-bundle. The custom rootfs is in
-[research/10](../research/10-custom-rootfs.md).
+The suite covers the custom rootfs build, the USB bundle, the boot hook, the
+Cinema dashboard, the vendored server contract, path safety, and the TV shell
+client. Hardware steps are documented, not emulated.
 
-The research tools are in `tools/research/`; they are copies of the public
-repo's sanitized tools. The root recovery tool is `tools/autoroot_usb.py` with
-`payloads/`.
+## Local assets
+
+`assets/` is gitignored. The build expects:
+
+```text
+assets/firmware/fw/rootfs/                  extracted stock rootfs
+assets/firmware/apext0/root/com.tpv.opera/  stock font and launcher icons
+```
+
+The firmware package, the extracted vendor filesystem, and raw captures stay
+out of git. Use the
+[Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools)
+to obtain and extract the package for your own model.
+
+## Build
+
+```bash
+python3 tools/build_custom_rootfs.py --check
+python3 tools/build_custom_rootfs.py
+python3 tools/build_usb_deploy.py
+```
+
+`dist/` is gitignored. The rootfs build needs Go unless you pass
+`--server-binary` or `--skip-server`. `mkfs.ext4` may need privilege on some
+hosts; pass `--allow-sudo` to allow an explicit `sudo -n` retry.
+
+## Vendored Cactarium
+
+The server lives in `third_party/cactarium/`. Local changes and the upstream
+commit are recorded in
+[`third_party/cactarium/VENDOR.md`](../../third_party/cactarium/VENDOR.md). When
+updating, replace the upstream tree and re-apply the local changes, then run
+`go test ./...`.
+
+## Design assets
+
+`design/variants/` is the source for the dashboard. `design/README.md` covers
+the variants and `design/PROVENANCE.md` covers the wallpaper and screenshot
+licences. The build copies the whole tree into the image; keep unused files out.

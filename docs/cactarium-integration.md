@@ -3,9 +3,13 @@
 Status: **BUILT (host/unit)**. The Go server, the boot seeding, the Cinema API
 actions and the Home hook installer are implemented and tested on the host.
 The Home hook and the live TV actions have not been run on this unit yet.
+The launcher preflight uses the public `/api/launcher/enabled` endpoint, so an
+API token can stay enabled during installation (upstream PR #2).
 
-Cactarium is a local server for Philips TitanOS TVs by Pedram Teymoori,
-modelled on Glasshouse by Rory Gallagher. FreeTitan vendors its server engine
+Cactarium is a local server for Philips TitanOS TVs by
+[Pedram Teymoori](https://github.com/PedramTeymoori/cactarium), modelled on
+[Glasshouse](https://github.com/rorygallagher2024/glasshouse) by
+[Rory Gallagher](https://github.com/rorygallagher2024). FreeTitan vendors its server engine
 and keeps the Cinema design. The vendored tree and the local changes are in
 `third_party/cactarium/`; the upstream licence and notice travel with it.
 
@@ -49,7 +53,7 @@ and keeps the Cinema design. The vendored tree and the local changes are in
   unless `/6/powerstate` gives a real value; `screenstate: "Off"` is not used
   as a power signal.
 - **Plain `reboot` does not work.** The vendored restart path uses
-  `sync; reboot -f`, as the stock research requires.
+  `sync; reboot -f`, as the toolkit research requires.
 - **Ambilight writes differ by firmware.** The server exposes both
   `/6/ambilight/currentconfiguration` (styles) and `/6/ambilight/mode`
   (`internal`, `expert`, `lounge`). Cinema uses the style calls for Follow
@@ -71,9 +75,9 @@ build the static-only fallback; without the server the init starts BusyBox
 httpd and the Cinema page has no live API.
 
 The rootfs build stages the stock font and offline-launcher icons next to the
-Cinema page, so the approved design keeps its type and app icons. The assets
-are gitignored and are copied only on a machine that has
-`assets/firmware/apext0/`.
+Cinema page, so the design keeps its type and app icons. The assets are
+gitignored and are copied only on a machine that has
+`assets/firmware/apext0/`. See [install](guides/install.md).
 
 Install the resulting images and boot hook exactly as before. The first boot
 seeds `/var/lib/freetitan/server.json` (mode 0600) and the dashboard into the
@@ -95,8 +99,8 @@ writable data image. The runtime config is not overwritten on later boots.
   # unplug the TV from AC for 10 seconds
   ```
 
-  `--status` reports the copy, the loader line and the mount. `--remove`
-  deletes `/swdl/UI`; cold boot restores the stock page. The hook only enables
+  `--status` reports the copy, the loader line and the mount. `--remove` moves
+  `/swdl/UI` to `/swdl/UI.off-*`; cold boot restores the stock page. The hook only enables
   itself after `GET /api/launcher/enabled` answers; if the server is down,
   Home stays stock. `launcher.enabled: false` (the admin Home tab's TitanOS
   Home choice) also turns it off without a reboot. If Cactarium's own
@@ -116,16 +120,15 @@ writable data image. The runtime config is not overwritten on later boots.
 
 ## Recovery
 
-- Remove the Home hook: `--remove`, cold boot. The stock PHI page is read-only
-  and was never modified; the copy is the only thing under `/swdl/UI`.
+- Remove the Home hook: `--remove` moves `/swdl/UI` to `/swdl/UI.off-*` and
+  removes the staging directory, then cold boot. `/swdl/UI` is absent, so the
+  vendor no longer mounts the copy. Delete `/swdl/UI.off-*` after the reboot.
+  The stock PHI page is read-only and was never modified.
 - If the hook or server misbehaves, create
   `/mtd_rwarea/apdat/no_custom_rootfs` and cold boot. The stock UI and the
   root shell remain.
 - The Home hook's own kill switch is the server: stop it (or rename
   `freetitan-server`) and Home is stock after the hook's next check.
-- The older offline-launcher bind mount in `/etc/freetitan/bind-mounts`
-  remains a fallback. Do not enable it at the same time as the Home hook; both
-  would claim Home.
 
 ## Security
 

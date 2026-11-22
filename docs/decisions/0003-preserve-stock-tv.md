@@ -1,7 +1,11 @@
-# Preserve the stock TV path and DRM
+# Preserve the stock TV and DRM path
 
-Phase 1 will not modify the rootfs, bootloader, eMMC boot partitions, or the `NFSB` secure filesystem. It will not disable SELinux or replace the vendor media libraries. All changes live on `apdat` or `/swdl` and are reversible from the USB root shell.
+FreeTitan will not modify the signed rootfs, bootloader, eMMC boot partitions,
+or the NFSB images. It will not disable SELinux or replace the vendor media
+libraries. The custom userspace runs as a chroot on the stock kernel, and the
+stock UI keeps running.
 
 **Status:** accepted
 
-**Consequences:** Deeper changes (overlayfs, custom rootfs, boot logo replacement) are deferred until there is a proven unbrick path. The stock TV remains usable throughout Phase 1.
+**Consequences:** FreeTitan cannot replace the kernel, PID 1, or the certified
+media stack. A deeper change needs a proven recovery path first.

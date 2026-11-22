@@ -1,13 +1,11 @@
 # Dashboard design
 
-**Status: PLANNED (production).** The approved look is implemented as a static
-reference in `design/variants/`. The installed dashboard in `src/dashboard` has
-not been ported to it yet.
+**Status: VERIFIED (static).** The approved look is implemented in
+`design/variants/` and is the source for the custom rootfs dashboard.
 
 This document is the visual and interaction contract for FreeTitan. If the
 reference prototype and this document disagree, fix one of them; do not let
-them drift. The visual direction here supersedes the early `GustavOS Deck`
-sketch in [customdashboard.md](customdashboard.md).
+them drift. The visual contract below is the current one.
 
 ## Direction
 
@@ -62,16 +60,12 @@ existing FreeTitan bridge, not to this document.
 
 ![Ambilight](../design/variants/screenshots/shared-ambilight.png)
 
-### Focus outside the dock
-
-![Wallpaper action focused, dock receded](../design/variants/screenshots/cinema-cycle-focus.png)
-
 ## Screen anatomy
 
 ```text
 ┌──────────────────────────────────────────────────────────────┐
 │ FreeTitan                         cycle  search  settings   │ 132
-│ by Gustav                                         18:07      │
+│ local dashboard                                   18:07      │
 │                                                    Sat 31 Oct │
 │                                                              │
 │ APP                                                          │
@@ -98,8 +92,12 @@ centred at the bottom with **56px** clearance.
 ### Idle
 
 After **60 seconds** without input the home enters idle. The greeting eyebrow,
-`Gustav`, and a short prompt crossfade in. The title grows from 96px to 108px.
-The dock recedes; focused-item rings are suppressed. Any remote event wakes it.
+a glass clock, and a short prompt crossfade in. The dock recedes; focused-item
+rings are suppressed. Any remote event wakes it.
+
+The glass clock uses a translucent card with a soft blur and a light edge,
+inspired by couch-tv's scene clocks. It shows the local time and date and
+updates with the topbar clock.
 
 Idle is not a screensaver and does not hide the photo. It removes the
 "app selected" copy and makes the home feel ambient.
@@ -192,12 +190,12 @@ prototype falls back to Segoe UI/Roboto if the font is unavailable.
 | Role | Size / weight | Notes |
 | :--- | :--- | :--- |
 | Brand | 24px / 500 | `FreeTitan`, tight tracking. |
-| Byline | 11px / 500 | `by Gustav`, 50% white. |
+| Byline | 11px / 500 | `local dashboard`, 50% white. |
 | Time | 28px / 500 | Tabular numbers. |
 | Date | 12px / 500 | 62% white, sentence case, centered under time. |
 | Eyebrow | 11px / 600 | Uppercase, 0.24em tracking, `--t3`. |
 | Home title | 96px / 500 | Line height .94, -0.035em tracking. |
-| Idle title | 108px / 500 | Only in idle. |
+| Idle clock | 128px / 300 | Glass card, only in idle. |
 | Subtitle | 21px / 400 | 56% white, 1.3 line height. |
 | Panel title | 56px / 500 | All Apps and library panels. |
 | Sheet title | 36px / 500 | Context sheets. |
@@ -254,7 +252,7 @@ prototype also supports `?snap=1` to disable transitions for still capture.
 ### Topbar
 
 - Height 132px, 84px side padding.
-- Brand left: `FreeTitan` over `by Gustav`. No mark, no logo tile, no
+- Brand left: `FreeTitan` over `local dashboard`. No mark, no logo tile, no
   `FT` monogram.
 - Right: optional utility icon buttons, then the clock stack.
 - Home utility icons: wallpaper cycle, search, settings.
@@ -485,7 +483,7 @@ Settings is a **full-screen panel**, not a sheet, with a two-pane layout.
 ```text
 ┌──────────────────────────────────────────────────────────────┐
 │ FreeTitan                                          18:07     │
-│ by Gustav                                      Sat 31 Oct    │
+│ local dashboard                                Sat 31 Oct    │
 │                                                              │
 │ SYSTEM                                                       │
 │ Settings                                                     │
@@ -684,8 +682,7 @@ stills in `design/variants/screenshots/` and reference them here.
   Reduce blur before compromising layout.
 - **Paged collections** (more than 15 apps, long settings) are specified but
   not implemented.
-- The installed `src/dashboard` still uses the older 0.1.9 implementation; the
-  Cinema port is a separate production task.
+- The custom rootfs serves the Cinema build from `design/variants`.
 
 ## Non-goals
 
@@ -694,6 +691,6 @@ stills in `design/variants/screenshots/` and reference them here.
 - No toast/notification layer.
 - No local brightness slider in Ambilight.
 - No fake toggles, sliders, or values.
-- No stock `GustavOS Deck` visual language (pills, accent glows, poster rows)
+- No early-sketch visual language (pills, accent glows, poster rows)
   from the older sketch.
 - No Gallery/Split variants in production; Cinema is canonical.
