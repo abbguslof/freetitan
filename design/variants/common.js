@@ -104,7 +104,6 @@
   const title = document.getElementById("title");
   const subtitle = document.getElementById("subtitle");
   const idleEyebrow = document.getElementById("idle-eyebrow");
-  const idleTitle = document.getElementById("idle-title");
   const idleSubtitle = document.getElementById("idle-subtitle");
 
   let allApps;
@@ -256,7 +255,7 @@
 
   function brandMarkup() {
     return '<div class="brand">' +
-      '<span class="brand-text"><span class="brand-name">FreeTitan</span><span class="brand-by">by Gustav</span></span>' +
+      '<span class="brand-text"><span class="brand-name">FreeTitan</span></span>' +
       "</div>";
   }
 
@@ -412,7 +411,6 @@
     if (!force && isOverlayOpen()) return;
     const text = greeting();
     idleEyebrow.textContent = text.eyebrow;
-    idleTitle.textContent = "Gustav";
     idleSubtitle.textContent = text.sub;
     home.classList.add("is-idle");
   }

@@ -275,12 +275,38 @@ img {
   color: var(--t2);
 }
 
-.copy-idle .title {
-  font-size: 108px;
-}
-
 .copy-idle .eyebrow {
   color: var(--t2);
+}
+
+.idle-clock {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 30px 18px;
+  border-radius: 28px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 46%, rgba(255, 255, 255, 0.10) 100%), rgba(18, 20, 28, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 24px 60px rgba(0, 0, 0, 0.30);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+}
+
+.idle-time {
+  font-size: 128px;
+  font-weight: 300;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.idle-date {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
 }
 
 .dock {
