@@ -59,52 +59,40 @@ def run(shell: TVShell, command: str, timeout: float = 600.0) -> str:
 
 
 def checked(shell: TVShell, command: str, timeout: float = 600.0) -> str:
-    out = run(shell, command + " || echo COMMAND_FAILED", timeout=timeout)
-    if "COMMAND_FAILED" in out:
-        raise HookError(out.strip())
-    return out
+    try:
+        return shell.run_ok(command, timeout=timeout)
+    except TVShellError as exc:
+        raise HookError(str(exc)) from exc
+
+
+def ok(shell: TVShell, command: str, timeout: float = 20.0) -> bool:
+    shell.run(command, timeout=timeout)
+    return shell.last_exit_code == 0
 
 
 def status(shell: TVShell) -> int:
-    copy = run(
-        shell,
-        "if [ -f " + SWDL_UI + "/page/index.html ]; then echo yes; else echo no; fi",
-        timeout=20,
-    )
-    loader = run(
-        shell,
-        "if grep -q 'freetitan-hook.js' " + SWDL_UI + "/page/index.html 2>/dev/null; "
-        "then echo yes; else echo no; fi",
-        timeout=20,
-    )
-    mounted = run(
-        shell,
-        "if grep -q ' " + STOCK_PAGE + " ' /proc/mounts 2>/dev/null; then echo yes; else echo no; fi",
-        timeout=20,
-    )
-    print("page copy: " + ("present" if "yes" in copy else "absent"))
-    print("hook line: " + ("present" if "yes" in loader else "absent"))
-    print("PHI mount: " + ("yes" if "yes" in mounted else "no"))
-    if "yes" in loader:
+    page = SWDL_UI + "/page"
+    copy = ok(shell, "test -f " + page + "/index.html")
+    loader = ok(shell, "grep -q 'freetitan-hook.js' " + page + "/index.html 2>/dev/null")
+    script = ok(shell, "test -f " + page + "/freetitan-hook.js")
+    mounted = ok(shell, "grep -q ' " + STOCK_PAGE + " ' /proc/mounts 2>/dev/null")
+    print("page copy: " + ("present" if copy else "absent"))
+    print("loader:    " + ("present" if script else "absent"))
+    print("hook line: " + ("present" if loader else "absent"))
+    print("PHI mount: " + ("yes" if mounted else "no"))
+    if loader:
         print("hook url:  " + HOOK_URL)
     return 0
 
 
 def install(shell: TVShell) -> int:
-    if "yes" in run(
-        shell,
-        "if [ -d " + SWDL_UI + "/page ]; then echo yes; else echo no; fi",
-        timeout=20,
-    ):
+    page = SWDL_UI + "/page"
+    if ok(shell, "test -d " + page):
         # Already installed. Replace only the hook line and loader file in place;
         # the vendor bind mount of /swdl/UI/page is live, so no copy is needed.
         print("updating the existing page copy")
-        if "yes" not in run(
-            shell,
-            "if [ -f " + SWDL_UI + "/page/index.html.orig ]; then echo yes; else echo no; fi",
-            timeout=20,
-        ):
-            checked(shell, "cp -a " + SWDL_UI + "/page/index.html " + SWDL_UI + "/page/index.html.orig")
+        if not ok(shell, "test -f " + page + "/index.html.orig"):
+            checked(shell, "cp -a " + page + "/index.html " + page + "/index.html.orig")
     else:
         print("copying the stock PHI page (about 150 MB on the TV)")
         checked(shell, "rm -rf " + SWDL_TMP)
@@ -115,30 +103,18 @@ def install(shell: TVShell) -> int:
         checked(shell, "rm -rf " + SWDL_UI)
         checked(shell, "mv " + SWDL_TMP + " " + SWDL_UI)
 
-    page = SWDL_UI + "/page"
-    if "yes" in run(
-        shell,
-        "grep -q 'phi-hook.js' " + page + "/index.html 2>/dev/null && echo yes || echo no",
-        timeout=20,
-    ):
+    if ok(shell, "grep -q 'phi-hook.js' " + page + "/index.html 2>/dev/null"):
         raise HookError(
             "the page already carries Cactarium's phi-hook.js; remove that Home hook "
             "first (or use its deploy.sh --remove-home) and cold boot"
         )
     print("installing the loader")
     checked(shell, "printf '%s' " + shquote(LOADER) + " > " + page + "/freetitan-hook.js")
-    if "yes" not in run(
-        shell,
-        "grep -q 'freetitan-hook.js' " + page + "/index.html 2>/dev/null && echo yes || echo no",
-        timeout=20,
-    ):
-        count = run(
+    if not ok(shell, "grep -q 'freetitan-hook.js' " + page + "/index.html 2>/dev/null"):
+        if not ok(
             shell,
-            "n=$(grep -c '</body>' " + page + "/index.html 2>/dev/null); "
-            "if [ \"$n\" = 1 ]; then echo ONE; else echo BAD; fi",
-            timeout=20,
-        )
-        if "ONE" not in count:
+            "test \"$(grep -c '</body>' " + page + "/index.html 2>/dev/null)\" = 1",
+        ):
             raise HookError(
                 "expected exactly one </body> in " + page + "/index.html; "
                 "the copy was left in place, remove it with --remove and retry"
@@ -152,13 +128,18 @@ def install(shell: TVShell) -> int:
     checked(shell, "chcon -R -t default_t " + page + " 2>/dev/null || true")
     print(status(shell))
     print("cold boot required: unplug the TV from AC for 10 seconds.")
-    return 0
 
 
 def remove(shell: TVShell) -> int:
-    print("removing the page copy")
-    checked(shell, "rm -rf " + SWDL_UI)
+    print("moving the page copy out of the vendor path")
+    checked(
+        shell,
+        "if [ -d " + SWDL_UI + " ]; then "
+        "mv " + SWDL_UI + " " + SWDL_UI + ".off-$(date +%Y%m%dT%H%M%SZ); fi",
+    )
+    checked(shell, "rm -rf " + SWDL_TMP)
     print("cold boot required: unplug the TV from AC for 10 seconds.")
+    print("after the cold boot: rm -rf /swdl/UI.off-*")
     return 0
 
 

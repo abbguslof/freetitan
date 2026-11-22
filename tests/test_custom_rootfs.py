@@ -139,10 +139,11 @@ class TestCustomRootfs(unittest.TestCase):
             ):
                 self.assertTrue((out / name).is_file(), name)
             install = out / "install.sh"
-            self.assertIn(
-                "sha256sum -c SHA256SUMS",
-                install.read_text(encoding="utf-8"),
-            )
+            install_text = install.read_text(encoding="utf-8")
+            self.assertIn("sha256sum -c SHA256SUMS", install_text)
+            self.assertIn(".part", install_text)
+            self.assertIn("data.img.bak-", install_text)
+            self.assertIn("HOOK_MARKERS_UNBALANCED", install_text)
             syntax = subprocess.run(
                 ["sh", "-n", str(install)], capture_output=True, text=True
             )
@@ -154,6 +155,33 @@ class TestCustomRootfs(unittest.TestCase):
                 text=True,
             )
             self.assertEqual(checks.returncode, 0, checks.stderr)
+
+    def test_usb_bundle_rejects_unsafe_install_dir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dist = Path(tmp) / "dist"
+            dist.mkdir()
+            (dist / "rootfs.sqsh").write_bytes(b"rootfs-image")
+            (dist / "data.img").write_bytes(b"data-image")
+            (dist / "manifest.json").write_text("{}", encoding="utf-8")
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(TOOLS / "build_usb_deploy.py"),
+                    "--dist",
+                    str(dist),
+                    "--out",
+                    str(Path(tmp) / "usb"),
+                    "--hook",
+                    str(TOOLS / "custom_rootfs_boot.sh"),
+                    "--install-dir",
+                    "/swdl/x; reboot",
+                    "--force",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("unsupported characters", result.stderr)
 
     def test_tv_shell_iac(self):
         data = bytes([tv_shell.IAC, tv_shell.DO, 1]) + b"abc"

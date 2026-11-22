@@ -27,13 +27,14 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from safety import SafetyError, clean_output_dir
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_ROOTFS = REPO_ROOT / "assets" / "firmware" / "fw" / "rootfs"
 DEFAULT_DESIGN = REPO_ROOT / "design" / "variants"
 DEFAULT_OVERLAY = REPO_ROOT / "rootfs-overlay"
 DEFAULT_OUT = REPO_ROOT / "dist" / "custom-rootfs"
 DEFAULT_CACTARIUM = REPO_ROOT / "third_party" / "cactarium"
-PAYLOAD_BUSYBOX = REPO_ROOT / "payloads" / "busybox-armhf"
 ASSET_ROOT = REPO_ROOT / "assets" / "firmware" / "apext0" / "root" / "com.tpv.opera"
 BIND_DIRS = ("etc", "var", "home", "root", "opt", "usr/local")
 MOUNT_DIRS = ("proc", "sys", "dev", "run", "tmp", "mtd_apexe", "mtd_rwarea", "swdl")
@@ -41,6 +42,13 @@ MOUNT_DIRS = ("proc", "sys", "dev", "run", "tmp", "mtd_apexe", "mtd_rwarea", "sw
 
 class BuildError(RuntimeError):
     pass
+
+
+def display_path(path: Path) -> str:
+    try:
+        return str(path.resolve().relative_to(REPO_ROOT))
+    except ValueError:
+        return str(path)
 
 
 def sha256_file(path: Path) -> str:
@@ -93,8 +101,6 @@ def validate_inputs(rootfs: Path, design: Path, overlay: Path):
         raise BuildError(f"overlay init not found: {init}")
     if not (overlay / "etc" / "freetitan" / "server.json").is_file():
         raise BuildError(f"server config template not found: {overlay}/etc/freetitan/server.json")
-    if not PAYLOAD_BUSYBOX.is_file():
-        raise BuildError(f"static busybox not found: {PAYLOAD_BUSYBOX}")
 
 
 def check_tools():
@@ -123,11 +129,6 @@ def prepare_stage(
     stage.mkdir(parents=True, exist_ok=True)
     run(["cp", "-a", f"{rootfs}/.", str(stage)])
     run(["cp", "-a", f"{overlay}/.", str(stage)])
-
-    busybox_dst = stage / "usr" / "bin" / "freetitan-busybox"
-    ensure_dir(busybox_dst.parent)
-    shutil.copy2(PAYLOAD_BUSYBOX, busybox_dst)
-    busybox_dst.chmod(0o755)
 
     init_dst = stage / "usr" / "bin" / "freetitan-init"
     init_dst.chmod(0o755)
@@ -179,7 +180,7 @@ def build_server(stage: Path, args) -> dict:
         dst.chmod(0o755)
         return {
             "mode": "prebuilt",
-            "source": str(source),
+            "source": display_path(source),
             "size": dst.stat().st_size,
             "sha256": sha256_file(dst),
         }
@@ -279,6 +280,7 @@ def build_data_image(
     seed: Path,
     size: str,
     tools,
+    allow_sudo: bool = False,
 ):
     for rel in BIND_DIRS:
         (seed / rel).mkdir(parents=True, exist_ok=True)
@@ -291,10 +293,17 @@ def build_data_image(
         raise BuildError("mkfs.ext4/mke2fs not found")
     cmd = [mkfs, "-F", "-L", "freetitan-data", "-d", str(seed), str(data_img)]
     result = run(cmd, check=False)
-    if result.returncode != 0 and "root" in (result.stderr or "").lower():
-        result = run(["sudo", "-n"] + cmd, check=True)
-    elif result.returncode != 0:
-        raise BuildError(result.stderr.strip() or "mkfs.ext4 failed")
+    if result.returncode == 0:
+        return
+    detail = (result.stderr or result.stdout or "").strip()
+    if allow_sudo and "root" in detail.lower():
+        print("mkfs.ext4 failed; retrying with sudo -n (--allow-sudo)")
+        run(["sudo", "-n"] + cmd, check=True)
+        return
+    msg = detail or "mkfs.ext4 failed"
+    if "root" in msg.lower() and not allow_sudo:
+        msg += "\nmke2fs needs privilege on this host; rerun with --allow-sudo"
+    raise BuildError(msg)
 
 
 def parse_size(value: str) -> int:
@@ -321,11 +330,7 @@ def build(args) -> int:
             + ", ".join(missing)
             + " (install squashfs-tools and e2fsprogs)"
         )
-    if out.exists():
-        if not args.force:
-            raise BuildError(f"output exists: {out} (use --force)")
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
+    out = clean_output_dir(out, args.force)
     data_gz = out / "data.img.gz"
 
     stage_parent = Path(
@@ -363,7 +368,9 @@ def build(args) -> int:
         if not args.no_data:
             seed = stage_parent / "data-seed"
             data_img = out / "data.img"
-            build_data_image(data_img, seed, args.data_size, tools)
+            build_data_image(
+                data_img, seed, args.data_size, tools, allow_sudo=args.allow_sudo
+            )
             with data_gz.open("wb") as handle:
                 result = subprocess.run(
                     [tools["gzip"], "-9", "-c", str(data_img)],
@@ -381,8 +388,8 @@ def build(args) -> int:
         "name": "freetitan-custom-rootfs",
         "version": version,
         "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "rootfs_source": str(rootfs),
-        "design_source": str(design),
+        "rootfs_source": display_path(rootfs),
+        "design_source": display_path(design),
         "server": server,
         "dashboard_assets": assets,
         "dashboard_version": dashboard_version,
@@ -433,6 +440,11 @@ def main(argv=None) -> int:
     parser.add_argument("--skip-server", action="store_true", help="omit the server (static httpd fallback)")
     parser.add_argument("--assets", default=str(ASSET_ROOT), help="stock font and icon source")
     parser.add_argument("--force", action="store_true")
+    parser.add_argument(
+        "--allow-sudo",
+        action="store_true",
+        help="retry mkfs.ext4 with sudo -n when the filesystem needs privilege",
+    )
     parser.add_argument("--keep-stage", action="store_true")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
@@ -459,7 +471,7 @@ def main(argv=None) -> int:
                 print(f"warning: missing tool: {name}", file=sys.stderr)
             return 0
         return build(args)
-    except BuildError as exc:
+    except (BuildError, SafetyError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 

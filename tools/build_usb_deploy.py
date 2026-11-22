@@ -16,10 +16,11 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import json
 import shutil
 import sys
 from pathlib import Path
+
+from safety import SafetyError, clean_output_dir, validate_install_dir
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DIST = REPO_ROOT / "dist" / "custom-rootfs"
@@ -31,28 +32,54 @@ set -e
 SRC=$(cd "$(dirname "$0")" && pwd)
 DST=__INSTALL_DIR__
 BB=/mtd_rwarea/apdat/busybox
+ENV_FILE=/mtd_rwarea/apdat/customer_env.sh
 [ -x "$BB" ] || { echo "missing $BB (boot the USB autoroot stick first)"; exit 1; }
 cd "$SRC"
+
+install_file() {
+    src=$1
+    dst=$2
+    tmp="$dst.part"
+    rm -f "$tmp"
+    cp "$src" "$tmp"
+    chmod 644 "$tmp"
+    sync
+    mv -f "$tmp" "$dst"
+}
+
 echo "== verifying bundle =="
 $BB sha256sum -c SHA256SUMS
 echo "== installing to $DST =="
 mkdir -p "$DST"
-rm -f "$DST/rootfs.sqsh.part"
-cp "$SRC/rootfs.sqsh" "$DST/rootfs.sqsh"
-cp "$SRC/data.img" "$DST/data.img"
-sync
-echo "== installing boot hook =="
-cp /mtd_rwarea/apdat/customer_env.sh /mtd_rwarea/apdat/customer_env.sh.bak-before-custom-rootfs-$(date +%Y%m%dT%H%M%SZ)
-if grep -q '^# FreeTitan custom SquashFS layer' /mtd_rwarea/apdat/customer_env.sh 2>/dev/null &&
-   [ -f /mtd_rwarea/apdat/customer_env.sh.bak-before-custom-squash-20261105 ]; then
-    cp /mtd_rwarea/apdat/customer_env.sh.bak-before-custom-squash-20261105 /mtd_rwarea/apdat/customer_env.sh
+install_file "$SRC/rootfs.sqsh" "$DST/rootfs.sqsh"
+if [ -f "$DST/data.img" ]; then
+    backup="$DST/data.img.bak-$(date +%Y%m%dT%H%M%SZ)"
+    echo "keeping the current writable data at $backup"
+    cp -a "$DST/data.img" "$backup"
 fi
-sed -i '/# BEGIN FREETITAN CUSTOM ROOTFS/,/# END FREETITAN CUSTOM ROOTFS/d' /mtd_rwarea/apdat/customer_env.sh
-cat "$SRC/boot-hook.sh" >> /mtd_rwarea/apdat/customer_env.sh
+install_file "$SRC/data.img" "$DST/data.img"
+
+echo "== installing boot hook =="
+cat "$ENV_FILE" >/dev/null 2>&1 || { echo "missing $ENV_FILE"; exit 1; }
+cp "$ENV_FILE" "$ENV_FILE.bak-before-custom-rootfs-$(date +%Y%m%dT%H%M%SZ)"
+if grep -q '^# FreeTitan custom SquashFS layer' "$ENV_FILE" 2>/dev/null &&
+   [ -f /mtd_rwarea/apdat/customer_env.sh.bak-before-custom-squash-20261105 ]; then
+    cp /mtd_rwarea/apdat/customer_env.sh.bak-before-custom-squash-20261105 "$ENV_FILE"
+fi
+begin=$(grep -c '^# BEGIN FREETITAN CUSTOM ROOTFS' "$ENV_FILE" 2>/dev/null || true)
+end=$(grep -c '^# END FREETITAN CUSTOM ROOTFS' "$ENV_FILE" 2>/dev/null || true)
+begin=${begin:-0}
+end=${end:-0}
+if [ "$begin" != "$end" ]; then
+    echo "HOOK_MARKERS_UNBALANCED (BEGIN=$begin END=$end); refusing to edit $ENV_FILE"
+    exit 1
+fi
+sed -i '/^# BEGIN FREETITAN CUSTOM ROOTFS/,/^# END FREETITAN CUSTOM ROOTFS/d' "$ENV_FILE"
+cat "$SRC/boot-hook.sh" >> "$ENV_FILE"
 sync
 echo "== installed =="
 ls -l "$DST"
-tail -n 40 /mtd_rwarea/apdat/customer_env.sh
+tail -n 40 "$ENV_FILE"
 echo "reboot -f"
 """
 
@@ -75,6 +102,7 @@ README = """FreeTitan USB deploy
 
 Kill switch: create /mtd_rwarea/apdat/no_custom_rootfs and cold boot.
 Backup: /mtd_rwarea/apdat/customer_env.sh.bak-before-custom-rootfs-<ts>
+Writable data: the previous data.img is kept as data.img.bak-<ts>.
 """
 
 
@@ -97,11 +125,8 @@ def build(dist: Path, out: Path, hook: Path, install_dir: str, force: bool):
     for path in (rootfs, data, manifest, hook):
         if not path.is_file():
             raise BundleError(f"missing: {path}")
-    if out.exists():
-        if not force:
-            raise BundleError(f"output exists: {out} (use --force)")
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
+    install_dir = validate_install_dir(install_dir)
+    out = clean_output_dir(out, force)
     shutil.copy2(rootfs, out / "rootfs.sqsh")
     shutil.copy2(data, out / "data.img")
     shutil.copy2(manifest, out / "manifest.json")
@@ -112,8 +137,7 @@ def build(dist: Path, out: Path, hook: Path, install_dir: str, force: bool):
         INSTALL_SH.replace("__INSTALL_DIR__", install_dir), encoding="utf-8"
     )
     (out / "README.txt").write_text(README, encoding="utf-8")
-    for name in ("rootfs.sqsh", "data.img", "boot-hook.sh"):
-        (out / "install.sh").chmod(0o755)
+    (out / "install.sh").chmod(0o755)
     lines = []
     for name in ("rootfs.sqsh", "data.img", "boot-hook.sh"):
         lines.append(f"{sha256_file(out / name)}  {name}")
@@ -137,7 +161,7 @@ def main(argv=None) -> int:
             args.install_dir,
             args.force,
         )
-    except BundleError as exc:
+    except (BundleError, SafetyError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     print(f"bundle: {out}")

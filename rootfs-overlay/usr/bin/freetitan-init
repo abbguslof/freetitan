@@ -14,7 +14,7 @@ PATH=/sbin:/bin:/usr/sbin:/usr/bin
 BASE=/etc/freetitan/dashboard
 RUN=/run/freetitan
 LOG=/var/log/freetitan
-BB=/usr/bin/freetitan-busybox
+BB=/mtd_rwarea/apdat/busybox
 SERVER=/etc/freetitan/bin/freetitan-server
 SERVER_CONFIG=/var/lib/freetitan/server.json
 SERVER_TEMPLATE=/etc/freetitan/server.json
@@ -48,6 +48,14 @@ open_firewall() {
             "$cmd" -w 5 -I INPUT 1 -p tcp --dport "$PORT" -j ACCEPT 2>/dev/null ||
             "$cmd" -C INPUT -p tcp --dport "$PORT" -j ACCEPT 2>/dev/null ||
             "$cmd" -I INPUT 1 -p tcp --dport "$PORT" -j ACCEPT 2>/dev/null
+    done
+}
+
+close_firewall() {
+    for cmd in iptables ip6tables; do
+        command -v "$cmd" >/dev/null 2>&1 || continue
+        "$cmd" -w 5 -D INPUT -p tcp --dport "$PORT" -j ACCEPT 2>/dev/null ||
+            "$cmd" -D INPUT -p tcp --dport "$PORT" -j ACCEPT 2>/dev/null
     done
 }
 
@@ -160,6 +168,7 @@ case "$1" in
     stop)
         stop_server
         stop_httpd
+        close_firewall
         ;;
     check)
         echo "rootfs: $(cat /etc/freetitan/version 2>/dev/null)"
