@@ -22,6 +22,16 @@ The Cinema idle treatment and scene rotation were informed by
 [couch-tv](https://github.com/Seagey/couch-tv) (MIT). See
 [CREDITS.md](CREDITS.md).
 
+## Reference projects
+
+`docs/reference/titan-os-control.md` cites
+[daCream87/uc-philips-titanos](https://github.com/daCream87/uc-philips-titanos)
+and
+[bedirhanyildirim/philips-titan-os-55pml9019-remote](https://github.com/bedirhanyildirim/philips-titan-os-55pml9019-remote).
+The macOS project is MIT licensed. The UC integration has no license file.
+FreeTitan records their findings and does not copy their code, credentials,
+certificates, or blocklists.
+
 ## Fonts
 
 The vendored Cactarium dashboard bundles Outfit and Manrope under the SIL Open

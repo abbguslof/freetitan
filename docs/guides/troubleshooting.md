@@ -77,3 +77,28 @@ directory such as `dist/custom-rootfs`.
 Use USB for the rootfs. The network path needs the TV root shell on `:2323`,
 `/mtd_rwarea/apdat/busybox`, and a `--host` or `FREETITAN_TV_HOST` value. The
 push listener only accepts the resolved TV address.
+
+## JointSpace stops answering
+
+Some Titan OS firmware wedges the JointSpace HTTPS server under bursts of
+requests or large list dumps. It can also answer 404 to every path while MQTT
+and DIAL keep working. The reported recovery is a power cut; remote power and
+Wake-on-LAN did not restore it.
+
+FreeTitan does not poll JointSpace for routine state. If you are adding a
+polling loop, space calls out and reuse the Digest challenge. See
+[Titan OS control surfaces](../reference/titan-os-control.md).
+
+## Ambilight Off does nothing
+
+On some firmware, `POST /6/ambilight/power {"power":"Off"}` and
+`styleName: "OFF"` return success but leave the lights on. Set the settings
+tree instead: menu node 300 to child 310. The payload and node map are in the
+[Titan OS control reference](../reference/titan-os-control.md).
+
+## App launch or input switching fails
+
+Titan OS may block `/6/applications`, `/6/apps`, `/6/sources`, and
+`/6/favoritelist` with 403, and `/6/activities/launch` with 405. Keep the
+native handoff or the PHI bridge. A reported fallback is Titan OS MQTT on 8883
+and a Sources-drawer macro; FreeTitan does not ship that client.

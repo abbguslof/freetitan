@@ -40,7 +40,7 @@ hook and before `appmgr`/`idtv`. The root shell starts before the hook, so a bad
 FreeTitan image cannot remove the recovery path.
 
 The custom rootfs is a chroot on the stock kernel. The stock kernel, PID 1,
-drivers, Widevine path, VPU, tuner, HDMI, CEC, and Ambilight stack remain in
+drivers, DRM path, VPU, tuner, HDMI, CEC, and Ambilight stack remain in
 use. The signed boot chain and NFSB images are untouched.
 
 The host build loses the stock `security.selinux` xattrs and the kernel rejects

@@ -62,6 +62,33 @@ and keeps the Cinema design. The vendored tree and the local changes are in
 - **No fake controls.** Cinema still hands native Settings, TV Guide and Media
   to the TV. The server backs only values it can actually read or write.
 
+## Firmware differences
+
+Two external projects report Titan OS firmware where the control surface differs
+from the lab unit. Treat these as REPORTED, not verified here. See
+[Titan OS control surfaces](reference/titan-os-control.md) and the toolkit note
+for the full payloads.
+
+- **App and source endpoints can be closed.** `/6/applications`, `/6/apps`,
+  `/6/sources`, and `/6/favoritelist` returned 403 on a `55PML9019/12`;
+  `/6/activities/launch` returned 405. Keep the PHI bridge and native handoff.
+- **JointSpace dislikes bursts.** The same report measured wedging under rapid
+  calls and large list dumps. Space calls, reuse the Digest challenge, and do
+  not poll routine state when another surface can answer.
+- **`powerstate` can report `On` in quick standby.** Use reachability or
+  `channels/state`.
+- **Ambilight Off is ignored by the direct calls.** The working path sets menu
+  node 300 to child 310. Cinema's style and mode calls are not enough on that
+  firmware.
+- **There is no source API.** The reported fallback is a Sources-drawer macro
+  over MQTT. Do not confirm Screen mirroring.
+- **DRM is model-specific.** The reported `55PML9019/12` uses Nagra, not
+  Widevine.
+
+Titan OS MQTT on 8883 is a reported fallback for app launch, keys, keyboard, and
+home state. FreeTitan does not ship an MQTT client; Cactarium keeps its
+JointSpace and PHI paths.
+
 ## Build
 
 ```sh

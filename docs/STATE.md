@@ -32,6 +32,13 @@ This page records the FreeTitan layer only.
 - Run the Home hook and the live Cinema actions on the lab unit.
 - Resize the data image if more writable space is needed.
 
+## Field reports
+
+External control-surface reports cover `55PML9019/12` (`TPN248E`) and
+`77OLED759/12`. They are not root reports and were not reproduced here. See
+[Titan OS control surfaces](reference/titan-os-control.md) and the toolkit
+research note.
+
 ## Recovery
 
 - Kill switch: `touch /mtd_rwarea/apdat/no_custom_rootfs` and cold boot.

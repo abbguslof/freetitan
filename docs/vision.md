@@ -6,7 +6,7 @@ screen the owner controls.
 ## Goals
 
 1. Keep the stock TV working: tuner, HDMI, picture, audio, Ambilight, remote,
-   CEC, Widevine, and hardware decode.
+   CEC, the certified DRM path, and hardware decode.
 2. Replace the cloud home with a local dashboard.
 3. Run a small local server for control, telemetry, and Home Assistant.
 4. Keep the install reversible: the stock UI, root shell, and USB recovery

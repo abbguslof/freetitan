@@ -34,6 +34,7 @@ Status labels:
 | :--- | :--- | :--- |
 | [Cactarium integration](cactarium-integration.md) | **BUILT** | Vendored server, Cinema actions, Home hook, MQTT/Home Assistant. |
 | [Dashboard design](dashboard-design.md) | **VERIFIED (static)** | Cinema layout, tokens, panels, and interaction rules. |
+| [Titan OS control surfaces](reference/titan-os-control.md) | **REPORTED** | External JointSpace, MQTT, DIAL, Ambilight, and stability findings. |
 | [Design references](../design/README.md) | **VERIFIED (static)** | Variants, scenes, screenshots, and asset provenance. |
 
 ## Guides

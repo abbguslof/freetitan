@@ -21,7 +21,8 @@
 > autoroot stick: it is the recovery path.
 
 FreeTitan keeps the stock panel, tuner, HDMI, picture and audio pipeline,
-Ambilight, Widevine, and Novatek VPU. It adds a custom rootfs in a chroot, a
+Ambilight, the certified DRM path (Widevine or Nagra, by model), and the
+Novatek VPU. It adds a custom rootfs in a chroot, a
 writable data image, a local server, and the Cinema dashboard.
 
 The local server is [Cactarium](https://github.com/PedramTeymoori/cactarium),
@@ -161,6 +162,7 @@ guide.
 - [Recovery](docs/guides/recovery.md)
 - [Troubleshooting](docs/guides/troubleshooting.md)
 - [Dev setup](docs/guides/dev-setup.md)
+- [Titan OS control surfaces](docs/reference/titan-os-control.md)
 - [State](docs/STATE.md) and [roadmap](docs/roadmap.md)
 - [Documentation index](docs/README.md)
 
@@ -187,6 +189,10 @@ documented in [State](docs/STATE.md); the host tests do not emulate the TV.
   on.
 - [couch-tv](https://github.com/Seagey/couch-tv) by Joshua Seage: the
   scene-led home and glass-clock direction that informed the Cinema idle screen.
+- [daCream87/uc-philips-titanos](https://github.com/daCream87/uc-philips-titanos)
+  and
+  [bedirhanyildirim/philips-titan-os-55pml9019-remote](https://github.com/bedirhanyildirim/philips-titan-os-55pml9019-remote):
+  reported Titan OS control surfaces and firmware limits.
 
 See [CREDITS.md](CREDITS.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 

@@ -38,6 +38,23 @@ Google TV, Android TV, and other platforms. Its scene-led home and glass clock
 informed the Cinema idle treatment and the scene rotation in FreeTitan. The
 couch-tv project is MIT licensed.
 
+## Field reports and API references
+
+These projects document Titan OS control surfaces that FreeTitan does not
+reproduce. Their findings are recorded as REPORTED.
+
+- [daCream87/uc-philips-titanos](https://github.com/daCream87/uc-philips-titanos)
+  by daCream87: JointSpace 6.1 pairing, key mapping, power handling, and restart
+  paths on a `77OLED759/12`.
+- [bedirhanyildirim/philips-titan-os-55pml9019-remote](https://github.com/bedirhanyildirim/philips-titan-os-55pml9019-remote)
+  by [bedirhanyildirim](https://github.com/bedirhanyildirim): the `55PML9019/12` API reference, Titan OS MQTT, DIAL,
+  YouTube Lounge, Wake-on-LAN, Ambilight Off node, and JointSpace stability
+  limits.
+
+The macOS project is MIT licensed. The UC integration has no license file.
+FreeTitan links to both and does not copy their code, credentials,
+certificates, or blocklists.
+
 ## Assets
 
 - `design/variants/wallpapers/`: generated for FreeTitan. MIT.
