@@ -4,6 +4,8 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
 .coverage
 
 # Local secrets and generated credentials
@@ -12,8 +14,6 @@ venv/
 *.key
 *.crt
 .jointspace_credentials.json
-tools/research/.certs/
-tools/research/*telemetry.json
 
 # Raw research assets (large, device-specific, vendor firmware)
 assets/
@@ -29,9 +29,6 @@ dist/
 networkdump/
 usbdump/
 
-# Keep the known-good payload and small samples tracked
-!payloads/busybox-armhf
-!samples/channel-maps/**/*.bin
 
 # Editor/OS noise
 .DS_Store
@@ -39,3 +36,6 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Personal photo library, not part of the product
+design/homepagepics/
