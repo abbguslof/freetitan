@@ -15,6 +15,11 @@ built into the custom rootfs and serves `design/variants` at `/` and
 
 Local changes to the vendored tree:
 
+- `server/deploy.sh`: the Home-hook preflight uses the public
+  `/api/launcher/enabled` endpoint, so an API access token does not block
+  installation. This is upstream
+  [PR #2](https://github.com/PedramTeymoori/cactarium/pull/2)
+  (`fix: allow launcher installation with API token enabled`).
 - `server/cactarium.go`: `-dashboard` flag, FreeTitan log prefix, passes the
   dashboard directory to the route server.
 - `server/lib/routes/server.go`: optional external dashboard served at `/` and
