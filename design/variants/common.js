@@ -397,8 +397,42 @@
     });
   }
 
+  const IDLE_DRIFT_MS = 4 * 60 * 1000;
+  const IDLE_DRIFT_STEPS = [
+    [0, 0], [14, -8], [-12, 10], [8, 12], [-16, -6], [18, -2], [-8, -12], [12, 6]
+  ];
+  let idleDriftTimer = null;
+  let idleDriftStep = 0;
+
+  function setIdleClockShift(x, y) {
+    const clock = document.querySelector(".idle-clock");
+    if (!clock) return;
+    clock.style.setProperty("--idle-shift-x", x + "px");
+    clock.style.setProperty("--idle-shift-y", y + "px");
+  }
+
+  function stepIdleClock() {
+    const step = IDLE_DRIFT_STEPS[idleDriftStep % IDLE_DRIFT_STEPS.length];
+    setIdleClockShift(step[0], step[1]);
+    idleDriftStep += 1;
+  }
+
+  function startIdleDrift() {
+    stopIdleDrift();
+    stepIdleClock();
+    idleDriftTimer = setInterval(stepIdleClock, IDLE_DRIFT_MS);
+  }
+
+  function stopIdleDrift() {
+    clearInterval(idleDriftTimer);
+    idleDriftTimer = null;
+    idleDriftStep = 0;
+    setIdleClockShift(0, 0);
+  }
+
   function dismissIdle() {
     home.classList.remove("is-idle");
+    stopIdleDrift();
   }
 
   function resetIdle() {
@@ -412,6 +446,7 @@
     const text = greeting();
     idleEyebrow.textContent = text.eyebrow;
     idleSubtitle.textContent = text.sub;
+    if (!home.classList.contains("is-idle")) startIdleDrift();
     home.classList.add("is-idle");
   }
 

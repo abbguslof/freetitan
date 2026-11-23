@@ -53,6 +53,16 @@ class TestDashboardConfig(unittest.TestCase):
         self.assertIn("MIT", provenance)
         self.assertIn("EXIF", provenance)
 
+    def test_idle_clock_drifts_for_oled_panels(self):
+        js = (DESIGN / "common.js").read_text(encoding="utf-8")
+        css = (DESIGN / "common.css").read_text(encoding="utf-8")
+        for token in ("IDLE_DRIFT_MS", "startIdleDrift", "stopIdleDrift"):
+            self.assertIn(token, js)
+        self.assertIn("--idle-shift-x", js)
+        self.assertIn("--idle-shift-y", js)
+        self.assertIn("--idle-shift-x", css)
+        self.assertIn("--idle-shift-y", css)
+
 
 if __name__ == "__main__":
     unittest.main()

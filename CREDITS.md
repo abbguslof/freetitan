@@ -38,6 +38,14 @@ Google TV, Android TV, and other platforms. Its scene-led home and glass clock
 informed the Cinema idle treatment and the scene rotation in FreeTitan. The
 couch-tv project is MIT licensed.
 
+## CleanYourTV
+
+[CleanYourTV](https://github.com/gathin23/cleanyourtv), by
+[Gathin](https://github.com/Gathin23), is an Android TV debloat and launcher
+project. Its clock screensaver drifts over the panel to spare OLED pixels;
+Cinema uses the same idea for the idle clock. The project is MIT licensed, and
+no code is copied.
+
 ## Field reports and API references
 
 These projects document Titan OS control surfaces that FreeTitan does not

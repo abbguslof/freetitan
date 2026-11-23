@@ -97,7 +97,9 @@ rings are suppressed. Any remote event wakes it.
 
 The glass clock uses a translucent card with a soft blur and a light edge,
 inspired by couch-tv's scene clocks. It shows the local time and date and
-updates with the topbar clock.
+updates with the topbar clock. Every four minutes it shifts a few pixels
+within the title block and returns to its origin on wake, so a static clock
+face does not sit on one set of OLED pixels.
 
 Idle is not a screensaver and does not hide the photo. It removes the
 "app selected" copy and makes the home feel ambient.
