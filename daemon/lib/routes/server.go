@@ -133,9 +133,6 @@ func (s *Server) Handler() http.Handler {
 		// is built as a symlink to cinema.html; a source checkout uses the
 		// file directly. The Cactarium dashboard keeps its own /admin/ surface.
 		index := filepath.Join(s.dashboard, "index.html")
-		if _, err := os.Stat(index); err != nil {
-			index = filepath.Join(s.dashboard, "cinema.html")
-		}
 		fs := noCache(http.FileServer(http.Dir(s.dashboard)))
 		mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 			if s.needsSetup() {
@@ -217,6 +214,9 @@ func (s *Server) Handler() http.Handler {
 	api("POST /api/pair/forget", s.handlePairForget)
 	api("GET /api/settings", s.handleSettingsGet)
 	api("POST /api/settings", s.handleSettingsSet)
+	api("POST /api/setup/claim", s.handleClaim)
+	api("GET /api/setup/home-hook", s.handleHomeHookStatus)
+	api("POST /api/setup/home-hook", s.handleHomeHook)
 	api("GET /api/catalog", s.handleAppCatalog)
 	api("GET /api/caps", s.handleCaps)
 	api("GET /api/home/diag", s.handleHomeDiagGet)
@@ -372,6 +372,11 @@ func (s *Server) authed(h http.HandlerFunc) http.Handler {
 			got := r.Header.Get("X-Cactarium-Token")
 			if got == "" {
 				got = r.URL.Query().Get("token")
+			}
+			if got == "" {
+				if c, err := r.Cookie(sessionCookie); err == nil {
+					got = c.Value
+				}
 			}
 			a, b := sha256.Sum256([]byte(got)), sha256.Sum256([]byte(tok))
 			if subtle.ConstantTimeCompare(a[:], b[:]) != 1 {

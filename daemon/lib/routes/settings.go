@@ -139,7 +139,8 @@ func (s *Server) settingsView() map[string]any {
 			"themes": config.ProfileThemes,
 			"audio":  config.AudioOutputs,
 		},
-		"homekit": s.homeKitView(c.HomeKit),
+		"access_code": c.Token,
+		"homekit":     s.homeKitView(c.HomeKit),
 		"integrations": map[string]any{
 			"jellyfin":      integrationView(c.Integrations.Jellyfin),
 			"plex":          integrationView(c.Integrations.Plex),
