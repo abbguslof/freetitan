@@ -3,9 +3,13 @@ import {
   getAmbilight,
   getCaps,
   getCatalog,
+  getHomeHook,
   getSettings,
   getState,
+  homeHook,
   launch,
+  reboot,
+  setCloudBlocked,
   setAccent,
   setAmbilight,
   setSource,
@@ -13,12 +17,13 @@ import {
   type Ambilight,
   type AppEntry,
   type Caps,
+  type HomeHook,
   type InputState,
   type Settings,
   type State,
 } from "./api";
 
-type Data = { settings: Settings; apps: AppEntry[]; caps: Caps; state: State };
+type Data = { settings: Settings; apps: AppEntry[]; caps: Caps; state: State; homeHook: HomeHook | null };
 type Grid = { rows: HTMLElement[][]; row: number; col: number };
 
 const MOCK = new URLSearchParams(location.search).has("mock");
@@ -42,6 +47,7 @@ function emptyData(): Data {
     apps: [],
     caps: { level: 0, safe: false, flags: {} },
     state: { version: "", name: "Philips TV", tv: { reachable: false, paired: false } },
+    homeHook: null,
   };
 }
 
@@ -52,6 +58,8 @@ function mockData(): Data {
       name: "Living Room",
       profile: { onboarded: true, hostname: "living-room", accent: ACCENTS[0], theme: "cinema", audio: "auto", apps: [] },
       options: { themes: ["cinema"], audio: ["auto", "tv", "hdmi", "optical", "bluetooth"] },
+      access_code: "482915",
+      launcher: { block_titanos: true },
       homekit: { enabled: true, pin: "48291573", port: 51826, running: true, paired: false },
       integrations: {
         jellyfin: integration("http://jellyfin.lan:8096/"),
@@ -71,6 +79,7 @@ function mockData(): Data {
       { id: "homeassistant", label: "Home Assistant", kind: "web" },
     ],
     caps: { level: 3.5, safe: true, flags: { custom_nfsb_mount: true } },
+    homeHook: { installed: true, status: { page_copy: true, loader: true, hook_line: true } },
     state: {
       version: "0.2.0",
       name: "Living Room",
@@ -445,11 +454,35 @@ function openSettings(): void {
   }
   body.append(swatches);
 
+  if (data.settings.access_code) {
+    const card = el("div", "card");
+    card.append(el("h3", "sheet-sub", "Access code"));
+    card.append(el("p", "code", data.settings.access_code));
+    card.append(el("p", "hint", "Enter this once on the phone remote. The TV stays signed in."));
+    body.append(card);
+  }
+
+  const blocked = data.settings.launcher?.block_titanos ?? false;
+  const privacy = el("div", "card");
+  privacy.append(el("h3", "sheet-sub", "Privacy"));
+  privacy.append(el("p", "hint", blocked ? "The TitanOS cloud home is blocked." : "The TitanOS cloud home is allowed."));
+  privacy.append(button(blocked ? "Allow cloud home" : "Block cloud home", "chip", () => void togglePrivacy(!blocked)));
+  body.append(privacy);
+
+  const installed = data.homeHook?.installed ?? false;
+  const home = el("div", "card");
+  home.append(el("h3", "sheet-sub", "Home screen"));
+  home.append(el("p", "hint", installed ? "FreeTitan is the Home screen." : "The stock Home screen is active."));
+  home.append(button(installed ? "Restore stock Home" : "Make FreeTitan Home", "chip", () => void toggleHome(!installed)));
+  if (installed) home.append(button("Restart to apply", "chip", () => void restartTV()));
+  body.append(home);
+
   if (data.settings.homekit?.enabled && data.settings.homekit.pin) {
     const card = el("div", "card");
     card.append(el("h3", "sheet-sub", "HomeKit"));
     card.append(el("p", "hint", "Add the TV in the Apple Home app with this code:"));
     card.append(el("p", "code", formatPin(data.settings.homekit.pin)));
+    if (data.settings.homekit.error) card.append(el("p", "hint", data.settings.homekit.error));
     body.append(card);
   }
 
@@ -481,7 +514,7 @@ function openSettings(): void {
   body.append(about);
 
   const links = el("div", "chips");
-  for (const [label, href] of [["Phone remote", "/remote/"], ["Classic Cinema", "/cinema.html"]]) {
+  for (const [label, href] of [["Phone remote", "/remote/"], ["Server settings", "/admin/"]]) {
     const a = document.createElement("a");
     a.className = "chip";
     a.href = href;
@@ -491,6 +524,37 @@ function openSettings(): void {
   }
   body.append(links);
   openOverlay("Settings", body, 4);
+}
+
+async function togglePrivacy(block: boolean): Promise<void> {
+  try {
+    data.settings = await setCloudBlocked(block);
+    toast(block ? "Cloud home blocked" : "Cloud home allowed");
+    closeOverlay();
+    openSettings();
+  } catch (err) {
+    toast(errText(err), true);
+  }
+}
+
+async function toggleHome(install: boolean): Promise<void> {
+  try {
+    if (install) toast("Installing FreeTitan Home…");
+    data.homeHook = await homeHook(install ? "install" : "remove");
+    toast(install ? "Home installed. Restart to apply." : "Stock Home restored. Restart to apply.");
+    closeOverlay();
+    openSettings();
+  } catch (err) {
+    toast(errText(err), true);
+  }
+}
+
+async function restartTV(): Promise<void> {
+  try {
+    await reboot();
+  } catch {
+    location.replace("/");
+  }
 }
 
 function onDock(action: string): void {
@@ -704,6 +768,9 @@ function startUi(): void {
       idleEl.classList.remove("on");
     }
   });
+  const overlay = new URLSearchParams(location.search).get("overlay");
+  if (overlay === "settings") openSettings();
+  else if (overlay === "apps") openApps();
 }
 
 function fatal(err: unknown): void {
@@ -715,10 +782,7 @@ function fatal(err: unknown): void {
   const remote = document.createElement("a");
   remote.href = "/remote/";
   remote.textContent = "Open the phone remote";
-  const classic = document.createElement("a");
-  classic.href = "/";
-  classic.textContent = "Open the classic dashboard";
-  box.append(remote, classic);
+  box.append(remote);
   root.replaceChildren(box);
 }
 
@@ -738,8 +802,14 @@ async function boot(): Promise<void> {
   }
   root.replaceChildren(el("div", "loading", "Loading FreeTitan…"));
   try {
-    const [settings, catalog, caps, state] = await Promise.all([getSettings(), getCatalog(), getCaps(), getState()]);
-    data = { settings, apps: catalog.apps, caps, state };
+    const [settings, catalog, caps, state, home] = await Promise.all([
+      getSettings(),
+      getCatalog(),
+      getCaps(),
+      getState(),
+      getHomeHook().catch(() => null),
+    ]);
+    data = { settings, apps: catalog.apps, caps, state, homeHook: home };
     const toastNode = el("div", "toast");
     toastEl = toastNode;
     document.body.append(toastNode);

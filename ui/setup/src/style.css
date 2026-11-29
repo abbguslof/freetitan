@@ -421,3 +421,33 @@ body {
     flex-wrap: wrap;
   }
 }
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 1rem;
+}
+
+.check input {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--accent);
+}
+
+.code-input {
+  max-width: 240px;
+  padding: 0.8rem 1rem;
+  font: inherit;
+  font-size: 1.4rem;
+  letter-spacing: 0.2em;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.card .small {
+  align-self: start;
+  margin-top: 0.4rem;
+}

@@ -30,6 +30,8 @@ export type Settings = {
   profile: Profile;
   options: { themes: string[]; audio: string[] };
   homekit: HomeKit;
+  access_code?: string;
+  launcher?: { block_titanos: boolean };
 };
 
 export type Caps = {
@@ -64,6 +66,7 @@ export type SettingsPatch = {
     audio?: string;
     apps?: string[];
   };
+  launcher?: { block_titanos: boolean };
 };
 
 export const saveSettings = (patch: SettingsPatch) =>
@@ -71,3 +74,18 @@ export const saveSettings = (patch: SettingsPatch) =>
     method: "POST",
     body: JSON.stringify(patch),
   });
+
+export const claim = (token: string) =>
+  request<Settings>("/api/setup/claim", {
+    method: "POST",
+    body: JSON.stringify({ token }),
+  });
+
+export const installHomeHook = () =>
+  request<unknown>("/api/setup/home-hook", {
+    method: "POST",
+    body: JSON.stringify({ action: "install" }),
+  });
+
+export const rebootTV = () =>
+  request<void>("/api/tv/reboot", { method: "POST", body: "{}" });

@@ -1,8 +1,11 @@
 import "./style.css";
 import {
+  claim,
   getCaps,
   getCatalog,
   getSettings,
+  installHomeHook,
+  rebootTV,
   saveSettings,
   type AppEntry,
   type Caps,
@@ -23,6 +26,9 @@ type State = {
   accent: string;
   audio: string;
   selected: Set<string>;
+  token: string;
+  blockCloud: boolean;
+  installHome: boolean;
   busy: boolean;
 };
 
@@ -42,8 +48,25 @@ function emptyState(): State {
     accent: ACCENTS[0],
     audio: "auto",
     selected: new Set(),
+    token: newCode(),
+    blockCloud: true,
+    installHome: true,
     busy: false,
   };
+}
+
+function newCode(): string {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+function checkbox(label: string, value: boolean, onChange: (v: boolean) => void): HTMLElement {
+  const wrap = el("label", "check");
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.checked = value;
+  input.addEventListener("change", () => onChange(input.checked));
+  wrap.append(input, el("span", "", label));
+  return wrap;
 }
 
 let state: State = emptyState();
@@ -240,7 +263,7 @@ function stepFinish(): HTMLElement {
   const sec = el("section", "step");
   sec.append(el("p", "eyebrow", "Step 5 of 5"));
   sec.append(el("h1", "title", "Ready"));
-  sec.append(el("p", "lede", "FreeTitan will open on Home. You can rerun this from Settings any time."));
+  sec.append(el("p", "lede", "FreeTitan opens on the new Home. You can change every choice later."));
   const summary = el("dl", "summary");
   const add = (k: string, v: string) => {
     summary.append(el("dt", "", k));
@@ -252,6 +275,53 @@ function stepFinish(): HTMLElement {
   add("Sound", state.audio === "auto" ? "Automatic" : state.audio.toUpperCase());
   add("Apps", String(state.selected.size));
   sec.append(summary);
+
+  const security = el("div", "card");
+  security.append(el("h2", "section", "Access code"));
+  security.append(el("p", "muted", "The TV stays signed in. Enter this code once on your phone remote."));
+  const codeInput = document.createElement("input");
+  codeInput.className = "code-input";
+  codeInput.value = state.token;
+  codeInput.inputMode = "numeric";
+  codeInput.autocomplete = "off";
+  codeInput.addEventListener("input", () => {
+    state.token = codeInput.value.trim();
+  });
+  security.append(codeInput);
+  security.append(
+    button(
+      "New code",
+      () => {
+        state.token = newCode();
+        codeInput.value = state.token;
+      },
+      "small",
+    ),
+  );
+  sec.append(security);
+
+  const privacy = el("div", "card");
+  privacy.append(el("h2", "section", "Privacy"));
+  privacy.append(
+    checkbox("Block the TitanOS cloud home", state.blockCloud, (v) => {
+      state.blockCloud = v;
+    }),
+  );
+  privacy.append(
+    el("p", "hint", "The TV uses your local Home instead of the ad-driven cloud feed. Some models may lose the cloud keyboard; turn this off if you need it."),
+  );
+  sec.append(privacy);
+
+  const home = el("div", "card");
+  home.append(el("h2", "section", "Home screen"));
+  home.append(
+    checkbox("Make FreeTitan the Home screen", state.installHome, (v) => {
+      state.installHome = v;
+    }),
+  );
+  home.append(el("p", "hint", "Copies the native Home page (about 150 MB) and restarts the TV. You can restore the stock Home in Settings."));
+  sec.append(home);
+
   if (state.caps) {
     sec.append(el("p", "hint", "Jailbreak level " + state.caps.level + (state.caps.safe ? " · userspace ready" : "")));
   }
@@ -375,6 +445,7 @@ async function finish(): Promise<void> {
     primary.textContent = "Saving…";
   }
   try {
+    await claim(state.token.trim());
     await saveSettings({
       name: state.name.trim() || undefined,
       profile: {
@@ -385,7 +456,19 @@ async function finish(): Promise<void> {
         audio: state.audio,
         apps: Array.from(state.selected),
       },
+      launcher: { block_titanos: state.blockCloud },
     });
+    if (state.installHome) {
+      if (primary) primary.textContent = "Installing Home…";
+      await installHomeHook();
+      if (primary) primary.textContent = "Restarting…";
+      try {
+        await rebootTV();
+      } catch {
+        location.replace("/");
+      }
+      return;
+    }
     location.replace("/");
   } catch (err) {
     state.busy = false;
@@ -399,7 +482,11 @@ async function finish(): Promise<void> {
 
 async function skip(): Promise<void> {
   try {
-    await saveSettings({ profile: { onboarded: true } });
+    await claim(state.token.trim());
+    await saveSettings({
+      profile: { onboarded: true },
+      launcher: { block_titanos: state.blockCloud },
+    });
     location.replace("/");
   } catch (err) {
     setError(err instanceof Error ? err.message : String(err));
@@ -438,16 +525,21 @@ async function boot(): Promise<void> {
     const [settings, catalog, caps] = await Promise.all([getSettings(), getCatalog(), getCaps()]);
     const apps = catalog.apps.filter((a) => !a.hidden);
     const chosen = settings.profile.apps.length ? settings.profile.apps : apps.map((a) => a.id);
+    const requested = Number(new URLSearchParams(location.search).get("step") ?? "0");
+    const start = Number.isFinite(requested) ? Math.max(0, Math.min(STEPS.length - 1, Math.floor(requested))) : 0;
     state = {
       settings,
       apps,
       caps,
-      step: 0,
+      step: start,
       name: settings.name,
       hostname: settings.profile.hostname,
       accent: settings.profile.accent || ACCENTS[0],
       audio: settings.profile.audio || "auto",
       selected: new Set(chosen.filter((id) => apps.some((a) => a.id === id))),
+      token: settings.access_code || newCode(),
+      blockCloud: settings.launcher?.block_titanos ?? true,
+      installHome: true,
       busy: false,
     };
     render();

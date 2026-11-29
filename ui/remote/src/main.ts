@@ -23,9 +23,20 @@ type Ui = {
   tokenNeeded: boolean;
   homekitPin: string;
   integrations: Integrations | null;
+  privacy: boolean;
+  accessCode: string;
 };
 
-const ui: Ui = { state: null, apps: [], tokenNeeded: false, homekitPin: "", integrations: null };
+const MOCK = new URLSearchParams(location.search).has("mock");
+const ui: Ui = {
+  state: null,
+  apps: [],
+  tokenNeeded: false,
+  homekitPin: "",
+  integrations: null,
+  privacy: false,
+  accessCode: "",
+};
 let poll: number | null = null;
 
 function formatPin(pin: string): string {
@@ -91,6 +102,7 @@ function paint(): void {
 }
 
 async function refresh(): Promise<void> {
+  if (MOCK) return;
   try {
     ui.state = await getState();
     paint();
@@ -187,13 +199,21 @@ function connections(): HTMLElement {
     rows.push({ key, url, on });
   }
 
+  const privacyRow = el("label", "conn-on");
+  const cloud = document.createElement("input");
+  cloud.type = "checkbox";
+  cloud.checked = ui.privacy;
+  privacyRow.append(cloud, el("span", "", "Block the TitanOS cloud home"));
+  det.append(privacyRow);
+  if (ui.accessCode) det.append(el("p", "hint", "Access code: " + ui.accessCode));
+
   det.append(
     button("Save connections", "primary", () => {
       void (async () => {
         const patch: Record<string, { enabled: boolean; url: string }> = {};
         for (const row of rows) patch[row.key] = { enabled: row.on.checked, url: row.url.value.trim() };
         try {
-          await saveIntegrations({ integrations: patch });
+          await saveIntegrations({ integrations: patch, launcher: { block_titanos: cloud.checked } });
           await boot();
         } catch (err) {
           if (err instanceof Unauthorized) {
@@ -337,10 +357,48 @@ function render(): void {
   root.replaceChildren(ui.tokenNeeded ? tokenScreen() : remote());
 }
 
+function mockBoot(): void {
+  ui.state = {
+    version: "0.2.0",
+    name: "Living Room",
+    device_id: "demo",
+    tv: {
+      reachable: true,
+      paired: true,
+      model: "55PUS8000/12",
+      power: "On",
+      screen: "On",
+      volume: { muted: false, current: 18, max: 60 },
+    },
+  };
+  ui.apps = [
+    { id: "netflix", label: "Netflix", kind: "native" },
+    { id: "youtube", label: "YouTube", kind: "native" },
+    { id: "jellyfin", label: "Jellyfin", kind: "web" },
+    { id: "plex", label: "Plex", kind: "web" },
+  ];
+  ui.homekitPin = "48291573";
+  ui.accessCode = "482915";
+  ui.privacy = true;
+  ui.integrations = {
+    jellyfin: { enabled: true, url: "http://jellyfin.lan:8096/", active: true },
+    plex: { enabled: true, url: "https://app.plex.tv/", active: true },
+    stremio: { enabled: true, url: "https://web.stremio.com/", active: true },
+    homeassistant: { enabled: true, url: "http://homeassistant.local:8123/", active: true },
+  };
+  render();
+  paint();
+  startPolling();
+}
+
 async function boot(): Promise<void> {
   const root = document.getElementById("app");
   if (!root) return;
   root.replaceChildren(el("p", "loading", "Connecting…"));
+  if (MOCK) {
+    mockBoot();
+    return;
+  }
   try {
     const [state, catalog] = await Promise.all([getState(), getCatalog()]);
     ui.state = state;
@@ -350,6 +408,8 @@ async function boot(): Promise<void> {
       if (settings.profile?.accent) document.documentElement.style.setProperty("--accent", settings.profile.accent);
       if (settings.homekit?.enabled) ui.homekitPin = settings.homekit.pin;
       ui.integrations = settings.integrations ?? null;
+      ui.privacy = settings.launcher?.block_titanos ?? false;
+      ui.accessCode = settings.access_code ?? "";
     } catch {
       /* accent and HomeKit are optional */
     }

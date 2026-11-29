@@ -63,6 +63,8 @@ export type Settings = {
   name: string;
   profile: { onboarded: boolean; hostname: string; accent: string; theme: string; audio: string; apps: string[] };
   options?: { themes: string[]; audio: string[] };
+  access_code?: string;
+  launcher?: { block_titanos: boolean };
   homekit?: { enabled: boolean; pin: string; port: number; running: boolean; paired: boolean; error?: string };
   integrations?: {
     jellyfin: IntegrationView;
@@ -90,3 +92,15 @@ export const setAmbilight = (body: { power?: string; mode?: string }) =>
   request<State>("/api/ambilight", { method: "POST", body: JSON.stringify(body) });
 export const setAccent = (accent: string) =>
   request<Settings>("/api/settings", { method: "POST", body: JSON.stringify({ profile: { accent } }) });
+export const setCloudBlocked = (on: boolean) =>
+  request<Settings>("/api/settings", { method: "POST", body: JSON.stringify({ launcher: { block_titanos: on } }) });
+
+export type HomeHook = {
+  installed: boolean;
+  status: { page_copy: boolean; loader: boolean; hook_line: boolean };
+};
+
+export const getHomeHook = () => request<HomeHook>("/api/setup/home-hook");
+export const homeHook = (action: "install" | "remove" | "status") =>
+  request<HomeHook>("/api/setup/home-hook", { method: "POST", body: JSON.stringify({ action }) });
+export const reboot = () => request<void>("/api/tv/reboot", { method: "POST", body: "{}" });

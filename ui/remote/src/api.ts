@@ -65,6 +65,8 @@ export type Settings = {
   profile: { accent: string };
   homekit?: { enabled: boolean; pin: string };
   integrations?: Integrations;
+  access_code?: string;
+  launcher?: { block_titanos: boolean };
 };
 
 export const getState = () => request<State>("/api/state");
@@ -86,6 +88,7 @@ export const launchById = (id: string) =>
 
 export type IntegrationsPatch = {
   integrations: Record<string, { enabled: boolean; url: string }>;
+  launcher?: { block_titanos: boolean };
 };
 
 export const saveIntegrations = (patch: IntegrationsPatch) =>
