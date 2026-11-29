@@ -46,11 +46,6 @@ certificates, or blocklists.
 The server's admin dashboard bundles Outfit and Manrope under the SIL Open Font
 License 1.1. The licence texts are in `daemon/assets/fonts/`.
 
-## Stock assets
-
-The stock Opera font and launcher icons come from the owner's TV at build time
-and go into the local image. FreeTitan does not redistribute them.
-
 ## Vendor firmware
 
 Vendor firmware, extracted vendor filesystems, and raw captures stay out of this

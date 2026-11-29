@@ -36,9 +36,8 @@ Status labels:
 | Document | Status | Contents |
 | :--- | :--- | :--- |
 | [FreeTitan server](server.md) | **BUILT** | Cactarium-inspired daemon, API, catalog, HomeKit, integrations, Home hook, MQTT/Home Assistant. |
-| [Dashboard design](dashboard-design.md) | **VERIFIED (static)** | Cinema layout, tokens, panels, and interaction rules. |
 | [Titan OS control surfaces](reference/titan-os-control.md) | **REPORTED** | External JointSpace, MQTT, DIAL, Ambilight, and stability findings. |
-| [Design references](../design/README.md) | **VERIFIED (static)** | Variants, scenes, screenshots, and asset provenance. |
+| [Design references](../design/README.md) | **CURRENT** | Home, setup, remote, and settings screenshots; wallpaper and provenance. |
 
 ## Guides
 

@@ -1,41 +1,13 @@
-# Design references
+# Design assets
 
-Status: **VERIFIED (static)**. The references run in a browser without external
-assets.
-
-| Path | Contents |
+| File | Use |
 | :--- | :--- |
-| `variants/cinema.html` | Approved Cinema home and all-apps reference. |
-| `variants/gallery.html` | Gallery variant. |
-| `variants/split.html` | Split variant. |
-| `variants/common.css`, `common.js` | Shared layout, focus, and data. |
-| `variants/variant-*.css` | Per-variant styling. |
-| `variants/wallpapers.js`, `wallpapers/` | Wallpaper list and 50 generated local images. |
-| `variants/screenshots/` | Reference screenshots for the variants. |
+| `home.png` | The current home, used in the README. |
+| `setup.png` | The first-run wizard, with the access code, privacy, and Home choices. |
+| `remote.png` | The phone remote. |
+| `settings.png` | TV settings: access code, privacy, Home, and Apple Home. |
+| `wallpapers/05.jpg` | The home wallpaper. |
+| `PROVENANCE.md` | Where these assets come from. |
 
-Asset provenance and licenses are in [PROVENANCE.md](PROVENANCE.md).
-
-The Cinema reference uses `common.css`, `variant-cinema.css`, `wallpapers.js`,
-and `common.js`. It renders locally and needs no network.
-
-The build copies `design/variants` into the custom rootfs at
-`/usr/share/freetitan/dashboard`. The boot hook seeds that tree into
-`/etc/freetitan/dashboard` in the writable data image, and the local server
-serves `index.html` (`cinema.html`) at `http://127.0.0.1:8088/` and at
-`/launcher` for the Home hook. The build also copies the stock font and
-offline-launcher icons into the page's `assets/` path; the design's existing
-`../../assets/...` references resolve there without changing the look.
-
-The Cinema reference is the design source for the classic page. The current home
-is the Vite app in `ui/tv`. `common.js` includes the server-backed actions and
-the optional Home hook. The
-Inputs and System panels follow the full-screen panel contract in
-[dashboard-design.md](../docs/dashboard-design.md).
-
-To make FreeTitan the visible home, install the Home hook and cold boot:
-
-```sh
-python3 tools/install_home_hook.py --host <TV_IP> --install
-```
-
-Home opens Cinema; Home twice opens the stock TitanOS home.
+The home is the Vite app in `ui/tv`. The image build stages it at `/` with the
+wallpaper set. The admin page and Home hook assets ship from `daemon/assets`.

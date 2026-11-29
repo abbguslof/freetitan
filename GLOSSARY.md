@@ -3,8 +3,8 @@
 Terms used in FreeTitan and its docs.
 
 **FreeTitan**
-: The local layer after root: chroot, data image, server, new home, phone
-  remote, HomeKit bridge, and Home hook. It is not the jailbreak.
+: The local layer after root: chroot, data image, server, home, phone remote,
+  HomeKit bridge, and Home hook. It is not the jailbreak.
 
 **Toolkit**
 : The [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools),
@@ -13,7 +13,7 @@ Terms used in FreeTitan and its docs.
 
 **Custom rootfs**
 : The read-only SquashFS image built from the stock userland, the FreeTitan
-  overlay, and the classic Cinema.
+  overlay, and the home.
 
 **Data image**
 : The writable ext4 image mounted over `/etc`, `/var`, `/home`, `/root`, `/opt`,
@@ -23,12 +23,25 @@ Terms used in FreeTitan and its docs.
 : The `customer_env.sh` block that mounts the images and starts
   `freetitan-init` before `appmgr`/`idtv`.
 
-**New home**
+**Home**
 : The catalog-driven home served at `/`. It shows a scene, clock, app row,
   input row, and dock.
 
-**Classic Cinema**
-: The earlier photo-led home, kept at `/cinema.html`.
+**Access code**
+: The code the first-run wizard sets. The TV keeps a same-site session; the
+  phone enters the code once.
+
+**Home hook**
+: The optional loader that makes Home open FreeTitan. The wizard can install it;
+  Settings can restore the stock Home.
+
+**Cloud home block**
+: The default network rule that stops the TV from loading `app.titanos.tv`, the
+  ad-driven TitanOS cloud home.
+
+**Debloat**
+: FreeTitan takes the cloud home out of the daily path. It keeps the vendor
+  apps and does not uninstall them.
 
 **FreeTitan server**
 : The first-party daemon in `daemon/`. It provides JointSpace control, pairing,
@@ -47,10 +60,6 @@ Terms used in FreeTitan and its docs.
 **PHI bridge**
 : The FreeTitan server endpoint and Home hook that call native TV functions such
   as Settings, sources, and app launch.
-
-**Home hook**
-: The optional `phi-hook.js` loader that makes Home open FreeTitan and a second
-  Home press open the stock TitanOS home.
 
 **App catalog**
 : The manifest at `/etc/freetitan/catalog.json`. Each entry is a native, web, or

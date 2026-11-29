@@ -11,8 +11,6 @@ autoroot and persistent root, and provides the firmware, NVM, EDID,
 channel-map, JointSpace, and Ambilight tooling. FreeTitan starts from its root
 shell and uses its static BusyBox at `/mtd_rwarea/apdat/busybox`.
 
-The toolkit provides the way onto these TVs. FreeTitan builds on that work.
-
 ## Cactarium
 
 [Cactarium](https://github.com/PedramTeymoori/cactarium), by
@@ -33,16 +31,15 @@ provides the HomeKit (HAP) accessory server used by the daemon's bridge
 [Rory Gallagher](https://github.com/rorygallagher2024), is the LG webOS project
 behind Cactarium. The local-server design, dashboard structure, launcher, Home
 Assistant bridge, and project layout come from Glasshouse. Cactarium added the
-Philips Titan OS plumbing, and the FreeTitan server and Cinema home inherit
-that design line. The Glasshouse MIT notice is in `daemon/NOTICE`.
+Philips Titan OS plumbing, and the FreeTitan server and home inherit that design
+line. The Glasshouse MIT notice is in `daemon/NOTICE`.
 
 ## couch-tv
 
 [couch-tv](https://github.com/Seagey/couch-tv), by
 [Joshua Seage](https://github.com/Seagey), is a home screen and phone remote for
 Google TV, Android TV, and other platforms. Its scene-led home and glass clock
-shaped the Cinema idle treatment and scene rotation. The project is MIT
-licensed.
+shaped the home idle treatment. The project is MIT licensed.
 
 ## CleanYourTV
 
@@ -71,11 +68,9 @@ blocklists.
 
 ## Assets
 
-- `design/variants/wallpapers/`: generated for FreeTitan. MIT.
-- `design/variants/screenshots/`: captured from the FreeTitan design. MIT.
-- `design/home.png`: captured from the FreeTitan home. MIT.
-- Stock Opera fonts and launcher icons: read from the owner's TV at build time
-  and copied into the local image. FreeTitan does not redistribute them.
+- `design/home.png`, `design/setup.png`, `design/remote.png`, and
+  `design/settings.png`: captured from FreeTitan. MIT.
+- `design/wallpapers/05.jpg`: generated for FreeTitan. MIT.
 - `daemon/assets/fonts/`: Outfit and Manrope under the SIL Open Font License
   1.1. Licence texts ship beside the fonts.
 

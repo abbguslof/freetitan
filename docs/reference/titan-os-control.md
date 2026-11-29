@@ -29,7 +29,7 @@ code, credentials, certificates, or blocklists were copied into FreeTitan.
 
 Ports and services vary by firmware.
 
-## Firmware differences that affect Cinema
+## Firmware differences that affect the home
 
 - **App and source endpoints can be blocked.** `/6/applications`, `/6/apps`,
   `/6/sources`, and `/6/favoritelist` returned 403 on the reported

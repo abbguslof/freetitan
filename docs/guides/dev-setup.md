@@ -20,7 +20,7 @@ python3 -m unittest discover tests
 ```
 
 The suite covers the custom rootfs build, the USB bundle, the boot hook, the
-Cinema dashboard, the daemon contract, path safety, and the TV shell
+home, the daemon contract, path safety, and the TV shell
 client. Hardware steps are documented, not emulated.
 
 ## Local assets
@@ -57,7 +57,6 @@ and the local changes. Run `go test ./...` from `daemon/`.
 
 ## Design assets
 
-`design/variants/` holds the classic Cinema source and the design explorations.
-The new home is `ui/tv`. The build copies only `DASHBOARD_FILES` from
-`design/variants`. `design/README.md` covers the variants and
-`design/PROVENANCE.md` covers the wallpaper and screenshot licences.
+`design/wallpapers/` holds the home wallpaper. The home is `ui/tv`. The build
+copies only `DASHBOARD_FILES` from `design/`. `design/README.md` covers the
+screenshots and `design/PROVENANCE.md` covers the asset licences.

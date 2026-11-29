@@ -1,7 +1,7 @@
 # FreeTitan full custom rootfs
 
 Status: **VERIFIED on hardware** (2026-11-05): the custom root chroots as
-root, the dashboard server is listening, the cinema page is served, and the
+root, the dashboard server is listening, the home page is served, and the
 writable data image persists `/etc` changes across reboot.
 
 This is the full-userspace cornerstone: a complete, writable FreeTitan rootfs
@@ -42,8 +42,8 @@ The image contains the stock rootfs (libs, tools, vendor compatibility) plus:
 - `usr/bin/freetitan-init`: custom service entrypoint (seed source).
 - `usr/bin/freetitan-server`: the FreeTitan daemon, static armv7
   (seed source for `/etc/freetitan/bin/freetitan-server`).
-- `usr/share/freetitan/dashboard/`: the `design/variants` dashboard plus the
-  stock font/icons (index = `cinema.html`; seed source).
+- `usr/share/freetitan/dashboard/`: the home build (`index.html` and `static/`),
+  the setup wizard, the phone remote, and the wallpaper set (seed source).
 - `etc/freetitan/`: version, build metadata, the server config template, and
   the bind-mount manifest.
 - `etc/issue`, `etc/motd`: custom-root branding.
@@ -75,7 +75,7 @@ Outputs in `dist/custom-rootfs/`:
 - `manifest.json`: sizes and SHA-256/MD5.
 
 The build script copies `assets/firmware/fw/rootfs` (or `--rootfs`), the
-`rootfs-overlay/`, and `design/variants/`. The stock firmware image is not in
+`rootfs-overlay/`, and `design/wallpapers/`. The stock firmware image is not in
 git; see [dev setup](guides/dev-setup.md). Output goes to `dist/`, which is
 ignored by git (`dist/`, `*.sqsh`, `*.img`).
 
@@ -135,7 +135,7 @@ cat /mtd_rwarea/apdat/freetitan-dashboard-url
 ```
 
 The 2026-11-05 verification reported `httpd: listening`, `/bin/sh` as `uid=0`,
-`http://127.0.0.1:8088/` as the `FreeTitan Cinema` page, and persistent
+`http://127.0.0.1:8088/` as the `FreeTitan home` page, and persistent
 `/etc/freetitan/test` writes. The init now starts the daemon first and
 reports `listener`; BusyBox httpd is the fallback when the server is absent.
 
@@ -167,7 +167,7 @@ stock files (for example the offline-launcher page) with custom-root files
 without touching the signed NFSB image. Example:
 
 ```text
-/etc/freetitan/dashboard/cinema.html:/mtd_apexe/board/com.tpv.opera/browser_dir/pages/offlinelauncher/index.html
+/etc/freetitan/dashboard/index.html:/mtd_apexe/board/com.tpv.opera/browser_dir/pages/offlinelauncher/index.html
 ```
 
 Confirm the stock target exists before enabling a line; missing targets are
@@ -175,16 +175,14 @@ skipped.
 
 ## Dashboard
 
-The data `/etc/freetitan/dashboard` holds the new home (`index.html` and
-`static/`), the classic Cinema (`cinema.html`), the setup wizard (`setup/`), the
-phone remote (`remote/`), and the wallpapers. The server serves the new home at
-`:8088/` and `/launcher`, the classic page at `/cinema.html`, and the admin page
-at `/admin/`. BusyBox httpd is the static fallback. The Home hook opens the new
-home ([server](server.md)).
+The data `/etc/freetitan/dashboard` holds the home (`index.html` and `static/`),
+the setup wizard (`setup/`), the phone remote (`remote/`), and the wallpaper set
+(`wallpapers/`). The server serves the home at `:8088/` and `/launcher`, and the
+admin page at `/admin/`. BusyBox httpd is the static fallback. The Home hook
+opens the home ([server](server.md)).
 
-The image seeds about 6 MB of dashboard assets (including the stock
-font/icons) and the 9 MB server binary, so the default 64 MB data image
-leaves room for `/var`, `/home`, `/opt`, and `/usr/local`.
+The image seeds the web apps and the 9 MB server binary, so the default 64 MB
+data image leaves room for `/var`, `/home`, `/opt`, and `/usr/local`.
 Rebuild with `--data-size 128M` if more writable space is needed.
 
 ## SELinux note

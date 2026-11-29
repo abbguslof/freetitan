@@ -77,11 +77,12 @@ cat /mtd_rwarea/apdat/freetitan-dashboard-url
 ```
 
 `check` reports `listener: listening` and `server: present`. Open
-`http://<TV_IP>:8088/` for the new home, `/cinema.html` for the classic Cinema,
-`/setup/` for the wizard, `/remote/` for the phone remote, and `/admin/` for
+`http://<TV_IP>:8088/` for the home, `/setup/` for the wizard, `/remote/` for
+the phone remote, and `/admin/` for
 pairing and settings.
 
-Optional: install the Home hook so Home opens FreeTitan:
+The setup wizard can install the Home hook and restart the TV. To do it from a
+workstation instead:
 
 ```sh
 python3 tools/install_home_hook.py --host <TV_IP> --install

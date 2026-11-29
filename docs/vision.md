@@ -25,8 +25,7 @@ a server, a remote, and integrations.
 
 - The stock TV still boots, tunes, plays DRM content, and switches HDMI.
 - The custom rootfs and data image survive a cold boot.
-- The new home and classic Cinema open from the TV and the LAN and read live
-  state.
+- The home opens from the TV and the LAN and reads live state.
 - The phone remote controls the TV from iPhone, Android, and desktop.
 - HomeKit shows the TV after pairing.
 - The local server starts before `appmgr` and falls back cleanly.

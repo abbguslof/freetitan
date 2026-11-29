@@ -11,7 +11,7 @@ phone remote, HomeKit, and integrations. The root path and recovery stay in the
 - USB and network deploy with SHA-256 verification and data preservation.
 - Cactarium-inspired FreeTitan server: JointSpace, telemetry, MQTT/Home
   Assistant, PHI bridge, catalog, capability contract, and integrations.
-- New catalog-driven home at `/`, classic Cinema at `/cinema.html`.
+- Catalog-driven home at `/`, with an access code, cloud-home block, and one-click Home install.
 - First-run wizard at `/setup/` and phone remote at `/remote/`.
 - HomeKit bridge.
 - Optional Home hook.

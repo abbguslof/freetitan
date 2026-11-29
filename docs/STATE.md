@@ -18,7 +18,6 @@ This page records the FreeTitan layer.
 | :--- | :--- | :--- |
 | Custom rootfs | Chroot runs as `uid=0` from `/tmp/freetitan-root`. | [Custom rootfs](custom-rootfs.md) |
 | Writable data | 64 MiB ext4 image over `/etc`, `/var`, `/home`, `/root`, `/opt`, `/usr/local`; writes survive a reboot. | [Custom rootfs](custom-rootfs.md) |
-| Classic Cinema | Served at `http://127.0.0.1:8088/`. | [Custom rootfs](custom-rootfs.md) |
 | Custom init | `freetitan-init check` reports the listener and server state. | [Custom rootfs](custom-rootfs.md) |
 | Stock UI | The stock `com.tpv.opera` app continues to run. | [Custom rootfs](custom-rootfs.md) |
 | Boot chain | No writes to eMMC boot areas, XBoot, ATF, kernel, or NFSB images. | [Architecture](architecture.md) |
@@ -28,7 +27,10 @@ This page records the FreeTitan layer.
 | Area | State | Notes |
 | :--- | :--- | :--- |
 | FreeTitan server | Static armv7 binary, first-party daemon derived from Cactarium. | JointSpace, telemetry, MQTT/Home Assistant, PHI bridge, catalog, capability contract, integrations, HomeKit, `/admin/`. |
-| New home | Vite+TS app at `/`. | Catalog-driven; the classic Cinema stays at `/cinema.html`. |
+| Home | Vite+TS app at `/`. | Catalog-driven, with the access code, privacy, and Home install. |
+| Access code | Session cookie on the TV; header on the phone. | Host tests cover the claim. |
+| Home install | One-click native Home hook. | Host tests; hardware pending. |
+| Privacy | Cloud home block on by default for new installs. | Host tests cover the setting. |
 | Setup and remote | Vite+TS at `/setup/` and `/remote/`. | First-run wizard and a phone remote for any phone. |
 | HomeKit | HAP Television. | Pairing needs a phone; the hardware check is pending. |
 | Integrations | Jellyfin, Plex, Stremio, Home Assistant. | URL config through `/api/settings`; web launch through the Home hook. |
@@ -39,7 +41,8 @@ This page records the FreeTitan layer.
 - Replace the mainboard, then re-run the root and FreeTitan install.
 - Pair HomeKit with an iPhone and record the result.
 - Confirm AirPlay and Cast on the replacement board.
-- Run the Home hook and the new home on the TV.
+- Install the Home hook from the wizard and confirm the restart.
+- Enter the access code on a phone and pair HomeKit.
 - Check web integration launch (`loadApp`).
 
 ## Field reports

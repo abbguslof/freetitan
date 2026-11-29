@@ -10,7 +10,8 @@ devices you do not own.
 - It writes `/swdl/freetitan/rootfs.sqsh` and `data.img`.
 - It appends a hook to `/mtd_rwarea/apdat/customer_env.sh` and writes backups
   and a dashboard URL under `/mtd_rwarea/apdat`.
-- It starts a local server on `:8088`.
+- It starts a local server on `:8088` and sets an access code at first run.
+- It blocks the TitanOS cloud home by default.
 - The optional Home hook copies the native PHI page under `/swdl/UI` and adds a
   loader.
 
@@ -19,10 +20,13 @@ NFSB images.
 
 ## Exposure
 
-- **Home and API.** The server has no access token by default, listens on the
-  LAN, and the init opens port 8088 in the boot firewall. Set a token in
-  `/var/lib/freetitan/server.json` before exposing it beyond a trusted network.
-  Do not port-forward it.
+- **Home and API.** The first-run wizard sets an access code. The TV keeps a
+  same-site session; the phone enters the code once. The API refuses
+  cross-origin writes, and the init opens port 8088. Set a stronger code in
+  Settings, and do not port-forward the server.
+- **Cloud home block.** The first run blocks `app.titanos.tv`, the TitanOS cloud
+  home. The stock TV may still contact other vendor endpoints. Turn the block
+  off in Settings if the cloud keyboard is needed.
 - **HomeKit.** The server advertises a HAP accessory on `:51826` after pairing.
   The init opens that port too. The setup code appears in `/setup/` and
   `/remote/`. Do not port-forward 51826.
@@ -32,8 +36,8 @@ NFSB images.
 - **CDP.** The TV's Chrome DevTools port (`:7788`) is a local debug surface.
   It is not part of the FreeTitan path and should not be exposed to the
   internet.
-- **Home hook.** It changes the native Home surface. Remove it with
-  `tools/install_home_hook.py --remove` and a cold boot if it misbehaves.
+- **Home hook.** It changes the native Home surface. Restore the stock Home in
+  Settings, or run `tools/install_home_hook.py --remove`, then cold boot.
 
 ## Recovery
 

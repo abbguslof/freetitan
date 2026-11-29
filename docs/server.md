@@ -41,9 +41,8 @@ use them.
 
 ## Runtime paths
 
-- `:8088` serves the new home at `/`, the classic Cinema at `/cinema.html`, the
-  setup wizard at `/setup/`, the phone remote at `/remote/`, the admin page at
-  `/admin/`, and the API.
+- `:8088` serves the home at `/`, the setup wizard at `/setup/`, the phone
+  remote at `/remote/`, the admin page at `/admin/`, and the API.
 - `:51826` serves HomeKit. `freetitan-init` opens both TCP ports at boot.
 - `/var/lib/freetitan/server.json` holds the runtime config. The image seeds it
   once and never overwrites it.
@@ -102,17 +101,19 @@ The build needs Go 1.22 or later. Use `--server-binary <path>` for an existing
 ARM binary, or `--skip-server` for the BusyBox httpd fallback. Without the
 server, the page has no live API.
 
-The build stages the stock font and launcher icons beside the Cinema page. Those
-assets live in `assets/firmware/apext0/`, which is gitignored.
-
 The first boot seeds `/var/lib/freetitan/server.json` (mode 0600) and the web
 apps into the writable data image.
 
 ## Use
 
 - Home: `http://<TV_IP>:8088/`.
-- Classic Cinema: `http://<TV_IP>:8088/cinema.html`.
 - Setup: `/setup/`. Phone remote: `/remote/`. Admin: `/admin/`.
+- Access code: the wizard sets it. The phone enters it once; the TV keeps a
+  same-site session.
+- Privacy: the first run blocks the TitanOS cloud home. Change it in Settings
+  or in `/api/settings`.
+- Home screen: the wizard can install the Home hook. Settings can restore the
+  stock Home.
 - Pairing: open `/admin/`, Server tab. Paste the JointSpace app secret, start
   pairing, and enter the PIN the TV shows. FreeTitan does not ship the app
   secret.
