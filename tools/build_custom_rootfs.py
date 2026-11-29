@@ -34,10 +34,23 @@ DEFAULT_ROOTFS = REPO_ROOT / "assets" / "firmware" / "fw" / "rootfs"
 DEFAULT_DESIGN = REPO_ROOT / "design" / "variants"
 DEFAULT_OVERLAY = REPO_ROOT / "rootfs-overlay"
 DEFAULT_OUT = REPO_ROOT / "dist" / "custom-rootfs"
-DEFAULT_CACTARIUM = REPO_ROOT / "third_party" / "cactarium"
+DEFAULT_DAEMON = REPO_ROOT / "daemon"
+DEFAULT_UI = REPO_ROOT / "ui" / "setup"
+DEFAULT_REMOTE_UI = REPO_ROOT / "ui" / "remote"
+DEFAULT_TV_UI = REPO_ROOT / "ui" / "tv"
 ASSET_ROOT = REPO_ROOT / "assets" / "firmware" / "apext0" / "root" / "com.tpv.opera"
 BIND_DIRS = ("etc", "var", "home", "root", "opt", "usr/local")
 MOUNT_DIRS = ("proc", "sys", "dev", "run", "tmp", "mtd_apexe", "mtd_rwarea", "swdl")
+# Only the canonical Cinema page ships. Gallery/Split, their CSS and the review
+# screenshots stay in design/ as sources but are not part of the product.
+DASHBOARD_FILES = (
+    "cinema.html",
+    "common.css",
+    "common.js",
+    "variant-cinema.css",
+    "wallpapers.js",
+    "wallpapers",
+)
 
 
 class BuildError(RuntimeError):
@@ -135,12 +148,19 @@ def prepare_stage(
 
     dashboard = stage / "usr" / "share" / "freetitan" / "dashboard"
     ensure_dir(dashboard)
-    run(["cp", "-a", f"{design}/.", str(dashboard)])
+    for name in DASHBOARD_FILES:
+        src = design / name
+        if not src.exists():
+            raise BuildError(f"dashboard source missing: {src}")
+        dst = dashboard / name
+        if src.is_dir():
+            dst.mkdir(parents=True, exist_ok=True)
+            run(["cp", "-a", f"{src}/.", str(dst)])
+        else:
+            shutil.copy2(src, dst)
 
-    index = dashboard / "index.html"
-    if index.exists() or index.is_symlink():
-        index.unlink()
-    os.symlink("cinema.html", index)
+    # The Cinema v2 build owns index.html. If it is skipped, the daemon falls
+    # back to cinema.html for / and /launcher.
 
     for rel in BIND_DIRS:
         ensure_dir(stage / rel)
@@ -170,7 +190,7 @@ def prepare_stage(
 
 
 def build_server(stage: Path, args) -> dict:
-    """Build the vendored Cactarium server for the TV's 32-bit userland."""
+    """Build the FreeTitan daemon for the TV's 32-bit userland."""
     dst = stage / "usr" / "bin" / "freetitan-server"
     if args.server_binary:
         source = Path(args.server_binary).resolve()
@@ -188,9 +208,9 @@ def build_server(stage: Path, args) -> dict:
         print("warning: --skip-server; the init will use the static httpd fallback")
         return {"mode": "skipped"}
 
-    cactarium = Path(args.cactarium).resolve()
-    if not (cactarium / "go.mod").is_file() or not (cactarium / "server").is_dir():
-        raise BuildError(f"vendored cactarium server not found: {cactarium}")
+    daemon = Path(args.daemon).resolve()
+    if not (daemon / "go.mod").is_file() or not (daemon / "main.go").is_file():
+        raise BuildError(f"FreeTitan daemon not found: {daemon}")
     go = which("go")
     if not go:
         raise BuildError(
@@ -209,14 +229,14 @@ def build_server(stage: Path, args) -> dict:
         f"-s -w -X main.version=freetitan-{version}",
         "-o",
         str(dst),
-        "./server",
+        ".",
     ]
     result = subprocess.run(
-        cmd, cwd=str(cactarium), env=env, capture_output=True, text=True
+        cmd, cwd=str(daemon), env=env, capture_output=True, text=True
     )
     if result.returncode != 0:
         raise BuildError(
-            "cactarium server build failed:\n" + (result.stderr or result.stdout).strip()
+            "FreeTitan daemon build failed:\n" + (result.stderr or result.stdout).strip()
         )
     dst.chmod(0o755)
     return {
@@ -316,6 +336,92 @@ def parse_size(value: str) -> int:
     raise BuildError(f"invalid size: {value!r} (use bytes, K, M, or G)")
 
 
+def ui_dist(name: str, src: str, skip: bool):
+    """Build (or reuse) one web app's dist directory.
+
+    Returns (dist, status). status is "skipped" or "missing" and dist is None
+    when the app is not available. A real build failure raises.
+    """
+    if skip:
+        print(f"warning: --skip-ui; the {name} app will not be served")
+        return None, "skipped"
+    source = Path(src).resolve()
+    dist = source / "dist"
+    if not (dist / "index.html").is_file():
+        npm = which("npm")
+        if (source / "package.json").is_file() and npm:
+            for cmd in (["ci"], ["run", "build"]):
+                result = subprocess.run(
+                    [npm, *cmd], cwd=str(source), capture_output=True, text=True
+                )
+                if result.returncode != 0:
+                    raise BuildError(
+                        f"{name} UI build failed:\n"
+                        + (result.stderr or result.stdout).strip()
+                    )
+        else:
+            print(
+                f"warning: {name} UI not built (run tools/build_ui.sh); "
+                "it will not be served"
+            )
+            return None, "missing"
+    if not (dist / "index.html").is_file():
+        raise BuildError(f"{name} UI build produced no index.html in {dist}")
+    return dist, "staged"
+
+
+def stage_ui_app(stage: Path, name: str, src: str, skip: bool) -> dict:
+    """Stage one web app under the dashboard at /<name>/."""
+    dist, status = ui_dist(name, src, skip)
+    if dist is None:
+        return {"mode": status}
+    dst = stage / "usr" / "share" / "freetitan" / "dashboard" / name
+    if dst.exists():
+        shutil.rmtree(dst)
+    shutil.copytree(dist, dst)
+    files = sum(1 for p in dst.rglob("*") if p.is_file())
+    return {
+        "mode": "staged",
+        "files": files,
+        "source": display_path(Path(src).resolve()),
+    }
+
+
+def stage_setup_app(stage: Path, args) -> dict:
+    return stage_ui_app(stage, "setup", args.ui, args.skip_ui)
+
+
+def stage_remote_app(stage: Path, args) -> dict:
+    return stage_ui_app(stage, "remote", args.remote_ui, args.skip_ui)
+
+
+def stage_tv_app(stage: Path, args) -> dict:
+    """Merge the Cinema v2 build into the dashboard root.
+
+    The TV app is the home at `/`; the classic Cinema stays at /cinema.html.
+    Its Vite assets go to static/ so they do not collide with the stock
+    assets/firmware/ tree that stage_dashboard_assets adds.
+    """
+    dist, status = ui_dist("tv", args.tv_ui, args.skip_ui)
+    if dist is None:
+        return {"mode": status}
+    dst = stage / "usr" / "share" / "freetitan" / "dashboard"
+    for item in dist.iterdir():
+        target = dst / item.name
+        if item.is_dir():
+            if target.exists():
+                shutil.rmtree(target)
+            shutil.copytree(item, target)
+        else:
+            shutil.copy2(item, target)
+    files = sum(1 for p in dist.rglob("*") if p.is_file())
+    return {
+        "mode": "staged",
+        "files": files,
+        "source": display_path(Path(args.tv_ui).resolve()),
+    }
+
+
 def build(args) -> int:
     rootfs = Path(args.rootfs).resolve()
     design = Path(args.design).resolve()
@@ -340,6 +446,9 @@ def build(args) -> int:
     version = "unknown"
     dashboard_version = "unknown"
     server = {"mode": "skipped"}
+    setup = {"mode": "skipped"}
+    remote = {"mode": "skipped"}
+    tv = {"mode": "skipped"}
     assets = 0
     try:
         prepare_stage(rootfs, design, overlay, stage)
@@ -351,6 +460,9 @@ def build(args) -> int:
         ).read_text(encoding="utf-8").strip()
         server = build_server(stage, args)
         assets = stage_dashboard_assets(stage, Path(args.assets).resolve())
+        setup = stage_setup_app(stage, args)
+        remote = stage_remote_app(stage, args)
+        tv = stage_tv_app(stage, args)
         rootfs_img = out / "rootfs.sqsh"
         run(
             [
@@ -391,6 +503,9 @@ def build(args) -> int:
         "rootfs_source": display_path(rootfs),
         "design_source": display_path(design),
         "server": server,
+        "setup_ui": setup,
+        "remote_ui": remote,
+        "tv_ui": tv,
         "dashboard_assets": assets,
         "dashboard_version": dashboard_version,
         "rootfs": {
@@ -435,7 +550,11 @@ def main(argv=None) -> int:
     parser.add_argument("--out", default=str(DEFAULT_OUT))
     parser.add_argument("--data-size", default="64M")
     parser.add_argument("--no-data", action="store_true")
-    parser.add_argument("--cactarium", default=str(DEFAULT_CACTARIUM))
+    parser.add_argument("--daemon", default=str(DEFAULT_DAEMON))
+    parser.add_argument("--ui", default=str(DEFAULT_UI), help="first-run setup app source")
+    parser.add_argument("--remote-ui", default=str(DEFAULT_REMOTE_UI), help="phone remote app source")
+    parser.add_argument("--tv-ui", default=str(DEFAULT_TV_UI), help="Cinema v2 TV app source")
+    parser.add_argument("--skip-ui", action="store_true", help="omit the web apps (setup and remote)")
     parser.add_argument("--server-binary", default="", help="use an already built server binary")
     parser.add_argument("--skip-server", action="store_true", help="omit the server (static httpd fallback)")
     parser.add_argument("--assets", default=str(ASSET_ROOT), help="stock font and icon source")
@@ -456,13 +575,17 @@ def main(argv=None) -> int:
         validate_inputs(rootfs, design, overlay)
         tools, missing = check_tools()
         if args.check:
-            cactarium = Path(args.cactarium).resolve()
+            daemon = Path(args.daemon).resolve()
             assets = Path(args.assets).resolve()
             print(f"rootfs:  {rootfs}")
             print(f"design:  {design}")
             print(f"overlay: {overlay}")
             print(f"out:     {Path(args.out).resolve()}")
-            print(f"server:  {cactarium} ({'found' if (cactarium / 'server').is_dir() else 'MISSING'})")
+            print(f"daemon:  {daemon} ({'found' if (daemon / 'main.go').is_file() else 'MISSING'})")
+            for label, path in (("ui", args.ui), ("remote", args.remote_ui), ("tv", args.tv_ui)):
+                ui = Path(path).resolve()
+                built = "built" if (ui / "dist" / "index.html").is_file() else "not built"
+                print(f"{label + ':':8} {ui} ({built})")
             print(f"assets:  {assets} ({'found' if assets.is_dir() else 'MISSING'})")
             for name, path in tools.items():
                 print(f"tool {name}: {path or 'MISSING'}")

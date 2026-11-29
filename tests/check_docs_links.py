@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {".git", "assets", "dist", "third_party", "node_modules"}
+SKIP_DIRS = {".git", "assets", "dist", "node_modules"}
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 
 

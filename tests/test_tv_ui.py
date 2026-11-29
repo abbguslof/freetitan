@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+UI = REPO_ROOT / "ui" / "tv"
+
+
+class TestTVUI(unittest.TestCase):
+    def test_sources_exist(self):
+        for name in (
+            "package.json",
+            "package-lock.json",
+            "index.html",
+            "vite.config.ts",
+            "tsconfig.json",
+            "src/main.ts",
+            "src/api.ts",
+            "src/style.css",
+        ):
+            self.assertTrue((UI / name).is_file(), name)
+
+    def test_consumes_catalog_and_control_api(self):
+        source = (UI / "src" / "api.ts").read_text(encoding="utf-8")
+        for token in (
+            "/api/catalog",
+            "/api/caps",
+            "/api/state",
+            "/api/settings",
+            "/api/launch",
+            "/api/source",
+            "/api/ambilight",
+        ):
+            self.assertIn(token, source)
+
+    def test_build_stages_tv(self):
+        build = (REPO_ROOT / "tools" / "build_custom_rootfs.py").read_text(encoding="utf-8")
+        for token in ("stage_tv_app", "tv_ui", "DEFAULT_TV_UI"):
+            self.assertIn(token, build)
+
+
+if __name__ == "__main__":
+    unittest.main()

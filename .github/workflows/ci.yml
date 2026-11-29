@@ -19,16 +19,26 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.22.x"
-      - name: Go checks and server tests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ui/setup/package-lock.json
+      - name: Go checks and daemon tests
         run: |
-          cd third_party/cactarium
-          test -z "$(gofmt -l server)"
+          cd daemon
+          test -z "$(gofmt -l . | grep -v '^vendor/')"
           go vet ./...
           go test ./...
-      - name: Build the TV server (armv7)
+      - name: Build the TV daemon (armv7)
         run: |
-          cd third_party/cactarium
-          CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -o /tmp/freetitan-server ./server
+          cd daemon
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -o /tmp/freetitan-server .
+      - name: Build the web UIs
+        run: |
+          for app in setup remote tv; do
+            ( cd "ui/$app" && npm ci && npm run typecheck && npm run build )
+          done
       - name: Compile tools and tests
         run: python -m compileall -q tools tests
       - name: Run tests
