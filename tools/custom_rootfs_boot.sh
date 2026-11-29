@@ -73,6 +73,16 @@
                 chmod 600 "$FD/var/lib/freetitan/server.json" 2>/dev/null
             fi
 
+            # New image products that are seed-once: the app catalog and the
+            # conservative capability default. A user or level layer that has
+            # already edited them is never overwritten.
+            for f in catalog.json caps.json; do
+                if [ -f "$FR/etc/freetitan/$f" ] &&
+                   [ ! -f "$FD/etc/freetitan/$f" ]; then
+                    cp -f "$FR/etc/freetitan/$f" "$FD/etc/freetitan/$f" 2>/dev/null
+                fi
+            done
+
             for d in etc var home root opt usr/local; do
                 mount --bind "$FD/$d" "$FR/$d" 2>/dev/null
             done

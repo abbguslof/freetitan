@@ -5,7 +5,7 @@
 # TV; the stock init stays as the recovery/base. The stock boot hook mounts the
 # custom root and calls `freetitan-init boot`.
 #
-# The local server is the Cactarium engine (vendored under third_party) with
+# The local server is the Cactarium engine (Cactarium-derived, first-party daemon) with
 # FreeTitan's Cinema page served at / and the Cactarium dashboard at /admin/.
 # If the server binary is missing it falls back to the static BusyBox httpd, so
 # the page still appears without the API.
@@ -20,8 +20,12 @@ SERVER_CONFIG=/var/lib/freetitan/server.json
 SERVER_TEMPLATE=/etc/freetitan/server.json
 SERVER_LOG="$LOG/server.log"
 PORT=8088
+HAP_PORT=51826
 URL_FILE="$RUN/dashboard-url"
 URL_TEXT="http://127.0.0.1:8088/"
+CATALOG=/etc/freetitan/catalog.json
+CAPS="$RUN/caps.json"
+CAPS_SEED=/etc/freetitan/caps.json
 
 log() {
     mkdir -p "$LOG" 2>/dev/null
@@ -42,20 +46,24 @@ seed_server_config() {
 }
 
 open_firewall() {
-    for cmd in iptables ip6tables; do
-        command -v "$cmd" >/dev/null 2>&1 || continue
-        "$cmd" -w 5 -C INPUT -p tcp --dport "$PORT" -j ACCEPT 2>/dev/null ||
-            "$cmd" -w 5 -I INPUT 1 -p tcp --dport "$PORT" -j ACCEPT 2>/dev/null ||
-            "$cmd" -C INPUT -p tcp --dport "$PORT" -j ACCEPT 2>/dev/null ||
-            "$cmd" -I INPUT 1 -p tcp --dport "$PORT" -j ACCEPT 2>/dev/null
+    for port in "$PORT" "$HAP_PORT"; do
+        for cmd in iptables ip6tables; do
+            command -v "$cmd" >/dev/null 2>&1 || continue
+            "$cmd" -w 5 -C INPUT -p tcp --dport "$port" -j ACCEPT 2>/dev/null ||
+                "$cmd" -w 5 -I INPUT 1 -p tcp --dport "$port" -j ACCEPT 2>/dev/null ||
+                "$cmd" -C INPUT -p tcp --dport "$port" -j ACCEPT 2>/dev/null ||
+                "$cmd" -I INPUT 1 -p tcp --dport "$port" -j ACCEPT 2>/dev/null
+        done
     done
 }
 
 close_firewall() {
-    for cmd in iptables ip6tables; do
-        command -v "$cmd" >/dev/null 2>&1 || continue
-        "$cmd" -w 5 -D INPUT -p tcp --dport "$PORT" -j ACCEPT 2>/dev/null ||
-            "$cmd" -D INPUT -p tcp --dport "$PORT" -j ACCEPT 2>/dev/null
+    for port in "$PORT" "$HAP_PORT"; do
+        for cmd in iptables ip6tables; do
+            command -v "$cmd" >/dev/null 2>&1 || continue
+            "$cmd" -w 5 -D INPUT -p tcp --dport "$port" -j ACCEPT 2>/dev/null ||
+                "$cmd" -D INPUT -p tcp --dport "$port" -j ACCEPT 2>/dev/null
+        done
     done
 }
 
@@ -63,6 +71,7 @@ supervise_server() {
     crashes=0
     while :; do
         "$SERVER" -config "$SERVER_CONFIG" -listen ":$PORT" -dashboard "$BASE" \
+            -catalog "$CATALOG" -caps "$CAPS" \
             >>"$SERVER_LOG" 2>&1 &
         pid=$!
         echo "$pid" > "$RUN/server.pid" 2>/dev/null
@@ -81,6 +90,11 @@ supervise_server() {
 
 start_server() {
     mkdir -p "$RUN" "$LOG" 2>/dev/null
+    # The level layer may place a fresh runtime caps file in $RUN before the
+    # chroot starts; only seed the image default when nothing is there.
+    if [ ! -f "$CAPS" ] && [ -f "$CAPS_SEED" ]; then
+        cp "$CAPS_SEED" "$CAPS" 2>/dev/null
+    fi
     if is_dashboard; then
         echo "$URL_TEXT" > "$URL_FILE" 2>/dev/null
         return 0

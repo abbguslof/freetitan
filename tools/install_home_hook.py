@@ -106,7 +106,7 @@ def install(shell: TVShell) -> int:
     if ok(shell, "grep -q 'phi-hook.js' " + page + "/index.html 2>/dev/null"):
         raise HookError(
             "the page already carries Cactarium's phi-hook.js; remove that Home hook "
-            "first (or use its deploy.sh --remove-home) and cold boot"
+            "first (python3 tools/install_home_hook.py --remove) and cold boot"
         )
     print("installing the loader")
     checked(shell, "printf '%s' " + shquote(LOADER) + " > " + page + "/freetitan-hook.js")

@@ -1,0 +1,76 @@
+{
+  "apps": [
+    {
+      "id": "tv",
+      "label": "TV",
+      "kind": "native",
+      "target": "tv",
+      "rows": ["home", "apps"],
+      "order": 0
+    },
+    {
+      "id": "inputs",
+      "label": "Inputs",
+      "kind": "action",
+      "target": "inputs",
+      "rows": ["home"],
+      "order": 10
+    },
+    {
+      "id": "ambilight",
+      "label": "Ambilight",
+      "kind": "action",
+      "target": "ambilight",
+      "rows": ["home"],
+      "order": 20
+    },
+    {
+      "id": "netflix",
+      "label": "Netflix",
+      "kind": "native",
+      "target": "Netflix",
+      "rows": ["apps"],
+      "order": 30
+    },
+    {
+      "id": "youtube",
+      "label": "YouTube",
+      "kind": "native",
+      "target": "YouTube",
+      "rows": ["apps"],
+      "order": 31
+    },
+    {
+      "id": "prime",
+      "label": "Prime Video",
+      "kind": "native",
+      "target": "Prime Video",
+      "rows": ["apps"],
+      "order": 32
+    },
+    {
+      "id": "disney",
+      "label": "Disney+",
+      "kind": "native",
+      "target": "Disney+",
+      "rows": ["apps"],
+      "order": 33
+    },
+    {
+      "id": "settings",
+      "label": "Settings",
+      "kind": "action",
+      "target": "settings",
+      "rows": ["home", "apps"],
+      "order": 90
+    },
+    {
+      "id": "server",
+      "label": "Server",
+      "kind": "web",
+      "target": "/admin/",
+      "rows": ["apps"],
+      "order": 95
+    }
+  ]
+}
