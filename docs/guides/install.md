@@ -34,7 +34,7 @@ Use the toolkit's firmware extraction guide for your own package. See
 Prerequisites on the workstation:
 
 - Python 3.9+
-- Go 1.22+ to build the vendored Cactarium server
+- Go 1.22+ to build the FreeTitan daemon
 - `mksquashfs`, `mkfs.ext4`, `gzip`
 
 ```sh
@@ -68,15 +68,20 @@ current `customer_env.sh`, keeps the previous writable data as
 After the reboot:
 
 ```sh
+# Interactive shell (exit when you are done):
 chroot /tmp/freetitan-root /bin/sh
+
+# Run these from the stock shell, not inside the chroot:
 chroot /tmp/freetitan-root /bin/sh /etc/freetitan/freetitan-init check
 cat /mtd_rwarea/apdat/freetitan-dashboard-url
 ```
 
 `check` reports `listener: listening` and `server: present`. Open
-`http://<TV_IP>:8088/` for Cinema and `/admin/` for pairing and settings.
+`http://<TV_IP>:8088/` for the new home, `/cinema.html` for the classic Cinema,
+`/setup/` for the wizard, `/remote/` for the phone remote, and `/admin/` for
+pairing and settings.
 
-Optional: install the Home hook so Home opens Cinema:
+Optional: install the Home hook so Home opens FreeTitan:
 
 ```sh
 python3 tools/install_home_hook.py --host <TV_IP> --install

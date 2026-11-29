@@ -33,7 +33,7 @@ Ports and services vary by firmware.
 
 - **App and source endpoints can be blocked.** `/6/applications`, `/6/apps`,
   `/6/sources`, and `/6/favoritelist` returned 403 on the reported
-  `55PML9019/12`; `/6/activities/launch` returned 405. Cactarium's PHI bridge
+  `55PML9019/12`; `/6/activities/launch` returned 405. The FreeTitan PHI bridge
   and native handoff are the safer path.
 - **JointSpace is fragile.** The `55PML9019/12` report found that bursts and
   large list dumps can wedge JointSpace, and that a second failure mode
@@ -59,7 +59,8 @@ installed-app list (`proxy`), and home state (`channels/state`). The toolkit
 note lists the payloads and Linux keycodes.
 
 This is a fallback for firmware where JointSpace app launch is blocked. FreeTitan
-does not ship an MQTT client; Cactarium uses JointSpace and the PHI bridge.
+does not ship an MQTT client; the FreeTitan server uses JointSpace and the PHI
+bridge.
 
 ## What this does not establish
 

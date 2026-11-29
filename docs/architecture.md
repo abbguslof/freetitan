@@ -30,10 +30,28 @@ stock kernel -> stock NFSB rootfs -> customer_env.sh
   -> bind /proc /sys /dev /run /tmp /mtd_apexe /mtd_rwarea /swdl
   -> apply /etc/freetitan/bind-mounts
   -> chroot /bin/sh /etc/freetitan/freetitan-init boot
-  -> local server on :8088 (Cinema, /admin, API)
+  -> local server on :8088 (home, classic Cinema, /setup, /remote, /admin, API)
+  -> optional HomeKit HAP server on :51826
   -> optional Home hook in the native PHI page
 stock UI continues
 ```
+
+## Repository map
+
+| Path | What it is |
+| :--- | :--- |
+| `daemon/` | First-party Go daemon (Cactarium-inspired): JointSpace, telemetry, MQTT/HA, PHI bridge, catalog, caps, integrations, HomeKit, and the `/api`. |
+| `ui/setup/` | Vite+TS first-run wizard, served at `/setup/`. |
+| `ui/remote/` | Vite+TS phone remote and keyboard PWA, served at `/remote/`. |
+| `ui/tv/` | Vite+TS new home, served at `/` (classic Cinema at `/cinema.html`). |
+| `design/` | Canonical Cinema source and design explorations; only `DASHBOARD_FILES` ship in the image. |
+| `rootfs-overlay/` | Init and seeds (`server.json`, `catalog.json`, `caps.json`, version, bind mounts). |
+| `tools/` | Image build, USB/network deploy, UI build, Home hook, safety. |
+| `levels/` | Reserved for the level-3.5 capability layer. |
+
+The daemon serves the new home at `/`, the classic Cinema at `/cinema.html`, the
+wizard at `/setup/`, and the phone remote at `/remote/`. HomeKit advertises on
+`_hap._tcp`; the stock AirPlay and Cast receivers are left untouched.
 
 The boot hook is a block in `customer_env.sh`. It runs after the toolkit's root
 hook and before `appmgr`/`idtv`. The root shell starts before the hook, so a bad
@@ -58,7 +76,7 @@ writable data `/etc`.
 | `tools/custom_rootfs_boot.sh` | The `customer_env.sh` boot hook. |
 | `tools/install_home_hook.py` | Install or remove the Home hook. |
 | `rootfs-overlay/usr/bin/freetitan-init` | Start and supervise the local server. |
-| `third_party/cactarium/` | JointSpace, telemetry, MQTT, PHI bridge, admin UI. |
+| `daemon/` | JointSpace, telemetry, MQTT, PHI bridge, admin UI. |
 | `design/variants/` | Cinema dashboard, scenes, screenshots. |
 
 See [custom rootfs](custom-rootfs.md) for the detailed layout and

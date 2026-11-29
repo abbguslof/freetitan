@@ -1,7 +1,7 @@
 # Roadmap
 
-FreeTitan ships the custom userspace, the local server, and the Cinema
-dashboard. The root path and recovery stay in the
+FreeTitan ships the local layer after root: custom userspace, server, new home,
+phone remote, HomeKit, and integrations. The root path and recovery stay in the
 [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools).
 
 ## Shipped
@@ -9,17 +9,21 @@ dashboard. The root path and recovery stay in the
 - Full custom rootfs and writable data image.
 - Boot hook with a kill switch and hook backups.
 - USB and network deploy with SHA-256 verification and data preservation.
-- Cinema dashboard, 50 generated scenes, and the `/admin/` setup page.
-- Vendored Cactarium engine: JointSpace, telemetry, MQTT/Home Assistant, PHI
-  bridge.
+- Cactarium-inspired FreeTitan server: JointSpace, telemetry, MQTT/Home
+  Assistant, PHI bridge, catalog, capability contract, and integrations.
+- New catalog-driven home at `/`, classic Cinema at `/cinema.html`.
+- First-run wizard at `/setup/` and phone remote at `/remote/`.
+- HomeKit bridge.
 - Optional Home hook.
-- Host tests, Go tests, CI, and release documentation.
+- Host tests, Go tests, web app builds, CI, and release docs.
 
 ## Next
 
-- Verify the Home hook and live Cinema actions on the lab unit.
-- Add local packages under `/usr/local` and extend `freetitan-init`.
-- Run the live server on a second model and record the result.
+- Replace the lab mainboard and re-run the hardware checks.
+- Pair HomeKit and confirm AirPlay and Cast on the new board.
+- Run the Home hook and web integration launch on the TV.
+- Use the level-3.5 runtime capabilities for hardware control through the
+  capability contract.
 - Keep the boot chain stock. A custom kernel or PID-1 rootfs replacement needs
   a proven recovery path first.
 

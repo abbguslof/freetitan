@@ -11,7 +11,7 @@ Please send root-path changes there.
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m unittest discover tests
-(cd third_party/cactarium && go test ./...)
+(cd daemon && go test ./...)
 python3 tests/check_docs_links.py
 ```
 

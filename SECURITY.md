@@ -19,10 +19,13 @@ NFSB images.
 
 ## Exposure
 
-- **Dashboard.** The server has no access token by default, listens on the LAN,
-  and the init opens port 8088 in the boot firewall. Set a token in
+- **Home and API.** The server has no access token by default, listens on the
+  LAN, and the init opens port 8088 in the boot firewall. Set a token in
   `/var/lib/freetitan/server.json` before exposing it beyond a trusted network.
   Do not port-forward it.
+- **HomeKit.** The server advertises a HAP accessory on `:51826` after pairing.
+  The init opens that port too. The setup code appears in `/setup/` and
+  `/remote/`. Do not port-forward 51826.
 - **Root shell.** The toolkit's autoroot shell on `:2323` has no
   authentication. It is reachable from the LAN while it runs. Use it on a
   trusted network and remove the USB stick when you are done.

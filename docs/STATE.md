@@ -1,20 +1,24 @@
 # State
 
-Updated: 2026-11-21. Lab unit: `55PUS8000/12`, chassis `TPA256E`/`TPN256E`,
+Updated: 2026-11-29. Lab unit: `55PUS8000/12`, chassis `TPA256E`/`TPN256E`,
 firmware `TPA256E_V056.002.236.191`.
+
+The lab unit waits for a replacement mainboard. A toolkit A/B test left it in
+the XBoot loop, and recovery needs an eMMC programmer. The hardware results
+below come from runs before that failure. Host tests pass.
 
 FreeTitan starts from a rooted TV. Root, persistence, and the recovery stick
 come from the
 [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools).
-This page records the FreeTitan layer only.
+This page records the FreeTitan layer.
 
-## Verified on hardware
+## Verified before the board failure
 
 | Area | State | Evidence |
 | :--- | :--- | :--- |
 | Custom rootfs | Chroot runs as `uid=0` from `/tmp/freetitan-root`. | [Custom rootfs](custom-rootfs.md) |
 | Writable data | 64 MiB ext4 image over `/etc`, `/var`, `/home`, `/root`, `/opt`, `/usr/local`; writes survive a reboot. | [Custom rootfs](custom-rootfs.md) |
-| Dashboard | Cinema is served at `http://127.0.0.1:8088/`. | [Custom rootfs](custom-rootfs.md) |
+| Classic Cinema | Served at `http://127.0.0.1:8088/`. | [Custom rootfs](custom-rootfs.md) |
 | Custom init | `freetitan-init check` reports the listener and server state. | [Custom rootfs](custom-rootfs.md) |
 | Stock UI | The stock `com.tpv.opera` app continues to run. | [Custom rootfs](custom-rootfs.md) |
 | Boot chain | No writes to eMMC boot areas, XBoot, ATF, kernel, or NFSB images. | [Architecture](architecture.md) |
@@ -23,14 +27,20 @@ This page records the FreeTitan layer only.
 
 | Area | State | Notes |
 | :--- | :--- | :--- |
-| Cactarium server | Static armv7 binary, vendored. | JointSpace, telemetry, MQTT/Home Assistant, PHI bridge, `/admin/`. |
-| Cinema live actions | Uses the server for telemetry, Ambilight, inputs, and app launch. | Host tests cover the contract. |
-| Home hook | Installs Cactarium's `phi-hook.js` into the native PHI page. | Not yet run on the lab unit. |
+| FreeTitan server | Static armv7 binary, first-party daemon derived from Cactarium. | JointSpace, telemetry, MQTT/Home Assistant, PHI bridge, catalog, capability contract, integrations, HomeKit, `/admin/`. |
+| New home | Vite+TS app at `/`. | Catalog-driven; the classic Cinema stays at `/cinema.html`. |
+| Setup and remote | Vite+TS at `/setup/` and `/remote/`. | First-run wizard and a phone remote for any phone. |
+| HomeKit | HAP Television. | Pairing needs a phone; the hardware check is pending. |
+| Integrations | Jellyfin, Plex, Stremio, Home Assistant. | URL config through `/api/settings`; web launch through the Home hook. |
+| Home hook | Installs `phi-hook.js` into the native PHI page. | Not run on the lab unit. |
 
 ## Open checks
 
-- Run the Home hook and the live Cinema actions on the lab unit.
-- Resize the data image if more writable space is needed.
+- Replace the mainboard, then re-run the root and FreeTitan install.
+- Pair HomeKit with an iPhone and record the result.
+- Confirm AirPlay and Cast on the replacement board.
+- Run the Home hook and the new home on the TV.
+- Check web integration launch (`loadApp`).
 
 ## Field reports
 

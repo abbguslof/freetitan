@@ -1,11 +1,11 @@
 # Dashboard design
 
-**Status: VERIFIED (static).** The approved look is implemented in
-`design/variants/` and is the source for the custom rootfs dashboard.
+**Status: VERIFIED (static).** The classic Cinema lives in `design/variants/`.
+The current home is the Vite app in `ui/tv`. This document remains the visual
+and interaction contract for the Cinema design.
 
-This document is the visual and interaction contract for FreeTitan. If the
-reference prototype and this document disagree, fix one of them; do not let
-them drift. The visual contract below is the current one.
+The reference prototype and this document must agree. When they disagree, fix
+one of them.
 
 ## Direction
 
@@ -547,7 +547,7 @@ hardware value; the approved design removes it.
 ### Row controls
 
 - **Toggle**: 52x30px track, 24px knob. On = white; off = 18% white. The whole
-  row is focusable, not just the switch.
+  row is focusable, including the switch.
 - **Slider**: 8px track, 20px thumb, white fill, 10% keyboard steps. Only when
   a real value exists. The value is shown at the right in 15px/`--t2`.
 - **Choice**: label left, current value right, chevron; Enter opens a small
