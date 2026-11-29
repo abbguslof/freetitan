@@ -1,0 +1,462 @@
+import "./style.css";
+import {
+  getCaps,
+  getCatalog,
+  getSettings,
+  saveSettings,
+  type AppEntry,
+  type Caps,
+  type Settings,
+} from "./api";
+
+const ACCENTS = ["#4f8dff", "#ff6b6b", "#ffb020", "#2dd4bf", "#a78bfa", "#f472b6", "#84cc16", "#e5e7eb"];
+const HOST_RE = /^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/;
+const STEPS = ["Welcome", "Colour", "Apps", "Sound", "Finish"];
+
+type State = {
+  settings: Settings;
+  apps: AppEntry[];
+  caps: Caps | null;
+  step: number;
+  name: string;
+  hostname: string;
+  accent: string;
+  audio: string;
+  selected: Set<string>;
+  busy: boolean;
+};
+
+function emptyState(): State {
+  return {
+    settings: {
+      name: "Philips TV",
+      profile: { onboarded: false, hostname: "", accent: ACCENTS[0], theme: "cinema", audio: "auto", apps: [] },
+      options: { themes: ["cinema"], audio: ["auto", "tv", "hdmi", "optical", "bluetooth"] },
+      homekit: { enabled: false, pin: "", port: 0, running: false, paired: false },
+    },
+    apps: [],
+    caps: null,
+    step: 0,
+    name: "",
+    hostname: "",
+    accent: ACCENTS[0],
+    audio: "auto",
+    selected: new Set(),
+    busy: false,
+  };
+}
+
+let state: State = emptyState();
+let focusables: HTMLElement[] = [];
+let focusIndex = 0;
+
+function el(tag: string, cls = "", text = ""): HTMLElement {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text) node.textContent = text;
+  return node;
+}
+
+function button(label: string, onClick: () => void, cls = ""): HTMLButtonElement {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "button " + cls;
+  b.textContent = label;
+  b.dataset.nav = "1";
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function rgba(hex: string, alpha: number): string {
+  const h = hex.replace("#", "");
+  const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
+  const n = parseInt(full, 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
+function applyAccent(): void {
+  const root = document.documentElement.style;
+  root.setProperty("--accent", state.accent);
+  root.setProperty("--accent-soft", rgba(state.accent, 0.2));
+  root.setProperty("--accent-glow", rgba(state.accent, 0.45));
+  root.setProperty("--accent-line", rgba(state.accent, 0.65));
+}
+
+function setError(message: string): void {
+  const box = document.getElementById("error");
+  if (!box) return;
+  box.textContent = message;
+  box.classList.toggle("is-on", message !== "");
+}
+
+function formatPin(pin: string): string {
+  return pin.length === 8 ? `${pin.slice(0, 3)}-${pin.slice(3, 5)}-${pin.slice(5)}` : pin;
+}
+
+function field(label: string, value: string, placeholder: string, help: string, onInput: (v: string) => void): HTMLElement {
+  const wrap = el("label", "field");
+  wrap.append(el("span", "field-label", label));
+  const input = document.createElement("input");
+  input.type = "text";
+  input.value = value;
+  input.placeholder = placeholder;
+  input.autocomplete = "off";
+  input.spellcheck = false;
+  input.addEventListener("input", () => {
+    onInput(input.value);
+    setError("");
+  });
+  wrap.append(input);
+  wrap.append(el("span", "field-help", help));
+  return wrap;
+}
+
+function stepWelcome(): HTMLElement {
+  const sec = el("section", "step");
+  sec.append(el("p", "eyebrow", "Step 1 of 5"));
+  sec.append(el("h1", "title", state.settings.profile.onboarded ? "Personalise FreeTitan" : "Welcome to FreeTitan"));
+  sec.append(el("p", "lede", "A minute of setup and the TV is yours. Everything here can be changed later in Settings."));
+  const fields = el("div", "fields");
+  fields.append(field("TV name", state.name, "Philips TV", "Shown on the dashboard and to Home Assistant.", (v) => (state.name = v)));
+  fields.append(
+    field("Network name", state.hostname, "living-room", "Optional. Letters, digits and dashes; no spaces.", (v) => (state.hostname = v)),
+  );
+  sec.append(fields);
+  sec.append(el("p", "hint", "Typing with a remote is slow. Open http://<TV-IP>:8088/setup/ on your phone for a real keyboard."));
+  return sec;
+}
+
+function stepColour(): HTMLElement {
+  const sec = el("section", "step");
+  sec.append(el("p", "eyebrow", "Step 2 of 5"));
+  sec.append(el("h1", "title", "Pick a colour"));
+  sec.append(el("p", "lede", "The dashboard tints its focus ring, clock and highlights with it."));
+  const grid = el("div", "swatches");
+  for (const colour of ACCENTS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "swatch" + (colour.toLowerCase() === state.accent.toLowerCase() ? " is-selected" : "");
+    b.style.setProperty("--swatch", colour);
+    b.dataset.nav = "1";
+    b.setAttribute("aria-label", "Use " + colour);
+    b.addEventListener("click", () => {
+      state.accent = colour;
+      applyAccent();
+      for (const other of grid.querySelectorAll<HTMLElement>(".swatch")) {
+        other.classList.toggle("is-selected", other === b);
+      }
+    });
+    grid.append(b);
+  }
+  sec.append(grid);
+  const preview = el("div", "preview");
+  preview.append(el("span", "preview-dot"));
+  preview.append(el("span", "preview-label", "FreeTitan"));
+  preview.append(el("span", "preview-time", "21:04"));
+  sec.append(preview);
+  return sec;
+}
+
+function renderApps(): void {
+  const grid = document.getElementById("app-chips");
+  if (!grid) return;
+  for (const chip of grid.querySelectorAll<HTMLElement>(".chip")) {
+    chip.classList.toggle("is-on", state.selected.has(chip.dataset.id ?? ""));
+  }
+}
+
+function stepApps(): HTMLElement {
+  const sec = el("section", "step");
+  sec.append(el("p", "eyebrow", "Step 3 of 5"));
+  sec.append(el("h1", "title", "Choose your apps"));
+  sec.append(el("p", "lede", "These fill the Home and All apps rows. Streaming apps still open in their own players."));
+  const tools = el("div", "row");
+  tools.append(
+    button(
+      "Select all",
+      () => {
+        for (const app of state.apps) state.selected.add(app.id);
+        renderApps();
+      },
+      "small",
+    ),
+    button(
+      "Clear",
+      () => {
+        state.selected.clear();
+        renderApps();
+      },
+      "small",
+    ),
+  );
+  sec.append(tools);
+  const grid = el("div", "chips");
+  grid.id = "app-chips";
+  for (const app of state.apps) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip" + (state.selected.has(app.id) ? " is-on" : "");
+    chip.dataset.nav = "1";
+    chip.dataset.id = app.id;
+    chip.append(el("span", "chip-label", app.label));
+    chip.addEventListener("click", () => {
+      if (state.selected.has(app.id)) state.selected.delete(app.id);
+      else state.selected.add(app.id);
+      chip.classList.toggle("is-on", state.selected.has(app.id));
+    });
+    grid.append(chip);
+  }
+  if (state.apps.length === 0) grid.append(el("p", "hint", "No catalog apps yet. You can add them later."));
+  sec.append(grid);
+  return sec;
+}
+
+function stepSound(): HTMLElement {
+  const sec = el("section", "step");
+  sec.append(el("p", "eyebrow", "Step 4 of 5"));
+  sec.append(el("h1", "title", "Where does sound go?"));
+  sec.append(el("p", "lede", "We set this where the TV allows it; otherwise it stays a preference."));
+  const grid = el("div", "chips");
+  const options = state.settings.options.audio.length ? state.settings.options.audio : ["auto", "tv", "hdmi", "optical", "bluetooth"];
+  for (const output of options) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip" + (output === state.audio ? " is-on" : "");
+    chip.dataset.nav = "1";
+    chip.append(el("span", "chip-label", output === "auto" ? "Automatic" : output.toUpperCase()));
+    chip.addEventListener("click", () => {
+      state.audio = output;
+      for (const other of grid.querySelectorAll<HTMLElement>(".chip")) {
+        other.classList.toggle("is-on", other === chip);
+      }
+    });
+    grid.append(chip);
+  }
+  sec.append(grid);
+  return sec;
+}
+
+function stepFinish(): HTMLElement {
+  const sec = el("section", "step");
+  sec.append(el("p", "eyebrow", "Step 5 of 5"));
+  sec.append(el("h1", "title", "Ready"));
+  sec.append(el("p", "lede", "FreeTitan will open on Home. You can rerun this from Settings any time."));
+  const summary = el("dl", "summary");
+  const add = (k: string, v: string) => {
+    summary.append(el("dt", "", k));
+    summary.append(el("dd", "", v));
+  };
+  add("Name", state.name.trim() || "Philips TV");
+  add("Network name", state.hostname.trim() || "not set");
+  add("Colour", state.accent);
+  add("Sound", state.audio === "auto" ? "Automatic" : state.audio.toUpperCase());
+  add("Apps", String(state.selected.size));
+  sec.append(summary);
+  if (state.caps) {
+    sec.append(el("p", "hint", "Jailbreak level " + state.caps.level + (state.caps.safe ? " · userspace ready" : "")));
+  }
+  const hk = state.settings.homekit;
+  if (hk?.enabled && hk.pin) {
+    const card = el("div", "card");
+    card.append(el("h2", "section", "Apple Home"));
+    card.append(el("p", "muted", "In the Home app choose Add Accessory and enter this code:"));
+    card.append(el("p", "code", formatPin(hk.pin)));
+    card.append(el("p", "hint", "The TV appears after pairing; add it on your iPhone, iPad or Mac."));
+    if (hk.error) card.append(el("p", "hint", "HomeKit: " + hk.error));
+    sec.append(card);
+  }
+  return sec;
+}
+
+function stepBody(): HTMLElement {
+  switch (state.step) {
+    case 0:
+      return stepWelcome();
+    case 1:
+      return stepColour();
+    case 2:
+      return stepApps();
+    case 3:
+      return stepSound();
+    default:
+      return stepFinish();
+  }
+}
+
+function shell(): HTMLElement {
+  const app = el("div", "shell");
+
+  const header = el("header", "topbar");
+  const brand = el("div", "brand");
+  brand.append(el("span", "brand-mark"));
+  brand.append(el("span", "brand-name", "FreeTitan"));
+  header.append(brand);
+  const dots = el("div", "dots");
+  for (let i = 0; i < STEPS.length; i++) {
+    const dot = el("span", "dot");
+    if (i === state.step) dot.classList.add("is-on");
+    if (i < state.step) dot.classList.add("is-done");
+    dot.title = STEPS[i];
+    dots.append(dot);
+  }
+  header.append(dots);
+  app.append(header);
+
+  const main = el("main", "main");
+  main.append(stepBody());
+  const error = el("div", "error");
+  error.id = "error";
+  main.append(error);
+  app.append(main);
+
+  const bar = el("footer", "bar");
+  const left = el("div", "bar-left");
+  if (state.step > 0) left.append(button("Back", () => go(state.step - 1), "ghost"));
+  bar.append(left);
+  const right = el("div", "bar-right");
+  if (!state.settings.profile.onboarded) right.append(button("Skip for now", skip, "link"));
+  const last = state.step === STEPS.length - 1;
+  const primary = button(state.busy ? "Saving…" : last ? "Finish" : "Continue", next, "primary");
+  primary.id = "primary";
+  primary.disabled = state.busy;
+  right.append(primary);
+  bar.append(right);
+  app.append(bar);
+
+  return app;
+}
+
+function render(resetFocus = true): void {
+  const root = document.getElementById("app");
+  if (!root) return;
+  root.replaceChildren(shell());
+  applyAccent();
+  if (resetFocus) focusIndex = 0;
+  focusables = Array.from(document.querySelectorAll<HTMLElement>("[data-nav]"));
+  focusIndex = Math.min(Math.max(focusIndex, 0), Math.max(focusables.length - 1, 0));
+  for (const [i, f] of focusables.entries()) f.classList.toggle("is-focus", i === focusIndex);
+}
+
+function go(step: number): void {
+  state.step = Math.max(0, Math.min(STEPS.length - 1, step));
+  setError("");
+  render();
+}
+
+function move(delta: number): void {
+  if (focusables.length === 0) return;
+  focusIndex = (focusIndex + delta + focusables.length) % focusables.length;
+  for (const [i, f] of focusables.entries()) f.classList.toggle("is-focus", i === focusIndex);
+  focusables[focusIndex].focus();
+}
+
+function next(): void {
+  if (state.busy) return;
+  if (state.step === 0) {
+    const host = state.hostname.trim();
+    if (host && !HOST_RE.test(host)) {
+      setError("Network name must be letters, digits and dashes, with no spaces.");
+      return;
+    }
+  }
+  if (state.step === STEPS.length - 1) {
+    void finish();
+    return;
+  }
+  go(state.step + 1);
+}
+
+async function finish(): Promise<void> {
+  state.busy = true;
+  setError("");
+  const primary = document.getElementById("primary") as HTMLButtonElement | null;
+  if (primary) {
+    primary.disabled = true;
+    primary.textContent = "Saving…";
+  }
+  try {
+    await saveSettings({
+      name: state.name.trim() || undefined,
+      profile: {
+        onboarded: true,
+        hostname: state.hostname.trim() || undefined,
+        accent: state.accent,
+        theme: state.settings.profile.theme || "cinema",
+        audio: state.audio,
+        apps: Array.from(state.selected),
+      },
+    });
+    location.replace("/");
+  } catch (err) {
+    state.busy = false;
+    if (primary) {
+      primary.disabled = false;
+      primary.textContent = "Finish";
+    }
+    setError(err instanceof Error ? err.message : String(err));
+  }
+}
+
+async function skip(): Promise<void> {
+  try {
+    await saveSettings({ profile: { onboarded: true } });
+    location.replace("/");
+  } catch (err) {
+    setError(err instanceof Error ? err.message : String(err));
+  }
+}
+
+function onKey(event: KeyboardEvent): void {
+  const target = event.target as HTMLElement | null;
+  const inField = target?.tagName === "INPUT" || target?.tagName === "TEXTAREA";
+  if (event.key === "Escape") {
+    if (inField) (target as HTMLInputElement).blur();
+    else if (state.step > 0) go(state.step - 1);
+    return;
+  }
+  if (inField) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      next();
+    }
+    return;
+  }
+  if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+    event.preventDefault();
+    move(1);
+  } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+    event.preventDefault();
+    move(-1);
+  }
+}
+
+async function boot(): Promise<void> {
+  const root = document.getElementById("app");
+  if (!root) return;
+  root.replaceChildren(el("p", "loading", "Loading FreeTitan…"));
+  try {
+    const [settings, catalog, caps] = await Promise.all([getSettings(), getCatalog(), getCaps()]);
+    const apps = catalog.apps.filter((a) => !a.hidden);
+    const chosen = settings.profile.apps.length ? settings.profile.apps : apps.map((a) => a.id);
+    state = {
+      settings,
+      apps,
+      caps,
+      step: 0,
+      name: settings.name,
+      hostname: settings.profile.hostname,
+      accent: settings.profile.accent || ACCENTS[0],
+      audio: settings.profile.audio || "auto",
+      selected: new Set(chosen.filter((id) => apps.some((a) => a.id === id))),
+      busy: false,
+    };
+    render();
+    window.addEventListener("keydown", onKey);
+  } catch (err) {
+    root.replaceChildren(
+      el("p", "loading", "Could not reach the FreeTitan daemon: " + (err instanceof Error ? err.message : String(err))),
+    );
+  }
+}
+
+void boot();
