@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0
+
+Privacy, security, and a real Home.
+
+- Remove the old Cinema design and its review assets.
+- Add a first-run access code with a same-site session on the TV.
+- Add one-click install and restore for the native Home hook.
+- Block the TitanOS cloud home by default for new installs.
+- Add privacy and Home controls to the TV settings and the phone remote.
+- Rewrite the README around plain-language benefits and current screenshots.
+- Cut the image to about 23 MB.
+
 ## 0.2.0
 
 The standalone release.
