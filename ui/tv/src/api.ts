@@ -55,16 +55,58 @@ export type AppEntry = {
   target?: string;
   rows?: string[];
   hidden?: boolean;
+  icon?: string;
+};
+
+export type ProfileBackground = {
+  mode: string;
+  pictures: string[];
+  interval: number;
+};
+
+export type BackgroundPicture = { id: string; url: string };
+
+export type WeatherInfo = {
+  temp: number;
+  unit: string;
+  code: number;
+  label: string;
+  kind: string;
+  updated: number;
+};
+
+export type WeatherResponse = {
+  enabled: boolean;
+  ok?: boolean;
+  stale?: boolean;
+  weather?: WeatherInfo;
 };
 
 export type IntegrationView = { enabled: boolean; url: string; active: boolean };
 
 export type Settings = {
   name: string;
-  profile: { onboarded: boolean; hostname: string; accent: string; theme: string; audio: string; apps: string[] };
-  options?: { themes: string[]; audio: string[] };
+  profile: {
+    onboarded: boolean;
+    hostname: string;
+    accent: string;
+    theme: string;
+    audio: string;
+    apps: string[];
+    time_format: string;
+    date_format: string;
+    background: ProfileBackground;
+  };
+  options?: {
+    themes: string[];
+    audio: string[];
+    time_formats: string[];
+    date_formats: string[];
+    background_modes: string[];
+    background_intervals: number[];
+  };
   access_code?: string;
-  launcher?: { block_titanos: boolean };
+  launcher?: { block_titanos: boolean; weather?: { latitude: number | null; longitude: number | null } };
   homekit?: { enabled: boolean; pin: string; port: number; running: boolean; paired: boolean; error?: string };
   integrations?: {
     jellyfin: IntegrationView;
@@ -83,6 +125,8 @@ export const getCatalog = () => request<{ apps: AppEntry[] }>("/api/catalog");
 export const getSettings = () => request<Settings>("/api/settings");
 export const getCaps = () => request<Caps>("/api/caps");
 export const getAmbilight = () => request<Ambilight>("/api/ambilight");
+export const getWeather = () => request<WeatherResponse>("/api/launcher/weather");
+export const getBackgrounds = () => request<{ pictures: BackgroundPicture[] }>("/api/backgrounds");
 
 export const launch = (id: string) =>
   request<State>("/api/launch", { method: "POST", body: JSON.stringify({ id }) });
@@ -94,6 +138,10 @@ export const setAccent = (accent: string) =>
   request<Settings>("/api/settings", { method: "POST", body: JSON.stringify({ profile: { accent } }) });
 export const setCloudBlocked = (on: boolean) =>
   request<Settings>("/api/settings", { method: "POST", body: JSON.stringify({ launcher: { block_titanos: on } }) });
+export const setClock = (time_format: string, date_format: string) =>
+  request<Settings>("/api/settings", { method: "POST", body: JSON.stringify({ profile: { time_format, date_format } }) });
+export const setBackground = (mode: string, interval: number) =>
+  request<Settings>("/api/settings", { method: "POST", body: JSON.stringify({ profile: { background: { mode, interval } } }) });
 
 export type HomeHook = {
   installed: boolean;

@@ -5,7 +5,10 @@
       "label": "TV",
       "kind": "native",
       "target": "tv",
-      "rows": ["home", "apps"],
+      "rows": [
+        "home",
+        "apps"
+      ],
       "order": 0
     },
     {
@@ -13,7 +16,9 @@
       "label": "Inputs",
       "kind": "action",
       "target": "inputs",
-      "rows": ["home"],
+      "rows": [
+        "home"
+      ],
       "order": 10
     },
     {
@@ -21,7 +26,9 @@
       "label": "Ambilight",
       "kind": "action",
       "target": "ambilight",
-      "rows": ["home"],
+      "rows": [
+        "home"
+      ],
       "order": 20
     },
     {
@@ -29,39 +36,54 @@
       "label": "Netflix",
       "kind": "native",
       "target": "Netflix",
-      "rows": ["apps"],
-      "order": 30
+      "rows": [
+        "apps"
+      ],
+      "order": 30,
+      "icon": "/icons/netflix.png"
     },
     {
       "id": "youtube",
       "label": "YouTube",
       "kind": "native",
       "target": "YouTube",
-      "rows": ["apps"],
-      "order": 31
+      "rows": [
+        "apps"
+      ],
+      "order": 31,
+      "icon": "/icons/youtube.png"
     },
     {
       "id": "prime",
       "label": "Prime Video",
       "kind": "native",
       "target": "Prime Video",
-      "rows": ["apps"],
-      "order": 32
+      "rows": [
+        "apps"
+      ],
+      "order": 32,
+      "icon": "/icons/prime.png"
     },
     {
       "id": "disney",
       "label": "Disney+",
       "kind": "native",
       "target": "Disney+",
-      "rows": ["apps"],
-      "order": 33
+      "rows": [
+        "apps"
+      ],
+      "order": 33,
+      "icon": "/icons/disney.png"
     },
     {
       "id": "settings",
       "label": "Settings",
       "kind": "action",
       "target": "settings",
-      "rows": ["home", "apps"],
+      "rows": [
+        "home",
+        "apps"
+      ],
       "order": 90
     },
     {
@@ -69,7 +91,9 @@
       "label": "Server",
       "kind": "web",
       "target": "/admin/",
-      "rows": ["apps"],
+      "rows": [
+        "apps"
+      ],
       "order": 95
     }
   ]

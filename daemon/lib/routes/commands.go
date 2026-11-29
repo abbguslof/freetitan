@@ -31,12 +31,21 @@ func (s *Server) Key(key string) error {
 	return s.cmd(func(ctx context.Context) error { return s.js.SendKey(ctx, key) })
 }
 
-// Text injects text on firmware that supports /6/input/text. The lab Titan OS
-// build was not verified to have it, so a failure here is reported honestly to
-// the caller instead of being swallowed.
+// Text types on the TV. A uinput virtual keyboard works without the TitanOS
+// cloud UI; when it is absent (or the string is not ASCII), fall back to the
+// firmware's /6/input/text and report its error honestly.
 func (s *Server) Text(text string) error {
 	if text == "" {
 		return errBad("text is required")
+	}
+	if s.injector != nil {
+		if err := s.injector.Type(text); err == nil {
+			s.Refresh()
+			if s.onCommand != nil {
+				s.onCommand()
+			}
+			return nil
+		}
 	}
 	return s.cmd(func(ctx context.Context) error { return s.js.SendText(ctx, text) })
 }

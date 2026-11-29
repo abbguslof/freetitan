@@ -1,13 +1,17 @@
-// Package netblock keeps the TV from loading the TitanOS cloud launcher.
+// Package netblock keeps the TV from loading the TitanOS cloud shell and from
+// calling the known TitanOS, Philips and ad-bidding hosts.
 //
 // libnettvp preloads https://app.titanos.tv in the browser's main window at
 // boot and only brings it forward on Home or power-on; no setting stops that.
-// The host is on CloudFront, whose
-// addresses are shared with other services, so we block the name instead of
-// the address: DNS queries for it are rejected, and as a backup for cached
-// addresses so are TLS connections that name it (SNI). TitanOS sign-in and
-// its API live on other hosts (api.titanos.tv) and are not touched. Without
-// the launcher the TV falls back to its local offline launcher.
+// The host is on CloudFront, whose addresses are shared with other services,
+// so we block names, not addresses: DNS queries and TLS ClientHellos that
+// name a blocked domain are rejected. The suffixes below cover the cloud
+// shell plus the telemetry, ACR, EPG/portal and ad-auction endpoints from the
+// public smart-TV blocklist in philips-titan-tools. The TV's own apps and the
+// streaming services use their own hosts and are unaffected.
+//
+// Blocking the cloud shell also removes the stock cloud keyboard; FreeTitan's
+// phone remote types through uinput instead (daemon/lib/textinject).
 package netblock
 
 import (
@@ -18,32 +22,46 @@ import (
 
 const tag = "freetitan-block-titanos"
 
-// rules are the OUTPUT rules, without the -A/-C/-D verb. Each is added for
-// both iptables and ip6tables. They match the exact name only: the catalog
-// and app icons the launcher uses live on eu.app.titanos.tv, which a plain
-// substring match would block too.
-var rules = [][]string{
-	// DNS query name in wire format (3 "app" 7 "titanos" 2 "tv" 0). It
-	// follows the 12-byte header, whose last byte (ARCOUNT low) is 0, or 1
-	// with EDNS; a longer name has a label character there instead.
-	dnsRule("udp", "|00 03|app|07|titanos|02|tv|00|"),
-	dnsRule("udp", "|01 03|app|07|titanos|02|tv|00|"),
-	dnsRule("tcp", "|00 03|app|07|titanos|02|tv|00|"),
-	dnsRule("tcp", "|01 03|app|07|titanos|02|tv|00|"),
-	// TLS ClientHello server name: type 0, then the 2-byte length (14)
-	{"-p", "tcp", "--dport", "443", "-m", "string", "--algo", "bm", "--icase",
-		"--hex-string", "|00 00 0e|app.titanos.tv", "-m", "comment", "--comment", tag, "-j", "REJECT", "--reject-with", "tcp-reset"},
+// blockedDomains are suffixes: blocking "titanos.tv" blocks api.titanos.tv,
+// events.prod.titanos.tv and eu.app.titanos.tv too.
+var blockedDomains = []string{
+	"titanos.tv",
+	"tpv-analytics.com",
+	"vewd.com",
+	"nettvservices.com",
+	"corio.com",
+	"springserve.com",
+	"wurl.tv",
+	"bidtheatre.com",
+	"samba.tv",
+	"mediatailor.us-east-1.amazonaws.com",
+	"adnxs.com",
+	"rollbar.com",
+	"viralize.tv",
 }
 
-// legacy are rules from earlier versions, matched by substring (they also
-// blocked eu.app.titanos.tv). Sync removes them whether on or off.
-var legacy = [][]string{
-	{"-p", "udp", "--dport", "53", "-m", "string", "--algo", "bm", "--icase",
-		"--hex-string", "|03|app|07|titanos|02|tv|00|", "-m", "comment", "--comment", tag, "-j", "REJECT"},
-	{"-p", "tcp", "--dport", "53", "-m", "string", "--algo", "bm", "--icase",
-		"--hex-string", "|03|app|07|titanos|02|tv|00|", "-m", "comment", "--comment", tag, "-j", "REJECT", "--reject-with", "tcp-reset"},
-	{"-p", "tcp", "--dport", "443", "-m", "string", "--algo", "bm", "--icase",
-		"--string", "app.titanos.tv", "-m", "comment", "--comment", tag, "-j", "REJECT", "--reject-with", "tcp-reset"},
+// rules are OUTPUT rules without the -A/-C/-D verb; each is installed for
+// both iptables and ip6tables.
+var rules = buildRules()
+
+func buildRules() [][]string {
+	out := make([][]string, 0, len(blockedDomains)*5)
+	for _, domain := range blockedDomains {
+		wire := dnsSuffix(domain)
+		out = append(out, dnsRule("udp", wire), dnsRule("tcp", wire), tlsRule(domain))
+	}
+	return out
+}
+
+// dnsSuffix builds the wire-format tail of a domain, label by label. Matching
+// it anywhere in a DNS packet catches the name and every subdomain.
+func dnsSuffix(domain string) string {
+	var b strings.Builder
+	for _, label := range strings.Split(domain, ".") {
+		fmt.Fprintf(&b, "|%02x|%s", len(label), label)
+	}
+	b.WriteString("|00|")
+	return b.String()
 }
 
 func dnsRule(proto, hex string) []string {
@@ -53,6 +71,30 @@ func dnsRule(proto, hex string) []string {
 		r = append(r, "--reject-with", "tcp-reset")
 	}
 	return r
+}
+
+func tlsRule(domain string) []string {
+	return []string{"-p", "tcp", "--dport", "443", "-m", "string", "--algo", "bm", "--icase",
+		"--string", domain, "-m", "comment", "--comment", tag, "-j", "REJECT", "--reject-with", "tcp-reset"}
+}
+
+// legacy are rules from earlier versions. Sync removes them whether on or off
+// so an upgrade does not leave the old exact app.titanos.tv rules behind.
+var legacy = [][]string{
+	// The 0.2/0.3 exact app.titanos.tv rules.
+	dnsRule("udp", "|00 03|app|07|titanos|02|tv|00|"),
+	dnsRule("udp", "|01 03|app|07|titanos|02|tv|00|"),
+	dnsRule("tcp", "|00 03|app|07|titanos|02|tv|00|"),
+	dnsRule("tcp", "|01 03|app|07|titanos|02|tv|00|"),
+	{"-p", "tcp", "--dport", "443", "-m", "string", "--algo", "bm", "--icase",
+		"--hex-string", "|00 00 0e|app.titanos.tv", "-m", "comment", "--comment", tag, "-j", "REJECT", "--reject-with", "tcp-reset"},
+	// The still older substring app rule.
+	{"-p", "udp", "--dport", "53", "-m", "string", "--algo", "bm", "--icase",
+		"--hex-string", "|03|app|07|titanos|02|tv|00|", "-m", "comment", "--comment", tag, "-j", "REJECT"},
+	{"-p", "tcp", "--dport", "53", "-m", "string", "--algo", "bm", "--icase",
+		"--hex-string", "|03|app|07|titanos|02|tv|00|", "-m", "comment", "--comment", tag, "-j", "REJECT", "--reject-with", "tcp-reset"},
+	{"-p", "tcp", "--dport", "443", "-m", "string", "--algo", "bm", "--icase",
+		"--string", "app.titanos.tv", "-m", "comment", "--comment", tag, "-j", "REJECT", "--reject-with", "tcp-reset"},
 }
 
 var tools = []string{"iptables", "ip6tables"}

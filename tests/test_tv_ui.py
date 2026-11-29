@@ -30,13 +30,27 @@ class TestTVUI(unittest.TestCase):
             "/api/launch",
             "/api/source",
             "/api/ambilight",
+            "/api/launcher/weather",
+            "/api/backgrounds",
         ):
             self.assertIn(token, source)
 
     def test_build_stages_tv(self):
         build = (REPO_ROOT / "tools" / "build_custom_rootfs.py").read_text(encoding="utf-8")
-        for token in ("stage_tv_app", "tv_ui", "DEFAULT_TV_UI"):
+        for token in ("stage_tv_app", "tv_ui", "DEFAULT_TV_UI", "stage_app_icons", "APP_ICONS"):
             self.assertIn(token, build)
+
+    def test_home_has_no_online_pill(self):
+        main = (UI / "src" / "main.ts").read_text(encoding="utf-8")
+        style = (UI / "src" / "style.css").read_text(encoding="utf-8")
+        self.assertNotIn("Online", main)
+        self.assertNotIn("#status", main)
+        self.assertNotIn(".status", style)
+        self.assertNotIn(".mark", style)
+        self.assertIn("appIcon", main)
+        self.assertIn("time_format", main)
+        self.assertIn("applyBackground", main)
+        self.assertIn("paintWeather", main)
 
 
 if __name__ == "__main__":

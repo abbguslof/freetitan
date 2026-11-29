@@ -88,7 +88,36 @@ type Profile struct {
 	// means "use the catalog's own rows"; it is not the native launcher's
 	// TitanOS codes, which stay in Launcher.Apps.
 	Apps []string `json:"apps,omitempty"`
+	// TimeFormat is "24h" or "12h"; DateFormat picks the date layout.
+	TimeFormat string `json:"time_format,omitempty"`
+	DateFormat string `json:"date_format,omitempty"`
+	// Background is the picture behind Home: the built-in one, one upload,
+	// a shuffled upload, or an ordered rotation.
+	Background ProfileBackground `json:"background"`
 }
+
+// ProfileBackground is the owner's Home picture preference. Pictures are
+// ids returned by POST /api/backgrounds, in display order.
+type ProfileBackground struct {
+	Mode     string   `json:"mode,omitempty"`
+	Pictures []string `json:"pictures,omitempty"`
+	Interval int      `json:"interval,omitempty"`
+}
+
+// BackgroundModes are the Home background behaviours the UI offers.
+var BackgroundModes = []string{"builtin", "static", "random", "order"}
+
+// BackgroundIntervals are the allowed rotation intervals in seconds.
+var BackgroundIntervals = []int{15, 30, 60, 180, 300, 1800, 86400}
+
+// TimeFormats and DateFormats are the clock choices both UIs render.
+var (
+	TimeFormats = []string{"24h", "12h"}
+	DateFormats = []string{"long", "short", "iso", "eu", "us"}
+)
+
+// The longest a rotation interval may be, in seconds (one day).
+const MaxBackgroundInterval = 86400
 
 // ProfileThemes are the appearance presets the dashboard ships.
 var ProfileThemes = []string{"cinema"}
@@ -98,7 +127,70 @@ var AudioOutputs = []string{"auto", "tv", "hdmi", "optical", "bluetooth"}
 
 // DefaultProfile is what a missing profile block becomes.
 func DefaultProfile() Profile {
-	return Profile{Accent: "#4f8dff", Theme: "cinema", Audio: "auto"}
+	return Profile{
+		Accent: "#4f8dff", Theme: "cinema", Audio: "auto",
+		TimeFormat: "24h", DateFormat: "long",
+		Background: ProfileBackground{Mode: "builtin", Interval: 300},
+	}
+}
+
+// ValidBackgroundInterval reports whether n is one the UI offers.
+func ValidBackgroundInterval(n int) bool {
+	for _, v := range BackgroundIntervals {
+		if v == n {
+			return true
+		}
+	}
+	return false
+}
+
+// ValidPictureID reports whether s is a background picture id: 32 lowercase
+// hex digits, the first half of the file's SHA-256.
+func ValidPictureID(s string) bool {
+	if len(s) != 32 {
+		return false
+	}
+	for _, c := range s {
+		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') {
+			return false
+		}
+	}
+	return true
+}
+
+// normalise replaces a missing or invalid background preference with defaults
+// and reports whether it changed.
+func (b *ProfileBackground) normalise() bool {
+	changed := false
+	if !OneOf(b.Mode, BackgroundModes) {
+		b.Mode, changed = "builtin", true
+	}
+	if b.Interval == 0 {
+		b.Interval, changed = 300, true
+	}
+	if !ValidBackgroundInterval(b.Interval) {
+		b.Interval, changed = 300, true
+	}
+	// Build a fresh slice: Config copies are shallow, and a failed save must
+	// not have mutated the previous store's backing array.
+	out := make([]string, 0, len(b.Pictures))
+	seen := make(map[string]bool, len(b.Pictures))
+	for _, id := range b.Pictures {
+		switch {
+		case !ValidPictureID(id):
+			changed = true
+		case seen[id]:
+			changed = true
+		default:
+			seen[id] = true
+			out = append(out, id)
+		}
+	}
+	b.Pictures = out
+	if b.Mode != "builtin" && len(b.Pictures) == 0 {
+		b.Mode, changed = "builtin", true
+	}
+	return changed
 }
 
 var hostnameRE = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$`)
@@ -309,6 +401,17 @@ func (c *Config) applyDefaults() bool {
 	setS(&c.Profile.Accent, def.Accent)
 	setS(&c.Profile.Theme, def.Theme)
 	setS(&c.Profile.Audio, def.Audio)
+	setS(&c.Profile.TimeFormat, def.TimeFormat)
+	setS(&c.Profile.DateFormat, def.DateFormat)
+	if !OneOf(c.Profile.TimeFormat, TimeFormats) {
+		c.Profile.TimeFormat, changed = def.TimeFormat, true
+	}
+	if !OneOf(c.Profile.DateFormat, DateFormats) {
+		c.Profile.DateFormat, changed = def.DateFormat, true
+	}
+	if c.Profile.Background.normalise() {
+		changed = true
+	}
 	if !ValidHexColour(c.Profile.Accent) {
 		c.Profile.Accent, changed = def.Accent, true
 	}

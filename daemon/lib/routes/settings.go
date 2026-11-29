@@ -128,16 +128,23 @@ func (s *Server) settingsView() map[string]any {
 			"weather":    map[string]any{"latitude": c.Launcher.Weather.Latitude, "longitude": c.Launcher.Weather.Longitude},
 			"background": backgroundView(c.Launcher.Background)},
 		"profile": map[string]any{
-			"onboarded": c.Profile.Onboarded,
-			"hostname":  c.Profile.Hostname,
-			"accent":    c.Profile.Accent,
-			"theme":     c.Profile.Theme,
-			"audio":     c.Profile.Audio,
-			"apps":      append([]string{}, c.Profile.Apps...),
+			"onboarded":   c.Profile.Onboarded,
+			"hostname":    c.Profile.Hostname,
+			"accent":      c.Profile.Accent,
+			"theme":       c.Profile.Theme,
+			"audio":       c.Profile.Audio,
+			"apps":        append([]string{}, c.Profile.Apps...),
+			"time_format": c.Profile.TimeFormat,
+			"date_format": c.Profile.DateFormat,
+			"background":  profileBackgroundView(c.Profile.Background),
 		},
 		"options": map[string]any{
-			"themes": config.ProfileThemes,
-			"audio":  config.AudioOutputs,
+			"themes":               config.ProfileThemes,
+			"audio":                config.AudioOutputs,
+			"time_formats":         config.TimeFormats,
+			"date_formats":         config.DateFormats,
+			"background_modes":     config.BackgroundModes,
+			"background_intervals": config.BackgroundIntervals,
 		},
 		"access_code": c.Token,
 		"homekit":     s.homeKitView(c.HomeKit),
@@ -206,12 +213,15 @@ func (s *Server) handleSettingsSet(w http.ResponseWriter, r *http.Request) {
 			Background *backgroundPatch `json:"background"`
 		} `json:"launcher"`
 		Profile *struct {
-			Onboarded *bool     `json:"onboarded"`
-			Hostname  string    `json:"hostname"`
-			Accent    string    `json:"accent"`
-			Theme     string    `json:"theme"`
-			Audio     string    `json:"audio"`
-			Apps      *[]string `json:"apps"`
+			Onboarded  *bool                   `json:"onboarded"`
+			Hostname   string                  `json:"hostname"`
+			Accent     string                  `json:"accent"`
+			Theme      string                  `json:"theme"`
+			Audio      string                  `json:"audio"`
+			Apps       *[]string               `json:"apps"`
+			TimeFormat string                  `json:"time_format"`
+			DateFormat string                  `json:"date_format"`
+			Background *profileBackgroundPatch `json:"background"`
 		} `json:"profile"`
 		Integrations *struct {
 			Jellyfin      *integrationPatch `json:"jellyfin"`
@@ -274,9 +284,25 @@ func (s *Server) handleSettingsSet(w http.ResponseWriter, r *http.Request) {
 			fail(w, errBad("profile audio is not a known output"))
 			return
 		}
+		if p.TimeFormat != "" && !config.OneOf(p.TimeFormat, config.TimeFormats) {
+			fail(w, errBad(`profile time_format must be "24h" or "12h"`))
+			return
+		}
+		if p.DateFormat != "" && !config.OneOf(p.DateFormat, config.DateFormats) {
+			fail(w, errBad("profile date_format is not a known format"))
+			return
+		}
 		if p.Hostname != "" && !config.ValidHostname(p.Hostname) {
 			fail(w, errBad("profile hostname must be a single DNS label"))
 			return
+		}
+		if p.Background != nil {
+			trial := s.store.Get().Profile.Background
+			p.Background.apply(&trial)
+			if err := s.validateProfileBackground(trial); err != nil {
+				fail(w, err)
+				return
+			}
 		}
 		if p.Apps != nil {
 			if len(*p.Apps) > maxLauncherApps {
@@ -358,6 +384,15 @@ func (s *Server) handleSettingsSet(w http.ResponseWriter, r *http.Request) {
 			if p.Audio != "" {
 				c.Profile.Audio = p.Audio
 			}
+			if p.TimeFormat != "" {
+				c.Profile.TimeFormat = p.TimeFormat
+			}
+			if p.DateFormat != "" {
+				c.Profile.DateFormat = p.DateFormat
+			}
+			if p.Background != nil {
+				p.Background.apply(&c.Profile.Background)
+			}
 			if p.Apps != nil {
 				c.Profile.Apps = append([]string(nil), (*p.Apps)...)
 			}
@@ -418,6 +453,31 @@ func (s *Server) handleSettingsSet(w http.ResponseWriter, r *http.Request) {
 type integrationPatch struct {
 	Enabled *bool   `json:"enabled"`
 	URL     *string `json:"url"`
+}
+
+// profileBackgroundPatch is the optional Home background part of a profile
+// update; every field may be omitted.
+type profileBackgroundPatch struct {
+	Mode     *string   `json:"mode"`
+	Pictures *[]string `json:"pictures"`
+	Interval *int      `json:"interval"`
+}
+
+func (p *profileBackgroundPatch) apply(b *config.ProfileBackground) {
+	if p.Mode != nil {
+		b.Mode = *p.Mode
+	}
+	if p.Pictures != nil {
+		b.Pictures = append([]string(nil), (*p.Pictures)...)
+	}
+	if p.Interval != nil {
+		b.Interval = *p.Interval
+	}
+}
+
+func profileBackgroundView(b config.ProfileBackground) map[string]any {
+	pictures := append([]string{}, b.Pictures...)
+	return map[string]any{"mode": b.Mode, "pictures": pictures, "interval": b.Interval}
 }
 
 func orDefault(v, def string) string {

@@ -38,6 +38,19 @@ DEFAULT_DAEMON = REPO_ROOT / "daemon"
 DEFAULT_UI = REPO_ROOT / "ui" / "setup"
 DEFAULT_REMOTE_UI = REPO_ROOT / "ui" / "remote"
 DEFAULT_TV_UI = REPO_ROOT / "ui" / "tv"
+# The stock app logos live in the TV's own firmware, not in this repository.
+# The build copies the four the catalog references; without the firmware
+# directory the tiles fall back to their letter marks.
+DEFAULT_TV_ASSETS = (
+    REPO_ROOT / "assets" / "firmware" / "apext0" / "root" / "com.tpv.opera"
+    / "browser_dir" / "pages" / "offlinelauncher"
+)
+APP_ICONS = {
+    "netflix": "img/netflix.png",
+    "youtube": "img/youtube.png",
+    "prime": "img/prime.png",
+    "disney": "img/offlineDefaultIcons/disneyplus_500x500.png",
+}
 BIND_DIRS = ("etc", "var", "home", "root", "opt", "usr/local")
 MOUNT_DIRS = ("proc", "sys", "dev", "run", "tmp", "mtd_apexe", "mtd_rwarea", "swdl")
 # The home app is staged separately under / by stage_tv_app. The dashboard
@@ -336,6 +349,24 @@ def stage_remote_app(stage: Path, args) -> dict:
     return stage_ui_app(stage, "remote", args.remote_ui, args.skip_ui)
 
 
+def stage_app_icons(stage: Path, assets: str) -> dict:
+    """Copy the catalog's stock app logos from the TV firmware, if present."""
+    src = Path(assets).resolve()
+    dst = stage / "usr" / "share" / "freetitan" / "dashboard" / "icons"
+    copied = []
+    for app, rel in APP_ICONS.items():
+        picture = src / rel
+        if not picture.is_file():
+            continue
+        ensure_dir(dst)
+        shutil.copy2(picture, dst / f"{app}.png")
+        copied.append(f"{app}.png")
+    if not copied:
+        print(f"warning: TV app icons not found under {display_path(src)}; using letter marks")
+        return {"mode": "missing"}
+    return {"mode": "staged", "files": len(copied), "source": display_path(src)}
+
+
 def stage_tv_app(stage: Path, args) -> dict:
     """Merge the home build into the dashboard root.
 
@@ -388,6 +419,7 @@ def build(args) -> int:
     setup = {"mode": "skipped"}
     remote = {"mode": "skipped"}
     tv = {"mode": "skipped"}
+    icons = {"mode": "skipped"}
     try:
         prepare_stage(rootfs, design, overlay, stage)
         version = (stage / "etc" / "freetitan" / "version").read_text(
@@ -400,6 +432,7 @@ def build(args) -> int:
         setup = stage_setup_app(stage, args)
         remote = stage_remote_app(stage, args)
         tv = stage_tv_app(stage, args)
+        icons = stage_app_icons(stage, args.assets)
         rootfs_img = out / "rootfs.sqsh"
         run(
             [
@@ -442,6 +475,7 @@ def build(args) -> int:
         "server": server,
         "setup_ui": setup,
         "remote_ui": remote,
+        "app_icons": icons,
         "tv_ui": tv,
         "dashboard_version": dashboard_version,
         "rootfs": {
@@ -490,6 +524,11 @@ def main(argv=None) -> int:
     parser.add_argument("--ui", default=str(DEFAULT_UI), help="first-run setup app source")
     parser.add_argument("--remote-ui", default=str(DEFAULT_REMOTE_UI), help="phone remote app source")
     parser.add_argument("--tv-ui", default=str(DEFAULT_TV_UI), help="TV home app source")
+    parser.add_argument(
+        "--assets",
+        default=str(DEFAULT_TV_ASSETS),
+        help="TV firmware offline-launcher directory with the stock app icons (optional)",
+    )
     parser.add_argument("--skip-ui", action="store_true", help="omit the web apps (setup, remote, tv)")
     parser.add_argument("--server-binary", default="", help="use an already built server binary")
     parser.add_argument("--skip-server", action="store_true", help="omit the server (static httpd fallback)")

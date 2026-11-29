@@ -110,8 +110,18 @@ apps into the writable data image.
 - Setup: `/setup/`. Phone remote: `/remote/`. Admin: `/admin/`.
 - Access code: the wizard sets it. The phone enters it once; the TV keeps a
   same-site session.
-- Privacy: the first run blocks the TitanOS cloud home. Change it in Settings
-  or in `/api/settings`.
+- Privacy: the first run blocks the TitanOS cloud home, its telemetry, and the
+  known ad-bidding hosts. Change it in Settings or in `/api/settings`.
+- Keyboard: the phone remote's text field types through `/dev/uinput` when the
+  daemon can create a virtual keyboard; the TV's own `/6/input/text` is the
+  fallback. ASCII only.
+- Backgrounds: upload JPEG or PNG pictures from the phone remote, then choose
+  built-in, one picture, shuffle, or rotation in Settings. Pictures live under
+  `/var/lib/freetitan/var/home-backgrounds/` and are served at `/backgrounds/`.
+- Weather: optional. Search a city in the phone remote or enter decimal
+  coordinates; the phone browser does the Open-Meteo geocoding lookup and the
+  TV's badge reads Open-Meteo's forecast. Nothing else on the TV uses the
+  location.
 - Home screen: the wizard can install the Home hook. Settings can restore the
   stock Home.
 - Pairing: open `/admin/`, Server tab. Paste the JointSpace app secret, start
@@ -155,8 +165,14 @@ expose it beyond a trusted network. Do not port-forward it.
 The runtime config holds the JointSpace app secret, pairing credentials, and
 MQTT password at mode 0600.
 
+Uploaded Home background pictures are served at
+`/backgrounds/<sha256-prefix>.<ext>` without the access token, because an
+`<img>` cannot send one. The name is a content hash, and the list, upload, and
+remove routes stay authenticated. Anyone on the LAN who knows a picture URL can
+view that picture.
+
 The daemon refuses cross-origin control writes. A write must come from the same
 origin, a loopback origin, or a file origin, and a body write must be
 `application/json`. Exempt routes: the hook's `text/plain` PHI result and
 diagnostics, the loopback/secret debug channel, the no-body restart and forget
-routes, and the JPEG wallpaper upload.
+routes, and the JPEG/PNG uploads for wallpapers and Home backgrounds.

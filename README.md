@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="design/home.png" alt="FreeTitan home: a full-screen scene with the TV name, app and input rows, and a remote-first dock" width="100%">
+  <img src="design/home.png" alt="FreeTitan home: a full-screen scene with the clock, weather, app logos, input row, and a remote-first dock" width="100%">
 </p>
 
 <h1 align="center">FreeTitan</h1>
@@ -19,17 +19,18 @@
 
 FreeTitan replaces the parts of the TV you see and touch. The tuner, HDMI,
 picture, sound, Ambilight, DRM, and hardware decoder keep working. You get a
-calm local home, a remote on every phone, Apple Home, and a TV that stops
-loading its cloud home and ad feed.
+calm local home, a real keyboard on every phone, Apple Home, and a TV that
+stops loading its cloud home, telemetry, and ad feed.
 
 ## What you get
 
 | Benefit | What it means |
 | :--- | :--- |
-| **A home you own** | The TV opens on your scene, your clock, your apps, and your inputs. No cloud feed, no sponsored rows. |
-| **Your phone is the remote** | Open `/remote/` on iPhone, Android, or a laptop. D-pad, keyboard, volume, power, and apps. |
+| **A home you own** | The TV opens on your scene, your clock and date, your weather, your apps, and your inputs. No cloud feed, no sponsored rows. |
+| **Your phone is the remote** | Open `/remote/` on iPhone, Android, or a laptop. D-pad, volume, power, apps, and a keyboard that types into any focused field on the TV. |
+| **Your pictures** | Upload your own backgrounds and show one, shuffle them, or rotate them every 15 seconds to a day. |
 | **Apple Home** | Add the TV in the Home app. Power, volume, mute, TV, and HDMI inputs. |
-| **Your apps in one place** | Netflix, YouTube, Prime Video, Disney+, Jellyfin, Plex, Stremio, and Home Assistant. |
+| **Your apps in one place** | Netflix, YouTube, Prime Video, Disney+, Jellyfin, Plex, Stremio, and Home Assistant, with the TV's own app logos. |
 | **A calm setup** | A short first-run wizard sets the name, colour, apps, sound, access code, privacy, and Home screen. |
 
 | | |
@@ -41,12 +42,15 @@ loading its cloud home and ad feed.
 
 - **Private.** The home runs on the TV. FreeTitan sends no usage data to a
   FreeTitan service. Your streaming logins stay with the apps. The first run
-  blocks the TitanOS cloud home and its ad feed by default.
+  blocks the TitanOS cloud home, its telemetry, and the known ad-bidding hosts
+  by default. The home's only third-party call is the optional weather badge,
+  and it is off until you set a location. The phone remote looks up a city name
+  at Open-Meteo when you ask it to; the TV only receives the coordinates.
 - **Secure.** The wizard sets an access code. The TV keeps a same-site session,
   and the phone enters the code once. The API refuses cross-origin writes, and
   the firewall opens only the home and Apple Home ports.
 - **Fast.** The home loads from the TV, not the cloud. The daemon is one 9 MB
-  binary capped at 48 MiB, and the image is about 28 MB.
+  binary capped at 48 MiB, and the image is about 24 MB.
 - **Debloated.** FreeTitan takes the cloud home out of the loop. The vendor
   apps, tuner, DRM, and picture pipeline stay.
 
@@ -56,6 +60,10 @@ loading its cloud home and ad feed.
 - A DRM bypass. Netflix and other certified apps keep their stock path.
 - A replacement for the TV hardware. The panel, tuner, and decoder stay.
 - Tested on every model. The lab unit is a `55PUS8000/12`.
+- A full Unicode keyboard. The uinput keyboard types ASCII; accented
+  characters and emoji use the TV's own keyboard.
+- A weather service of its own. The optional badge reads Open-Meteo with the
+  location you enter, and nothing else leaves the TV for it.
 
 ## Requirements
 
@@ -65,7 +73,8 @@ loading its cloud home and ad feed.
 - A computer for the first install with Python 3.9+, Go 1.22+, Node 20+ with
   npm, `mksquashfs`, `mkfs.ext4`, and `gzip`. `mise.toml` pins Go 1.22.
 - The matching stock firmware and app assets, extracted locally. FreeTitan does
-  not ship vendor firmware.
+  not ship vendor firmware. The build reads the four stock app logos from the
+  TV's offline-launcher assets; without them the tiles use letters.
 
 ## Install
 
@@ -103,7 +112,8 @@ The detailed guide is in [Install](docs/guides/install.md).
 
 ## Undo
 
-- **Keep the cloud home.** Turn the privacy toggle off in Settings.
+- **Keep telemetry and the cloud home.** Turn the privacy toggle off in
+  Settings.
 - **Restore the stock Home.** Settings, Home screen, Restore stock Home, then
   restart.
 - **Disable FreeTitan.** `touch /mtd_rwarea/apdat/no_custom_rootfs` and cold
@@ -116,8 +126,9 @@ The detailed guide is in [Install](docs/guides/install.md).
 The lab unit waits for a replacement mainboard after a toolkit A/B test left it
 in the XBoot loop. Before the board failed, the unit ran the custom rootfs,
 data image, persistence, and boot hook. Host tests cover the home, wizard,
-remote, access code, Home install, HomeKit bridge, integrations, and server
-APIs. Hardware checks resume when the board returns.
+remote, access code, Home install, HomeKit bridge, integrations, backgrounds,
+telemetry block rules, keyboard injection selection, and server APIs. Hardware
+checks resume when the board returns.
 
 FreeTitan has not tested other models. A shared chassis name does not guarantee
 the same partition layout, policy, or signatures. See

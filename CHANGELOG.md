@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0
+
+- Block TitanOS telemetry, ACR, and the known ad-bidding hosts, not only the
+  cloud home. The rule set is derived from the public smart-TV blocklist in
+  `philips-titan-tools`.
+- Replace the Online pill and the dot beside the wordmark with the clock, an
+  optional weather line, and the TV's own app logos.
+- Add 12/24-hour clocks, five date formats, custom backgrounds with one,
+  shuffle, or ordered rotation (15 seconds to a day), and an optional weather
+  badge.
+- Type from the phone remote through a uinput virtual keyboard, so the
+  keyboard works with the cloud UI blocked. Accented characters and emoji
+  still use the TV's keyboard.
+
 ## 0.3.0
 
 Privacy, security, and a real Home.

@@ -32,9 +32,12 @@ class TestRemoteUI(unittest.TestCase):
             "/api/launch",
             "/api/catalog",
             "/api/settings",
+            "/api/backgrounds",
         ):
             self.assertIn(token, source)
         self.assertIn("X-Cactarium-Token", source)
+        self.assertIn("uploadBackground", source)
+        self.assertIn("saveWeather", source)
 
     def test_build_stages_both_apps(self):
         build = (REPO_ROOT / "tools" / "build_custom_rootfs.py").read_text(encoding="utf-8")

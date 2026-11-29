@@ -59,6 +59,14 @@ type Options struct {
 	Caps caps.Caps
 	// HomeKitStatus reports the HAP bridge for /api/settings; nil is "off".
 	HomeKitStatus func() (running, paired bool, err string)
+	// TextInjector types on the TV without the TitanOS cloud UI (uinput).
+	// Nil falls back to JointSpace's /6/input/text.
+	TextInjector TextInjector
+}
+
+// TextInjector is the small surface the server needs from a virtual keyboard.
+type TextInjector interface {
+	Type(string) error
 }
 
 type Server struct {
@@ -105,6 +113,7 @@ type Server struct {
 	appCatalog    *catalog.Catalog
 	capabilities  caps.Caps
 	homeKitStatus func() (running, paired bool, err string)
+	injector      TextInjector
 }
 
 func New(o Options) *Server {
@@ -121,7 +130,7 @@ func New(o Options) *Server {
 		listen: o.Listen, mqttStatus: o.MQTTStatus, onSettings: o.OnSettingsChanged, onCommand: o.OnCommand,
 		refresh: make(chan struct{}, 1), netSync: o.NetSync, catalog: o.Catalog,
 		dashboard: o.DashboardDir, appCatalog: appCatalog, capabilities: capabilities,
-		homeKitStatus: o.HomeKitStatus,
+		homeKitStatus: o.HomeKitStatus, injector: o.TextInjector,
 	}
 }
 
@@ -181,6 +190,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/launcher/weather", s.handleWeather)
 	mux.HandleFunc("GET /api/launcher/background", s.handleLauncherBackground)
 	mux.HandleFunc("GET /launcher/wallpaper", s.handleLauncherWallpaper)
+	mux.HandleFunc("GET /backgrounds/", s.handleBackgroundImage)
 	// The hook's side of the PHI bridge: loopback only (see phi_bridge.go).
 	mux.HandleFunc("GET /api/tv/phi/next", s.handlePhiNext)
 	mux.HandleFunc("POST /api/tv/phi/result", s.handlePhiResult)
@@ -227,6 +237,9 @@ func (s *Server) Handler() http.Handler {
 	api("POST /api/launcher/wallpapers/upload", s.handleWallpaperUpload)
 	api("POST /api/launcher/wallpapers/remove", s.handleWallpaperRemove)
 	api("POST /api/launcher/wallpapers/set", s.handleWallpaperSet)
+	api("GET /api/backgrounds", s.handleBackgroundsGet)
+	api("POST /api/backgrounds", s.handleBackgroundUpload)
+	api("POST /api/backgrounds/remove", s.handleBackgroundRemove)
 	return withCORS(mux)
 }
 
@@ -331,7 +344,8 @@ func guardedWrite(path string) bool {
 
 func requiresJSON(path string) bool {
 	return path != "/api/home/diag" && path != "/api/tv/reboot" &&
-		path != "/api/pair/forget" && path != "/api/launcher/wallpapers/upload"
+		path != "/api/pair/forget" && path != "/api/launcher/wallpapers/upload" &&
+		path != "/api/backgrounds"
 }
 
 func sameOrigin(r *http.Request, origin string) bool {

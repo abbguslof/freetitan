@@ -1,14 +1,18 @@
 import "./style.css";
 import {
   getAmbilight,
+  getBackgrounds,
   getCaps,
   getCatalog,
   getHomeHook,
   getSettings,
   getState,
+  getWeather,
   homeHook,
   launch,
   reboot,
+  setBackground,
+  setClock,
   setCloudBlocked,
   setAccent,
   setAmbilight,
@@ -16,14 +20,16 @@ import {
   Unauthorized,
   type Ambilight,
   type AppEntry,
+  type BackgroundPicture,
   type Caps,
   type HomeHook,
   type InputState,
   type Settings,
   type State,
+  type WeatherInfo,
 } from "./api";
 
-type Data = { settings: Settings; apps: AppEntry[]; caps: Caps; state: State; homeHook: HomeHook | null };
+type Data = { settings: Settings; apps: AppEntry[]; backgrounds: BackgroundPicture[]; caps: Caps; state: State; homeHook: HomeHook | null };
 type Grid = { rows: HTMLElement[][]; row: number; col: number };
 
 const MOCK = new URLSearchParams(location.search).has("mock");
@@ -40,11 +46,21 @@ function emptyData(): Data {
   return {
     settings: {
       name: "Philips TV",
-      profile: { onboarded: false, hostname: "", accent: ACCENTS[0], theme: "cinema", audio: "auto", apps: [] },
-      options: { themes: ["cinema"], audio: ["auto"] },
+      profile: {
+        onboarded: false, hostname: "", accent: ACCENTS[0], theme: "cinema", audio: "auto", apps: [],
+        time_format: "24h", date_format: "long", background: { mode: "builtin", pictures: [], interval: 300 },
+      },
+      options: {
+        themes: ["cinema"], audio: ["auto"],
+        time_formats: ["24h", "12h"], date_formats: ["long", "short", "iso", "eu", "us"],
+        background_modes: ["builtin", "static", "random", "order"],
+        background_intervals: [15, 30, 60, 180, 300, 1800, 86400],
+      },
+      launcher: { block_titanos: true, weather: { latitude: null, longitude: null } },
       homekit: { enabled: false, pin: "", port: 0, running: false, paired: false },
     },
     apps: [],
+    backgrounds: [],
     caps: { level: 0, safe: false, flags: {} },
     state: { version: "", name: "Philips TV", tv: { reachable: false, paired: false } },
     homeHook: null,
@@ -56,10 +72,18 @@ function mockData(): Data {
   return {
     settings: {
       name: "Living Room",
-      profile: { onboarded: true, hostname: "living-room", accent: ACCENTS[0], theme: "cinema", audio: "auto", apps: [] },
-      options: { themes: ["cinema"], audio: ["auto", "tv", "hdmi", "optical", "bluetooth"] },
+      profile: {
+        onboarded: true, hostname: "living-room", accent: ACCENTS[0], theme: "cinema", audio: "auto", apps: [],
+        time_format: "24h", date_format: "long", background: { mode: "builtin", pictures: [], interval: 300 },
+      },
+      options: {
+        themes: ["cinema"], audio: ["auto", "tv", "hdmi", "optical", "bluetooth"],
+        time_formats: ["24h", "12h"], date_formats: ["long", "short", "iso", "eu", "us"],
+        background_modes: ["builtin", "static", "random", "order"],
+        background_intervals: [15, 30, 60, 180, 300, 1800, 86400],
+      },
       access_code: "482915",
-      launcher: { block_titanos: true },
+      launcher: { block_titanos: true, weather: { latitude: 52.37, longitude: 4.9 } },
       homekit: { enabled: true, pin: "48291573", port: 51826, running: true, paired: false },
       integrations: {
         jellyfin: integration("http://jellyfin.lan:8096/"),
@@ -69,19 +93,20 @@ function mockData(): Data {
       },
     },
     apps: [
-      { id: "netflix", label: "Netflix", kind: "native" },
-      { id: "youtube", label: "YouTube", kind: "native" },
-      { id: "prime", label: "Prime Video", kind: "native" },
-      { id: "disney", label: "Disney+", kind: "native" },
+      { id: "netflix", label: "Netflix", kind: "native", icon: "/icons/netflix.png" },
+      { id: "youtube", label: "YouTube", kind: "native", icon: "/icons/youtube.png" },
+      { id: "prime", label: "Prime Video", kind: "native", icon: "/icons/prime.png" },
+      { id: "disney", label: "Disney+", kind: "native", icon: "/icons/disney.png" },
       { id: "jellyfin", label: "Jellyfin", kind: "web" },
       { id: "plex", label: "Plex", kind: "web" },
       { id: "stremio", label: "Stremio", kind: "web" },
       { id: "homeassistant", label: "Home Assistant", kind: "web" },
     ],
+    backgrounds: [],
     caps: { level: 3.5, safe: true, flags: { custom_nfsb_mount: true } },
     homeHook: { installed: true, status: { page_copy: true, loader: true, hook_line: true } },
     state: {
-      version: "0.2.0",
+      version: "0.4.0",
       name: "Living Room",
       tv: {
         reachable: true,
@@ -113,6 +138,9 @@ let toastTimer: number | undefined;
 let idleOn = false;
 let lastInput = Date.now();
 let timers = false;
+let weather: WeatherInfo | null = null;
+let bgTimer: number | undefined;
+let bgIndex = 0;
 
 function el(tag: string, cls = "", text = ""): HTMLElement {
   const node = document.createElement(tag);
@@ -175,12 +203,23 @@ function monogram(label: string): HTMLElement {
   return el("span", "mono", (label.trim()[0] || "?").toUpperCase());
 }
 
+function appIcon(app: AppEntry): HTMLElement {
+  if (!app.icon) return monogram(app.label);
+  const img = document.createElement("img");
+  img.className = "icon";
+  img.alt = "";
+  img.loading = "lazy";
+  img.src = app.icon;
+  img.addEventListener("error", () => img.replaceWith(monogram(app.label)), { once: true });
+  return img;
+}
+
 function tile(app: AppEntry): HTMLElement {
   const b = document.createElement("button");
   b.type = "button";
   b.className = "tile";
   b.dataset.focus = "1";
-  b.append(monogram(app.label));
+  b.append(appIcon(app));
   const text = el("span", "tile-text");
   text.append(el("span", "tile-label", app.label));
   text.append(el("span", "tile-kind", app.kind === "web" ? "Web app" : "App"));
@@ -255,20 +294,19 @@ function home(): HTMLElement {
 
   const top = el("header", "topbar");
   const brand = el("div", "brand");
-  brand.append(el("span", "mark"), el("span", "wordmark", "FreeTitan"));
-  const status = el("div", "status");
-  status.id = "status";
-  const dot = el("span", "dot");
-  const statusText = el("span", "");
-  statusText.id = "status-text";
-  status.append(dot, statusText);
+  brand.append(el("span", "wordmark", "FreeTitan"));
+  const weatherChip = el("div", "weather");
+  weatherChip.id = "weather";
+  weatherChip.hidden = true;
   const clock = el("div", "clockbox");
   const time = el("div", "time");
   time.id = "time";
   const date = el("div", "date");
   date.id = "date";
   clock.append(time, date);
-  top.append(brand, status, clock);
+  const right = el("div", "top-right");
+  right.append(weatherChip, clock);
+  top.append(brand, right);
   wrap.append(top);
 
   const hero = el("section", "hero");
@@ -372,7 +410,7 @@ function openApps(): void {
     card.type = "button";
     card.className = "app-card";
     card.dataset.focus = "1";
-    card.append(monogram(app.label));
+    card.append(appIcon(app));
     card.append(el("span", "app-name", app.label));
     card.addEventListener("click", () => {
       closeOverlay();
@@ -454,6 +492,38 @@ function openSettings(): void {
   }
   body.append(swatches);
 
+  body.append(el("h3", "sheet-sub", "Clock"));
+  const timeChips = el("div", "chips");
+  for (const [value, label] of [["24h", "24-hour"], ["12h", "12-hour"]]) {
+    const c = chip(label, () => void chooseClock(value, data.settings.profile.date_format));
+    c.classList.toggle("on", data.settings.profile.time_format === value);
+    timeChips.append(c);
+  }
+  const dateChips = el("div", "chips");
+  for (const [value, label] of [["long", "Long"], ["short", "Short"], ["iso", "ISO"], ["eu", "Day/Month"], ["us", "Month/Day"]]) {
+    const c = chip(label, () => void chooseClock(data.settings.profile.time_format, value));
+    c.classList.toggle("on", data.settings.profile.date_format === value);
+    dateChips.append(c);
+  }
+  body.append(timeChips, dateChips);
+
+  body.append(el("h3", "sheet-sub", "Background"));
+  const bg = data.settings.profile.background;
+  const modes = el("div", "chips");
+  for (const [value, label] of [["builtin", "Built-in"], ["static", "One picture"], ["random", "Shuffle"], ["order", "Rotate"]]) {
+    const c = chip(label, () => void chooseBackground(value, bg.interval));
+    c.classList.toggle("on", bg.mode === value);
+    modes.append(c);
+  }
+  const intervals = el("div", "chips");
+  for (const seconds of [15, 30, 60, 180, 300, 1800, 86400]) {
+    const c = chip(intervalLabel(seconds), () => void chooseBackground(bg.mode, seconds));
+    c.classList.toggle("on", bg.interval === seconds);
+    intervals.append(c);
+  }
+  body.append(modes, intervals);
+  body.append(el("p", "hint", "Upload and arrange pictures in the phone remote at /remote/."));
+
   if (data.settings.access_code) {
     const card = el("div", "card");
     card.append(el("h3", "sheet-sub", "Access code"));
@@ -465,8 +535,8 @@ function openSettings(): void {
   const blocked = data.settings.launcher?.block_titanos ?? false;
   const privacy = el("div", "card");
   privacy.append(el("h3", "sheet-sub", "Privacy"));
-  privacy.append(el("p", "hint", blocked ? "The TitanOS cloud home is blocked." : "The TitanOS cloud home is allowed."));
-  privacy.append(button(blocked ? "Allow cloud home" : "Block cloud home", "chip", () => void togglePrivacy(!blocked)));
+  privacy.append(el("p", "hint", blocked ? "TitanOS telemetry and the cloud home are blocked." : "TitanOS telemetry and the cloud home are allowed."));
+  privacy.append(button(blocked ? "Allow telemetry and cloud" : "Block telemetry and cloud", "chip", () => void togglePrivacy(!blocked)));
   body.append(privacy);
 
   const installed = data.homeHook?.installed ?? false;
@@ -620,6 +690,51 @@ async function ambilight(body: { power?: string; mode?: string }): Promise<void>
   }
 }
 
+async function chooseClock(timeFormat: string, dateFormat: string): Promise<void> {
+  if (MOCK) {
+    data.settings.profile.time_format = timeFormat;
+    data.settings.profile.date_format = dateFormat;
+    tick();
+    closeOverlay();
+    openSettings();
+    return;
+  }
+  try {
+    data.settings = await setClock(timeFormat, dateFormat);
+    tick();
+    closeOverlay();
+    openSettings();
+    toast("Clock saved");
+  } catch (err) {
+    toast(errText(err), true);
+  }
+}
+
+async function chooseBackground(mode: string, interval: number): Promise<void> {
+  const bg = data.settings.profile.background;
+  if (mode !== "builtin" && (bg.pictures?.length ?? 0) === 0) {
+    toast("Add background pictures in the phone remote first.", true);
+    return;
+  }
+  if (MOCK) {
+    bg.mode = mode;
+    bg.interval = interval;
+    applyBackground();
+    closeOverlay();
+    openSettings();
+    return;
+  }
+  try {
+    data.settings = await setBackground(mode, interval);
+    applyBackground();
+    closeOverlay();
+    openSettings();
+    toast("Background saved");
+  } catch (err) {
+    toast(errText(err), true);
+  }
+}
+
 async function chooseAccent(hex: string): Promise<void> {
   if (MOCK) {
     data.settings.profile.accent = hex;
@@ -641,23 +756,53 @@ async function chooseAccent(hex: string): Promise<void> {
   }
 }
 
+function pad2(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+function clockText(d: Date): string {
+  const twelve = (data.settings.profile.time_format || "24h") === "12h";
+  return d.toLocaleTimeString([], twelve
+    ? { hour: "numeric", minute: "2-digit", hour12: true }
+    : { hour: "2-digit", minute: "2-digit", hour12: false });
+}
+
+function dateText(d: Date): string {
+  switch (data.settings.profile.date_format || "long") {
+    case "iso":
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    case "eu":
+      return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
+    case "us":
+      return `${pad2(d.getMonth() + 1)}/${pad2(d.getDate())}/${d.getFullYear()}`;
+    case "short":
+      return d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+    default:
+      return d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+  }
+}
+
+function intervalLabel(seconds: number): string {
+  if (seconds >= 86400) return "1 day";
+  if (seconds >= 3600) return seconds / 3600 + "h";
+  if (seconds >= 60) return seconds / 60 + "m";
+  return seconds + "s";
+}
+
 function tick(): void {
   const now = new Date();
+  const label = clockText(now);
+  const dateLabel = dateText(now);
   const time = document.getElementById("time");
-  if (time) time.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  if (time) time.textContent = label;
   const date = document.getElementById("date");
-  if (date) date.textContent = now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+  if (date) date.textContent = dateLabel;
   const idleTime = document.getElementById("idle-time");
-  if (idleTime) idleTime.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  if (idleTime) idleTime.textContent = label;
   const idleDate = document.getElementById("idle-date");
-  if (idleDate) idleDate.textContent = now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+  if (idleDate) idleDate.textContent = dateLabel;
 
   const tv = data.state.tv;
-  const statusText = document.getElementById("status-text");
-  if (statusText) statusText.textContent = tv.reachable ? "Online" : "Offline";
-  const dot = document.querySelector<HTMLElement>("#status .dot");
-  if (dot) dot.className = "dot " + (tv.reachable ? "ok" : "down");
-
   const sub = document.getElementById("sub");
   if (sub) {
     const bits = [greeting()];
@@ -668,6 +813,84 @@ function tick(): void {
       bits.push("TV offline");
     }
     sub.textContent = bits.join(" · ");
+  }
+}
+
+function paintWeather(): void {
+  const box = document.getElementById("weather");
+  if (!box) return;
+  if (!weather) {
+    box.hidden = true;
+    box.textContent = "";
+    return;
+  }
+  box.hidden = false;
+  box.textContent = `${weather.temp}${weather.unit} · ${weather.label}`;
+}
+
+async function loadWeather(): Promise<void> {
+  if (MOCK) {
+    weather = { temp: 12, unit: "°C", code: 2, label: "Partly cloudy", kind: "cloud", updated: Math.floor(Date.now() / 1000) };
+    paintWeather();
+    return;
+  }
+  try {
+    const res = await getWeather();
+    weather = res.enabled && res.weather ? res.weather : null;
+  } catch {
+    weather = null;
+  }
+  paintWeather();
+}
+
+// applyBackground sets the Home picture and, for random/order, its timer.
+function applyBackground(): void {
+  if (bgTimer !== undefined) {
+    window.clearInterval(bgTimer);
+    bgTimer = undefined;
+  }
+  const image = document.querySelector<HTMLElement>(".bg-image");
+  if (!image) return;
+  const pref = data.settings.profile.background;
+  const urls = new Map(data.backgrounds.map((p) => [p.id, p.url]));
+  const pictures = (pref?.pictures ?? []).map((id) => urls.get(id)).filter((u): u is string => Boolean(u));
+  if (!pref || pref.mode === "builtin" || pictures.length === 0) {
+    image.style.backgroundImage = "";
+    return;
+  }
+  const show = (index: number) => {
+    bgIndex = ((index % pictures.length) + pictures.length) % pictures.length;
+    image.style.backgroundImage = `url("${pictures[bgIndex]}")`;
+  };
+  show(0);
+  if (pref.mode === "static" || pictures.length === 1) return;
+  const ms = Math.max(15, pref.interval || 300) * 1000;
+  bgTimer = window.setInterval(() => {
+    if (pref.mode === "random") {
+      let next = bgIndex;
+      while (pictures.length > 1 && next === bgIndex) next = Math.floor(Math.random() * pictures.length);
+      show(next);
+    } else {
+      show(bgIndex + 1);
+    }
+  }, ms);
+}
+
+async function refreshConfig(): Promise<void> {
+  if (MOCK) return;
+  try {
+    const [settings, backgrounds] = await Promise.all([getSettings(), getBackgrounds()]);
+    const before = JSON.stringify([data.settings.profile.background, data.backgrounds.map((p) => p.id)]);
+    const after = JSON.stringify([settings.profile.background, backgrounds.pictures.map((p) => p.id)]);
+    const beforeWeather = JSON.stringify(data.settings.launcher?.weather ?? null);
+    const afterWeather = JSON.stringify(settings.launcher?.weather ?? null);
+    data.settings = settings;
+    data.backgrounds = backgrounds.pictures;
+    accentVars(settings.profile.accent || ACCENTS[0]);
+    if (before !== after) applyBackground();
+    if (beforeWeather !== afterWeather) void loadWeather();
+  } catch {
+    /* keep the last good settings */
   }
 }
 
@@ -734,6 +957,8 @@ function render(): void {
   buildHomeGrid();
   paintFocus();
   tick();
+  applyBackground();
+  paintWeather();
 }
 
 function buildIdle(): HTMLElement {
@@ -754,7 +979,11 @@ function startTimers(): void {
     tick();
     maybeIdle();
   }, 1000);
-  if (!MOCK) window.setInterval(() => void refreshState(), 5000);
+  if (!MOCK) {
+    window.setInterval(() => void refreshState(), 5000);
+    window.setInterval(() => void refreshConfig(), 30_000);
+    window.setInterval(() => void loadWeather(), 5 * 60_000);
+  }
 }
 
 function startUi(): void {
@@ -798,18 +1027,20 @@ async function boot(): Promise<void> {
     idleEl = idleNode;
     document.body.append(idleNode);
     startUi();
+    void loadWeather();
     return;
   }
   root.replaceChildren(el("div", "loading", "Loading FreeTitan…"));
   try {
-    const [settings, catalog, caps, state, home] = await Promise.all([
+    const [settings, catalog, caps, state, home, backgrounds] = await Promise.all([
       getSettings(),
       getCatalog(),
       getCaps(),
       getState(),
       getHomeHook().catch(() => null),
+      getBackgrounds().catch(() => ({ pictures: [] })),
     ]);
-    data = { settings, apps: catalog.apps, caps, state, homeHook: home };
+    data = { settings, apps: catalog.apps, backgrounds: backgrounds.pictures, caps, state, homeHook: home };
     const toastNode = el("div", "toast");
     toastEl = toastNode;
     document.body.append(toastNode);
@@ -817,6 +1048,7 @@ async function boot(): Promise<void> {
     idleEl = idleNode;
     document.body.append(idleNode);
     startUi();
+    void loadWeather();
   } catch (err) {
     fatal(err);
   }

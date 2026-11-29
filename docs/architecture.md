@@ -40,11 +40,11 @@ stock UI continues
 
 | Path | What it is |
 | :--- | :--- |
-| `daemon/` | First-party Go daemon (Cactarium-inspired): JointSpace, telemetry, MQTT/HA, PHI bridge, catalog, caps, integrations, HomeKit, and the `/api`. |
+| `daemon/` | First-party Go daemon (Cactarium-inspired): JointSpace, telemetry, MQTT/HA, PHI bridge, catalog, caps, integrations, HomeKit, netblock, uinput keyboard, and the `/api`. |
 | `ui/setup/` | Vite+TS first-run wizard, served at `/setup/`. |
-| `ui/remote/` | Vite+TS phone remote and keyboard PWA, served at `/remote/`. |
-| `ui/tv/` | Vite+TS home, served at `/`. |
-| `design/` | Product screenshots and the home wallpaper. |
+| `ui/remote/` | Vite+TS phone remote, keyboard PWA, and background/weather editor, served at `/remote/`. |
+| `ui/tv/` | Vite+TS home with the clock, weather, app logos, and backgrounds, served at `/`. |
+| `design/` | Product screenshots and the built-in home wallpaper. The stock app logos come from the TV firmware. |
 | `rootfs-overlay/` | Init and seeds (`server.json`, `catalog.json`, `caps.json`, version, bind mounts). |
 | `tools/` | Image build, USB/network deploy, UI build, Home hook, safety. |
 | `levels/` | Reserved for the level-3.5 capability layer. |
@@ -76,7 +76,7 @@ writable data `/etc`.
 | `tools/custom_rootfs_boot.sh` | The `customer_env.sh` boot hook. |
 | `tools/install_home_hook.py` | Install or remove the Home hook. |
 | `rootfs-overlay/usr/bin/freetitan-init` | Start and supervise the local server. |
-| `daemon/` | JointSpace, telemetry, MQTT, PHI bridge, admin UI. |
+| `daemon/` | JointSpace, telemetry, MQTT, PHI bridge, admin UI, netblock, and the uinput keyboard. |
 | `design/` | Product screenshots and the home wallpaper. |
 
 See [custom rootfs](custom-rootfs.md) for the detailed layout and

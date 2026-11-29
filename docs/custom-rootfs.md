@@ -176,10 +176,13 @@ skipped.
 ## Dashboard
 
 The data `/etc/freetitan/dashboard` holds the home (`index.html` and `static/`),
-the setup wizard (`setup/`), the phone remote (`remote/`), and the wallpaper set
-(`wallpapers/`). The server serves the home at `:8088/` and `/launcher`, and the
-admin page at `/admin/`. BusyBox httpd is the static fallback. The Home hook
-opens the home ([server](server.md)).
+the setup wizard (`setup/`), the phone remote (`remote/`), the built-in
+wallpaper (`wallpapers/`), and the four stock app logos (`icons/`). The build
+copies the logos from the TV firmware's offline-launcher directory; with
+`--assets` unset it uses the usual `assets/firmware/apext0/...` path and warns
+when the files are missing. The server serves the home at `:8088/` and
+`/launcher`, and the admin page at `/admin/`. BusyBox httpd is the static
+fallback. The Home hook opens the home ([server](server.md)).
 
 The image seeds the web apps and the 9 MB server binary, so the default 64 MB
 data image leaves room for `/var`, `/home`, `/opt`, and `/usr/local`.

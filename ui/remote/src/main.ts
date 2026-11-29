@@ -1,21 +1,31 @@
 import "./style.css";
 import {
+  clearWeather,
+  getBackgrounds,
   getCatalog,
   getSettings,
   getState,
   launchById,
   pressKey,
+  removeBackground,
+  saveBackground,
   saveIntegrations,
+  saveWeather,
   sendText,
   setMuted,
   setPower,
   setToken,
   setVolume,
+  uploadBackground,
   Unauthorized,
   type AppEntry,
+  type BackgroundPicture,
+  type BackgroundPreference,
   type Integrations,
   type State,
 } from "./api";
+
+type Weather = { latitude: number | null; longitude: number | null };
 
 type Ui = {
   state: State | null;
@@ -25,7 +35,14 @@ type Ui = {
   integrations: Integrations | null;
   privacy: boolean;
   accessCode: string;
+  backgrounds: BackgroundPicture[];
+  background: BackgroundPreference;
+  weather: Weather;
 };
+
+function defaultBackground(): BackgroundPreference {
+  return { mode: "builtin", pictures: [], interval: 300 };
+}
 
 const MOCK = new URLSearchParams(location.search).has("mock");
 const ui: Ui = {
@@ -36,6 +53,9 @@ const ui: Ui = {
   integrations: null,
   privacy: false,
   accessCode: "",
+  backgrounds: [],
+  background: defaultBackground(),
+  weather: { latitude: null, longitude: null },
 };
 let poll: number | null = null;
 
@@ -89,8 +109,6 @@ async function send(fn: () => Promise<unknown>): Promise<void> {
 function paint(): void {
   const tv = ui.state?.tv;
   relabel("tv-name", ui.state?.name || "FreeTitan");
-  const dot = document.getElementById("dot");
-  if (dot) dot.className = "dot " + (tv?.reachable ? "ok" : "down");
   relabel(
     "status-text",
     tv ? (tv.reachable ? (tv.paired ? "Connected" : "Connected · unpaired") : "TV offline") : "Connecting…",
@@ -165,6 +183,262 @@ function dpad(): HTMLElement {
   return pad;
 }
 
+function fail(err: unknown): void {
+  if (err instanceof Unauthorized) {
+    ui.tokenNeeded = true;
+    render();
+    return;
+  }
+  setError(err instanceof Error ? err.message : String(err));
+}
+
+function bgThumb(p: BackgroundPicture): HTMLImageElement {
+  const img = document.createElement("img");
+  img.className = "bg-thumb";
+  img.src = p.url;
+  img.alt = "";
+  img.loading = "lazy";
+  return img;
+}
+
+function deletePicture(p: BackgroundPicture): void {
+  void (async () => {
+    try {
+      await removeBackground(p.id);
+      ui.backgrounds = ui.backgrounds.filter((x) => x.id !== p.id);
+      ui.background.pictures = ui.background.pictures.filter((x) => x !== p.id);
+      render();
+    } catch (err) {
+      fail(err);
+    }
+  })();
+}
+
+function weatherCard(): HTMLElement {
+  const det = document.createElement("details");
+  det.className = "card conn";
+  det.append(el("summary", "section", "Weather"));
+  det.append(el("p", "hint", "Shows the current temperature and conditions on the TV. Open-Meteo, no account."));
+  const searchRow = el("div", "conn-row");
+  const query = document.createElement("input");
+  query.type = "text";
+  query.placeholder = "City or postcode";
+  query.autocomplete = "off";
+  const results = el("div", "stack");
+  const find = button("Find", "key", () => {
+    const name = query.value.trim();
+    if (!name) return;
+    results.replaceChildren(el("p", "hint", "Looking up…"));
+    void (async () => {
+      try {
+        const res = await fetch(
+          "https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&format=json&name=" +
+            encodeURIComponent(name),
+        );
+        if (!res.ok) throw new Error("lookup failed");
+        const found = (await res.json()) as {
+          results?: Array<{ name: string; admin1?: string; country?: string; latitude: number; longitude: number }>;
+        };
+        results.replaceChildren();
+        if (!found.results?.length) {
+          results.append(el("p", "hint", "No place found. Try a nearby city."));
+          return;
+        }
+        for (const place of found.results) {
+          const row = el("div", "bg-row");
+          row.append(
+            el("span", "conn-label", [place.name, place.admin1, place.country].filter(Boolean).join(", ")),
+            button("Use", "key", () => {
+              lat.value = String(place.latitude);
+              lon.value = String(place.longitude);
+            }),
+          );
+          results.append(row);
+        }
+      } catch {
+        results.replaceChildren(el("p", "hint", "Could not look that place up."));
+      }
+    })();
+  });
+  searchRow.append(query, find);
+  det.append(searchRow, results);
+
+  const row = el("div", "conn-row grid2");
+  const lat = document.createElement("input");
+  lat.type = "number";
+  lat.step = "any";
+  lat.placeholder = "Latitude";
+  lat.inputMode = "decimal";
+  lat.value = ui.weather.latitude?.toString() ?? "";
+  const lon = document.createElement("input");
+  lon.type = "number";
+  lon.step = "any";
+  lon.placeholder = "Longitude";
+  lon.inputMode = "decimal";
+  lon.value = ui.weather.longitude?.toString() ?? "";
+  row.append(lat, lon);
+  det.append(row);
+  const actions = el("div", "row small");
+  actions.append(
+    button("Save weather", "primary", () => {
+      const a = Number(lat.value);
+      const b = Number(lon.value);
+      if (lat.value.trim() === "" || lon.value.trim() === "" ||
+          !Number.isFinite(a) || !Number.isFinite(b) || a < -90 || a > 90 || b < -180 || b > 180) {
+        setError("Enter a latitude (-90..90) and longitude (-180..180).");
+        return;
+      }
+      void (async () => {
+        try {
+          await saveWeather(a, b);
+          await boot();
+        } catch (err) {
+          fail(err);
+        }
+      })();
+    }),
+    button("Hide weather", "key", () => {
+      void (async () => {
+        try {
+          await clearWeather();
+          await boot();
+        } catch (err) {
+          fail(err);
+        }
+      })();
+    }),
+  );
+  det.append(actions);
+  det.append(el("p", "hint", "Find decimal coordinates in your phone's map app."));
+  return det;
+}
+
+function backgroundCard(): HTMLElement {
+  const det = document.createElement("details");
+  det.className = "card conn";
+  det.open = true;
+  det.append(el("summary", "section", "Background"));
+  det.append(el("p", "hint", "Shown behind FreeTitan. Add JPEG or PNG photos from this phone."));
+
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*";
+  input.multiple = true;
+  input.className = "file";
+  input.addEventListener("change", () => {
+    const files = Array.from(input.files ?? []);
+    input.value = "";
+    if (!files.length) return;
+    void (async () => {
+      try {
+        const added = await Promise.all(files.map(uploadBackground));
+        ui.backgrounds.push(...added);
+        for (const p of added) if (!ui.background.pictures.includes(p.id)) ui.background.pictures.push(p.id);
+        if (ui.background.mode === "builtin") ui.background.mode = "order";
+        render();
+      } catch (err) {
+        fail(err);
+      }
+    })();
+  });
+  det.append(input);
+
+  const byId = new Map(ui.backgrounds.map((p) => [p.id, p]));
+  const selected = ui.background.pictures.filter((id) => byId.has(id));
+  if (selected.length !== ui.background.pictures.length) ui.background.pictures = selected;
+
+  for (let i = 0; i < selected.length; i++) {
+    const p = byId.get(selected[i])!;
+    const row = el("div", "bg-row");
+    row.append(bgThumb(p), el("span", "conn-label", "Photo " + (i + 1)));
+    const up = button("↑", "key", () => {
+      [ui.background.pictures[i - 1], ui.background.pictures[i]] = [ui.background.pictures[i], ui.background.pictures[i - 1]];
+      render();
+    });
+    up.disabled = i === 0;
+    const down = button("↓", "key", () => {
+      [ui.background.pictures[i + 1], ui.background.pictures[i]] = [ui.background.pictures[i], ui.background.pictures[i + 1]];
+      render();
+    });
+    down.disabled = i === selected.length - 1;
+    row.append(
+      up,
+      down,
+      button("Remove", "key", () => {
+        ui.background.pictures = ui.background.pictures.filter((x) => x !== p.id);
+        render();
+      }),
+      button("Delete", "key", () => deletePicture(p)),
+    );
+    det.append(row);
+  }
+
+  const unselected = ui.backgrounds.filter((p) => !ui.background.pictures.includes(p.id));
+  if (unselected.length) {
+    det.append(el("h3", "section", "Add to rotation"));
+    for (const p of unselected) {
+      const row = el("div", "bg-row");
+      row.append(bgThumb(p), el("span", "conn-label", "Not shown"));
+      row.append(
+        button("Use", "key", () => {
+          ui.background.pictures.push(p.id);
+          render();
+        }),
+        button("Delete", "key", () => deletePicture(p)),
+      );
+      det.append(row);
+    }
+  }
+  if (!ui.backgrounds.length) det.append(el("p", "hint", "No pictures yet."));
+
+  const controls = el("div", "conn-row grid2");
+  const mode = document.createElement("select");
+  for (const [value, label] of [
+    ["builtin", "Built-in wallpaper"],
+    ["static", "One picture"],
+    ["random", "Shuffle"],
+    ["order", "Rotate in order"],
+  ]) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    mode.append(option);
+  }
+  mode.value = ui.background.mode;
+  mode.addEventListener("change", () => { ui.background.mode = mode.value; });
+  const interval = document.createElement("select");
+  const intervalChoices: Array<[number, string]> = [
+    [15, "Every 15 seconds"], [30, "Every 30 seconds"], [60, "Every minute"],
+    [180, "Every 3 minutes"], [300, "Every 5 minutes"], [1800, "Every 30 minutes"], [86400, "Every day"],
+  ];
+  for (const [value, label] of intervalChoices) {
+    const option = document.createElement("option");
+    option.value = String(value);
+    option.textContent = label;
+    interval.append(option);
+  }
+  interval.value = String(ui.background.interval);
+  interval.addEventListener("change", () => { ui.background.interval = Number(interval.value); });
+  controls.append(mode, interval);
+  det.append(controls);
+
+  det.append(
+    button("Save background", "primary", () => {
+      const chosen = ui.background.pictures.length ? ui.background.mode : "builtin";
+      void (async () => {
+        try {
+          await saveBackground(chosen, ui.background.interval, ui.background.pictures);
+          await boot();
+        } catch (err) {
+          fail(err);
+        }
+      })();
+    }),
+  );
+  det.append(el("p", "hint", "Shuffle picks a random photo. Rotate follows the order above."));
+  return det;
+}
+
 function connections(): HTMLElement {
   const det = document.createElement("details");
   det.className = "card conn";
@@ -203,7 +477,7 @@ function connections(): HTMLElement {
   const cloud = document.createElement("input");
   cloud.type = "checkbox";
   cloud.checked = ui.privacy;
-  privacyRow.append(cloud, el("span", "", "Block the TitanOS cloud home"));
+  privacyRow.append(cloud, el("span", "", "Block TitanOS telemetry and cloud home"));
   det.append(privacyRow);
   if (ui.accessCode) det.append(el("p", "hint", "Access code: " + ui.accessCode));
 
@@ -234,15 +508,12 @@ function remote(): HTMLElement {
 
   const header = el("header", "head");
   const brand = el("div", "brand");
-  brand.append(el("span", "brand-mark"));
   brand.append(el("span", "brand-name", "FreeTitan"));
   header.append(brand);
   const status = el("div", "status");
-  const dot = el("span", "dot");
-  dot.id = "dot";
   const statusText = el("span", "");
   statusText.id = "status-text";
-  status.append(dot, statusText);
+  status.append(statusText);
   header.append(status);
   wrap.append(header);
 
@@ -303,6 +574,8 @@ function remote(): HTMLElement {
     wrap.append(grid);
   }
   wrap.append(connections());
+  wrap.append(weatherCard());
+  wrap.append(backgroundCard());
 
   wrap.append(el("h2", "section", "Keyboard"));
   const form = el("form", "typebar");
@@ -321,7 +594,7 @@ function remote(): HTMLElement {
     void send(() => sendText(input.value));
   });
   wrap.append(form);
-  wrap.append(el("p", "hint", "Experimental: some firmware has no text injection. If it fails, use the TV's on-screen keyboard."));
+  wrap.append(el("p", "hint", "Types into whichever field is focused on the TV. Accented characters and emoji use the TV's own keyboard."));
 
   const air = el("div", "card");
   air.append(el("h2", "section", "AirPlay & Cast"));
@@ -359,7 +632,7 @@ function render(): void {
 
 function mockBoot(): void {
   ui.state = {
-    version: "0.2.0",
+    version: "0.4.0",
     name: "Living Room",
     device_id: "demo",
     tv: {
@@ -380,6 +653,9 @@ function mockBoot(): void {
   ui.homekitPin = "48291573";
   ui.accessCode = "482915";
   ui.privacy = true;
+  ui.backgrounds = [];
+  ui.background = defaultBackground();
+  ui.weather = { latitude: 52.37, longitude: 4.9 };
   ui.integrations = {
     jellyfin: { enabled: true, url: "http://jellyfin.lan:8096/", active: true },
     plex: { enabled: true, url: "https://app.plex.tv/", active: true },
@@ -400,9 +676,10 @@ async function boot(): Promise<void> {
     return;
   }
   try {
-    const [state, catalog] = await Promise.all([getState(), getCatalog()]);
+    const [state, catalog, backgrounds] = await Promise.all([getState(), getCatalog(), getBackgrounds()]);
     ui.state = state;
     ui.apps = catalog.apps.filter((a) => !a.hidden);
+    ui.backgrounds = backgrounds.pictures;
     try {
       const settings = await getSettings();
       if (settings.profile?.accent) document.documentElement.style.setProperty("--accent", settings.profile.accent);
@@ -410,6 +687,11 @@ async function boot(): Promise<void> {
       ui.integrations = settings.integrations ?? null;
       ui.privacy = settings.launcher?.block_titanos ?? false;
       ui.accessCode = settings.access_code ?? "";
+      const bg = settings.profile?.background;
+      ui.background = bg
+        ? { mode: bg.mode, pictures: bg.pictures ?? [], interval: bg.interval }
+        : defaultBackground();
+      ui.weather = settings.launcher?.weather ?? { latitude: null, longitude: null };
     } catch {
       /* accent and HomeKit are optional */
     }

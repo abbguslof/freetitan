@@ -21,6 +21,7 @@ import (
 	"freetitan/lib/netblock"
 	"freetitan/lib/routes"
 	"freetitan/lib/telemetry"
+	"freetitan/lib/textinject"
 	"freetitan/lib/titancat"
 )
 
@@ -92,6 +93,16 @@ func main() {
 	defer stop()
 
 	cat := titancat.New(filepath.Join(filepath.Dir(*cfgPath), "var", "titan-catalog.json"), nil, "")
+	// The phone remote's keyboard types through uinput, independent of the
+	// TitanOS cloud UI. A missing /dev/uinput is not fatal: /api/text falls
+	// back to the firmware endpoint.
+	var keyboard routes.TextInjector
+	if inj, err := textinject.Open(); err != nil {
+		log.Printf("keyboard: %v (falling back to the TV's text endpoint)", err)
+	} else {
+		keyboard = inj
+		defer inj.Close()
+	}
 	var ha *haRunner // set below; closures only run after it exists
 	var hk *homeKitBridge
 	var hkErr error
@@ -105,6 +116,7 @@ func main() {
 		DashboardDir:      *dashboard,
 		AppCatalog:        appCatalog,
 		Caps:              capabilities,
+		TextInjector:      keyboard,
 		HomeKitStatus: func() (bool, bool, string) {
 			if hk == nil {
 				if hkErr != nil {
@@ -132,7 +144,7 @@ func main() {
 	if err := netblock.Sync(cfg.Launcher.BlockTitanOS); err != nil {
 		log.Printf("%v", err)
 	} else if cfg.Launcher.BlockTitanOS {
-		log.Printf("netblock: TitanOS cloud launcher blocked")
+		log.Printf("netblock: TitanOS telemetry and cloud launcher blocked")
 	}
 	ha.restart()
 

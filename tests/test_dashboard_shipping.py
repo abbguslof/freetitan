@@ -15,6 +15,10 @@ class TestDashboardShipping(unittest.TestCase):
         self.assertTrue((REPO_ROOT / "design" / "wallpapers" / "05.jpg").is_file())
         self.assertFalse((REPO_ROOT / "design" / "variants").exists())
 
+    def test_app_icons_come_from_the_tv_firmware(self):
+        self.assertEqual(set(build_custom_rootfs.APP_ICONS), {"netflix", "youtube", "prime", "disney"})
+        self.assertFalse((REPO_ROOT / "design" / "icons").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

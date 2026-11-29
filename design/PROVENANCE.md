@@ -11,4 +11,6 @@ The drifting clock and the scene-led home draw on ideas from
 copied. See [CREDITS.md](../CREDITS.md).
 
 The app uses the Outfit font from `daemon/assets/fonts/` under the SIL Open Font
-License. Vendor fonts and launcher icons are not part of the product image.
+License. The home screenshot shows the TV's stock app logos. Those logos are
+read from the owner's TV firmware at build time; they are not stored in this
+repository and are trademarks of their owners.
