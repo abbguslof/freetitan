@@ -10,26 +10,10 @@ import build_custom_rootfs  # noqa: E402
 
 
 class TestDashboardShipping(unittest.TestCase):
-    def test_only_canonical_cinema_ships(self):
-        names = set(build_custom_rootfs.DASHBOARD_FILES)
-        for want in (
-            "cinema.html",
-            "common.css",
-            "common.js",
-            "variant-cinema.css",
-            "wallpapers.js",
-            "wallpapers",
-        ):
-            self.assertIn(want, names)
-        for bad in (
-            "gallery.html",
-            "split.html",
-            "variant-gallery.css",
-            "variant-split.css",
-            "screenshots",
-            "README.md",
-        ):
-            self.assertNotIn(bad, names)
+    def test_only_wallpapers_ship(self):
+        self.assertEqual(set(build_custom_rootfs.DASHBOARD_FILES), {"wallpapers"})
+        self.assertTrue((REPO_ROOT / "design" / "wallpapers" / "05.jpg").is_file())
+        self.assertFalse((REPO_ROOT / "design" / "variants").exists())
 
 
 if __name__ == "__main__":

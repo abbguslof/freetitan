@@ -2,7 +2,7 @@
 """Build the FreeTitan full custom rootfs and writable data image.
 
 The rootfs is the stock Titan OS userland plus the FreeTitan overlay and the
-cinema dashboard. It is packed read-only with SquashFS (LZO, matching the stock
+home. It is packed read-only with SquashFS (LZO, matching the stock
 rootfs) and paired with a small ext4 data image for writable state.
 
 This tool does not touch the TV. Use tools/deploy_custom_rootfs.py to install
@@ -31,26 +31,18 @@ from safety import SafetyError, clean_output_dir
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_ROOTFS = REPO_ROOT / "assets" / "firmware" / "fw" / "rootfs"
-DEFAULT_DESIGN = REPO_ROOT / "design" / "variants"
+DEFAULT_DESIGN = REPO_ROOT / "design"
 DEFAULT_OVERLAY = REPO_ROOT / "rootfs-overlay"
 DEFAULT_OUT = REPO_ROOT / "dist" / "custom-rootfs"
 DEFAULT_DAEMON = REPO_ROOT / "daemon"
 DEFAULT_UI = REPO_ROOT / "ui" / "setup"
 DEFAULT_REMOTE_UI = REPO_ROOT / "ui" / "remote"
 DEFAULT_TV_UI = REPO_ROOT / "ui" / "tv"
-ASSET_ROOT = REPO_ROOT / "assets" / "firmware" / "apext0" / "root" / "com.tpv.opera"
 BIND_DIRS = ("etc", "var", "home", "root", "opt", "usr/local")
 MOUNT_DIRS = ("proc", "sys", "dev", "run", "tmp", "mtd_apexe", "mtd_rwarea", "swdl")
-# Only the canonical Cinema page ships. Gallery/Split, their CSS and the review
-# screenshots stay in design/ as sources but are not part of the product.
-DASHBOARD_FILES = (
-    "cinema.html",
-    "common.css",
-    "common.js",
-    "variant-cinema.css",
-    "wallpapers.js",
-    "wallpapers",
-)
+# The home app is staged separately under / by stage_tv_app. The dashboard
+# root only carries the wallpaper set the home references.
+DASHBOARD_FILES = ("wallpapers",)
 
 
 class BuildError(RuntimeError):
@@ -104,11 +96,8 @@ def validate_inputs(rootfs: Path, design: Path, overlay: Path):
     for rel in ("bin", "etc", "lib", "usr"):
         if not (rootfs / rel).exists():
             raise BuildError(f"rootfs is missing /{rel}: {rootfs}")
-    if not (design / "cinema.html").is_file():
-        raise BuildError(f"cinema dashboard not found: {design / 'cinema.html'}")
-    for name in ("common.css", "common.js", "variant-cinema.css", "wallpapers.js"):
-        if not (design / name).is_file():
-            raise BuildError(f"cinema asset missing: {design / name}")
+    if not (design / "wallpapers").is_dir():
+        raise BuildError(f"wallpaper set not found: {design / 'wallpapers'}")
     init = overlay / "usr" / "bin" / "freetitan-init"
     if not init.is_file():
         raise BuildError(f"overlay init not found: {init}")
@@ -159,8 +148,7 @@ def prepare_stage(
         else:
             shutil.copy2(src, dst)
 
-    # The Cinema v2 build owns index.html. If it is skipped, the daemon falls
-    # back to cinema.html for / and /launcher.
+    # The TV build owns index.html. If it is skipped, the dashboard has no home.
 
     for rel in BIND_DIRS:
         ensure_dir(stage / rel)
@@ -246,53 +234,6 @@ def build_server(stage: Path, args) -> dict:
         "size": dst.stat().st_size,
         "sha256": sha256_file(dst),
     }
-
-
-def stage_dashboard_assets(stage: Path, asset_root: Path):
-    """Copy the stock font and offline-launcher icons next to the Cinema page.
-
-    The approved design refers to them as ../../assets/firmware/... from a
-    page at the server root, which resolves to /assets/...; the same path works
-    for the repository prototype under design/variants/.
-    """
-    dashboard = stage / "usr" / "share" / "freetitan" / "dashboard"
-    img_src = asset_root / "browser_dir" / "pages" / "offlinelauncher" / "img"
-    font_src = asset_root / "fonts" / "NeueFrutigerWorld-Book.ttf"
-    img_dst = (
-        dashboard
-        / "assets"
-        / "firmware"
-        / "apext0"
-        / "root"
-        / "com.tpv.opera"
-        / "browser_dir"
-        / "pages"
-        / "offlinelauncher"
-        / "img"
-    )
-    font_dst = (
-        dashboard
-        / "assets"
-        / "firmware"
-        / "apext0"
-        / "root"
-        / "com.tpv.opera"
-        / "fonts"
-        / "NeueFrutigerWorld-Book.ttf"
-    )
-    copied = 0
-    if img_src.is_dir():
-        shutil.copytree(img_src, img_dst, dirs_exist_ok=True)
-        copied += sum(1 for p in img_dst.rglob("*") if p.is_file())
-    else:
-        print(f"warning: stock launcher icons not found: {img_src}")
-    if font_src.is_file():
-        font_dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(font_src, font_dst)
-        copied += 1
-    else:
-        print(f"warning: stock font not found: {font_src}")
-    return copied
 
 
 def build_data_image(
@@ -396,11 +337,9 @@ def stage_remote_app(stage: Path, args) -> dict:
 
 
 def stage_tv_app(stage: Path, args) -> dict:
-    """Merge the Cinema v2 build into the dashboard root.
+    """Merge the home build into the dashboard root.
 
-    The TV app is the home at `/`; the classic Cinema stays at /cinema.html.
-    Its Vite assets go to static/ so they do not collide with the stock
-    assets/firmware/ tree that stage_dashboard_assets adds.
+    The TV app is the home at `/`. Its Vite assets go to static/.
     """
     dist, status = ui_dist("tv", args.tv_ui, args.skip_ui)
     if dist is None:
@@ -449,7 +388,6 @@ def build(args) -> int:
     setup = {"mode": "skipped"}
     remote = {"mode": "skipped"}
     tv = {"mode": "skipped"}
-    assets = 0
     try:
         prepare_stage(rootfs, design, overlay, stage)
         version = (stage / "etc" / "freetitan" / "version").read_text(
@@ -459,7 +397,6 @@ def build(args) -> int:
             stage / "etc" / "freetitan" / "dashboard.version"
         ).read_text(encoding="utf-8").strip()
         server = build_server(stage, args)
-        assets = stage_dashboard_assets(stage, Path(args.assets).resolve())
         setup = stage_setup_app(stage, args)
         remote = stage_remote_app(stage, args)
         tv = stage_tv_app(stage, args)
@@ -506,7 +443,6 @@ def build(args) -> int:
         "setup_ui": setup,
         "remote_ui": remote,
         "tv_ui": tv,
-        "dashboard_assets": assets,
         "dashboard_version": dashboard_version,
         "rootfs": {
             "file": "rootfs.sqsh",
@@ -553,11 +489,10 @@ def main(argv=None) -> int:
     parser.add_argument("--daemon", default=str(DEFAULT_DAEMON))
     parser.add_argument("--ui", default=str(DEFAULT_UI), help="first-run setup app source")
     parser.add_argument("--remote-ui", default=str(DEFAULT_REMOTE_UI), help="phone remote app source")
-    parser.add_argument("--tv-ui", default=str(DEFAULT_TV_UI), help="Cinema v2 TV app source")
-    parser.add_argument("--skip-ui", action="store_true", help="omit the web apps (setup and remote)")
+    parser.add_argument("--tv-ui", default=str(DEFAULT_TV_UI), help="TV home app source")
+    parser.add_argument("--skip-ui", action="store_true", help="omit the web apps (setup, remote, tv)")
     parser.add_argument("--server-binary", default="", help="use an already built server binary")
     parser.add_argument("--skip-server", action="store_true", help="omit the server (static httpd fallback)")
-    parser.add_argument("--assets", default=str(ASSET_ROOT), help="stock font and icon source")
     parser.add_argument("--force", action="store_true")
     parser.add_argument(
         "--allow-sudo",
@@ -576,7 +511,6 @@ def main(argv=None) -> int:
         tools, missing = check_tools()
         if args.check:
             daemon = Path(args.daemon).resolve()
-            assets = Path(args.assets).resolve()
             print(f"rootfs:  {rootfs}")
             print(f"design:  {design}")
             print(f"overlay: {overlay}")
@@ -586,7 +520,6 @@ def main(argv=None) -> int:
                 ui = Path(path).resolve()
                 built = "built" if (ui / "dist" / "index.html").is_file() else "not built"
                 print(f"{label + ':':8} {ui} ({built})")
-            print(f"assets:  {assets} ({'found' if assets.is_dir() else 'MISSING'})")
             for name, path in tools.items():
                 print(f"tool {name}: {path or 'MISSING'}")
             print(f"tool go: {which('go') or 'MISSING'}")

@@ -9,7 +9,6 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OVERLAY = REPO_ROOT / "rootfs-overlay"
 TOOLS = REPO_ROOT / "tools"
-DESIGN = REPO_ROOT / "design" / "variants"
 DAEMON = REPO_ROOT / "daemon"
 
 sys.path.insert(0, str(TOOLS))
@@ -26,7 +25,7 @@ class TestDaemonIntegration(unittest.TestCase):
         self.assertTrue(config["launcher"]["enabled"])
         self.assertEqual(config["launcher"]["layer"], "page")
         self.assertFalse(config["mqtt"]["enabled"])
-        self.assertFalse(config["launcher"]["block_titanos"])
+        self.assertTrue(config["launcher"]["block_titanos"])
 
     def test_init_starts_server_before_httpd_fallback(self):
         text = (OVERLAY / "usr" / "bin" / "freetitan-init").read_text(encoding="utf-8")
@@ -91,20 +90,6 @@ class TestDaemonIntegration(unittest.TestCase):
         ):
             self.assertIn(want, ids)
 
-    def test_cinema_uses_server_and_hook(self):
-        js = (DESIGN / "common.js").read_text(encoding="utf-8")
-        for token in (
-            "cactarium-launcher",
-            "api(",
-            "/api/ambilight",
-            "/api/tv/phi",
-            "openSystem",
-            "openInputs",
-            "APP_ACTIONS",
-        ):
-            self.assertIn(token, js)
-        self.assertNotIn("toast(", js)
-
     def test_hook_installer_contract(self):
         text = (TOOLS / "install_home_hook.py").read_text(encoding="utf-8")
         for token in (
@@ -120,16 +105,6 @@ class TestDaemonIntegration(unittest.TestCase):
             install_home_hook.shquote("a'b"),
             "'a'\"'\"'b'",
         )
-
-    @unittest.skipUnless(shutil.which("node"), "node not installed")
-    def test_cinema_javascript_syntax(self):
-        for name in ("common.js", "wallpapers.js"):
-            result = subprocess.run(
-                ["node", "--check", str(DESIGN / name)],
-                capture_output=True,
-                text=True,
-            )
-            self.assertEqual(result.returncode, 0, result.stderr)
 
     @unittest.skipUnless(shutil.which("go"), "go not installed")
     def test_daemon_tests(self):

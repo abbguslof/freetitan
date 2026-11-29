@@ -8,7 +8,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TOOLS = REPO_ROOT / "tools"
 OVERLAY = REPO_ROOT / "rootfs-overlay"
-DESIGN = REPO_ROOT / "design" / "variants"
+DESIGN = REPO_ROOT / "design"
 
 sys.path.insert(0, str(TOOLS))
 import tv_shell  # noqa: E402
@@ -71,18 +71,8 @@ class TestCustomRootfs(unittest.TestCase):
         )
         self.assertNotEqual(result.returncode, 0)
 
-    def test_dashboard_entry_exists(self):
-        for name in (
-            "cinema.html",
-            "common.css",
-            "common.js",
-            "variant-cinema.css",
-            "wallpapers.js",
-        ):
-            self.assertTrue((DESIGN / name).is_file(), name)
-        html = (DESIGN / "cinema.html").read_text(encoding="utf-8")
-        self.assertNotIn("http://", html)
-        self.assertNotIn("https://", html)
+    def test_dashboard_asset_exists(self):
+        self.assertTrue((DESIGN / "wallpapers" / "05.jpg").is_file())
 
     def test_boot_hook_contract(self):
         text = (TOOLS / "custom_rootfs_boot.sh").read_text(encoding="utf-8")

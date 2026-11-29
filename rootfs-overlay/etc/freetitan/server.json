@@ -15,7 +15,7 @@
   "launcher": {
     "enabled": true,
     "layer": "page",
-    "block_titanos": false,
+    "block_titanos": true,
     "apps": [],
     "catalog": {
       "market": "NL",

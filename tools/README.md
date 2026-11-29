@@ -2,7 +2,7 @@
 
 | Tool | Runs on | Purpose |
 | :--- | :--- | :--- |
-| `build_custom_rootfs.py` | workstation | Build `rootfs.sqsh`, the 64 MiB `data.img`, and a manifest from the stock rootfs, the overlay, and `design/variants`. |
+| `build_custom_rootfs.py` | workstation | Build `rootfs.sqsh`, the 64 MiB `data.img`, and a manifest from the stock rootfs, the overlay, and `design/wallpapers`. |
 | `build_usb_deploy.py` | workstation | Build the TV-side USB installer with SHA-256 checksums and a backed-up hook. |
 | `deploy_custom_rootfs.py` | workstation to TV | Push the images over the toolkit root shell with resume and checksums. |
 | `custom_rootfs_boot.sh` | TV boot hook | Mount the images, bind the stock executables, seed the data `/etc`, and start `freetitan-init`. |
