@@ -1,17 +1,20 @@
 # Documentation
 
-FreeTitan adds a custom userspace to a Philips Titan OS TV that is already
-rooted. Rooting is a separate step: follow
+FreeTitan adds a local home, server, phone remote, and HomeKit bridge to a
+Philips Titan OS TV that you rooted. Rooting is a separate step: follow
 [philips-titanos-tools](https://github.com/abbguslof/philips-titanos-tools)
 first, then return here.
 
+The lab unit waits for a replacement mainboard. Hardware labels refer to runs
+before the board failed. Host tests pass.
+
 Status labels:
 
-- **VERIFIED** — observed on the target hardware.
-- **BUILT** — implemented and covered by host tests; not verified on hardware.
-- **REPORTED** — a contributor's result, not reproduced here.
-- **OPEN** — unresolved.
-- **PLANNED** — design only.
+- **VERIFIED**: observed on the target hardware.
+- **BUILT**: implemented and covered by host tests.
+- **REPORTED**: a contributor's result, not reproduced here.
+- **OPEN**: unresolved.
+- **PLANNED**: design only.
 
 ## Start here
 
@@ -22,17 +25,17 @@ Status labels:
 | [Custom rootfs](custom-rootfs.md) | **VERIFIED** | Architecture, build, data image, bind mounts, recovery. |
 | [Compatibility](COMPATIBILITY.md) | **VERIFIED / REPORTED** | Tested models, chassis, firmware, and scope. |
 | [Architecture](architecture.md) | **VERIFIED** | Stock layers, the chroot, and what stays stock. |
-| [State](STATE.md) | **HANDOFF** | Current lab state and open hardware checks. |
-| [Troubleshooting](guides/troubleshooting.md) | — | Page, server, hook, and deploy failures. |
+| [State](STATE.md) | **PAUSED** | Lab state before the board failure and the open checks. |
+| [Troubleshooting](guides/troubleshooting.md) | - | Page, server, hook, and deploy failures. |
 | [Recovery](guides/recovery.md) | **VERIFIED** | Kill switch, hook backups, and return to stock. |
-| [Roadmap](roadmap.md) | — | What ships and what is next. |
-| [Vision](vision.md) | — | Goals, non-goals, and acceptance criteria. |
+| [Roadmap](roadmap.md) | - | What ships and what is next. |
+| [Vision](vision.md) | - | Goals, non-goals, and acceptance criteria. |
 
 ## Components
 
 | Document | Status | Contents |
 | :--- | :--- | :--- |
-| [Cactarium integration](cactarium-integration.md) | **BUILT** | Vendored server, Cinema actions, Home hook, MQTT/Home Assistant. |
+| [FreeTitan server](server.md) | **BUILT** | Cactarium-inspired daemon, API, catalog, HomeKit, integrations, Home hook, MQTT/Home Assistant. |
 | [Dashboard design](dashboard-design.md) | **VERIFIED (static)** | Cinema layout, tokens, panels, and interaction rules. |
 | [Titan OS control surfaces](reference/titan-os-control.md) | **REPORTED** | External JointSpace, MQTT, DIAL, Ambilight, and stability findings. |
 | [Design references](../design/README.md) | **VERIFIED (static)** | Variants, scenes, screenshots, and asset provenance. |
@@ -55,6 +58,7 @@ Status labels:
 
 FreeTitan builds on the
 [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools),
-[Cactarium](https://github.com/PedramTeymoori/cactarium), and
-[Glasshouse](https://github.com/rorygallagher2024/glasshouse). See
+[Cactarium](https://github.com/PedramTeymoori/cactarium),
+[Glasshouse](https://github.com/rorygallagher2024/glasshouse), and
+[brutella/hap](https://github.com/brutella/hap). See
 [CREDITS.md](../CREDITS.md).

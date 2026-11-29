@@ -26,12 +26,13 @@ serves `index.html` (`cinema.html`) at `http://127.0.0.1:8088/` and at
 offline-launcher icons into the page's `assets/` path; the design's existing
 `../../assets/...` references resolve there without changing the look.
 
-The Cinema reference is the design source for the custom rootfs. `common.js`
-includes the server-backed actions and the optional Cactarium Home hook. The
+The Cinema reference is the design source for the classic page. The current home
+is the Vite app in `ui/tv`. `common.js` includes the server-backed actions and
+the optional Home hook. The
 Inputs and System panels follow the full-screen panel contract in
 [dashboard-design.md](../docs/dashboard-design.md).
 
-To make Cinema the visible home, install the Cactarium Home hook and cold boot:
+To make FreeTitan the visible home, install the Home hook and cold boot:
 
 ```sh
 python3 tools/install_home_hook.py --host <TV_IP> --install

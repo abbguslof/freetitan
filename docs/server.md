@@ -1,0 +1,161 @@
+# FreeTitan server
+
+Status: **BUILT (host and unit tests)**. Hardware checks are paused while the
+lab unit waits for a replacement mainboard.
+
+The FreeTitan server is the local daemon in `daemon/`. One static Go binary
+provides JointSpace control, pairing, telemetry, MQTT and Home Assistant, the
+PHI bridge, the app catalog, the capability contract, web integrations, and the
+HomeKit bridge. It writes its runtime config to `/var/lib/freetitan/server.json`
+with mode 0600.
+
+## Provenance
+
+The daemon began as a fork of
+[Cactarium](https://github.com/PedramTeymoori/cactarium) by Pedram Teymoori
+(MIT). Cactarium draws on
+[Glasshouse](https://github.com/rorygallagher2024/glasshouse) by Rory Gallagher
+(MIT). FreeTitan absorbed that code into the first-party `daemon/` module and
+keeps both upstream notices.
+
+The product name in this repo is the FreeTitan server. A few upstream
+identifiers remain in the code, including the pairing app id `app.cactarium`
+and the `X-Cactarium-Token` header, because the TV and the embedded admin page
+use them.
+
+## What the server does
+
+| Area | Where it lives |
+| :--- | :--- |
+| Local API | `/api/*` on `:8088`: state, keys, volume, power, source, launch, catalog, caps, settings, Ambilight, PHI |
+| JointSpace | `lib/jointspace`: discovery, Digest auth, pairing, keys, volume, power, Ambilight |
+| Telemetry | `lib/telemetry`: `/proc` and `/sys` sampling for `/api/stats` |
+| Home Assistant | `lib/mqtt`, `lib/ha`: MQTT discovery and entities. The default topic prefix is `freetitan` |
+| PHI bridge | `lib/routes/phi_*` and `assets/phi-hook.js`: native settings, sources, app launch |
+| App catalog | `lib/catalog`: manifest model for native, web, and action tiles |
+| Capability contract | `lib/caps`: the level and flags the jailbreak layer reports |
+| Integrations | `lib/integrations`: Jellyfin, Plex, Stremio, Home Assistant tiles |
+| HomeKit | `homekit.go`: HAP Television with power, volume, mute, and inputs |
+| Admin page | `/admin/`: the server admin page, based on the upstream Cactarium UI, for pairing, MQTT, and advanced settings |
+| New home and clients | `ui/tv` at `/`, `ui/setup` at `/setup/`, `ui/remote` at `/remote/` |
+
+## Runtime paths
+
+- `:8088` serves the new home at `/`, the classic Cinema at `/cinema.html`, the
+  setup wizard at `/setup/`, the phone remote at `/remote/`, the admin page at
+  `/admin/`, and the API.
+- `:51826` serves HomeKit. `freetitan-init` opens both TCP ports at boot.
+- `/var/lib/freetitan/server.json` holds the runtime config. The image seeds it
+  once and never overwrites it.
+- `/run/freetitan/caps.json` holds the capability contract. A level layer can
+  replace it before the chroot starts.
+- `/etc/freetitan/catalog.json` holds the app catalog. The boot hook seeds it
+  once.
+
+## Constraints
+
+- The TV userland is 32-bit. The build uses
+  `CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7`. The binary is static.
+- Another process holds port 8080 on this firmware. The server uses 8088.
+- The boot firewall drops inbound traffic. `freetitan-init` adds an INPUT
+  accept rule for 8088 and 51826 at each start. The rule does not survive a
+  reboot.
+- The stock `/usr` bind hides the image `/usr`. The boot hook seeds the server
+  binary, the init, and the web apps into the writable `/etc` before the bind.
+- The host-built image loses SELinux xattrs. The stock `/bin`, `/lib`, `/sbin`,
+  and `/usr` binds stay.
+- Standby is suspend-to-RAM. The server treats a reachable TV as `On` unless
+  `/6/powerstate` returns a real value.
+- Ambilight writes differ by firmware. The server exposes styles and the
+  `internal`, `expert`, and `lounge` modes. A rejected write returns an error
+  the UI shows.
+- The server backs only controls it can read or write. It hands native
+  Settings, TV Guide, and Media to the TV.
+
+## Firmware variance
+
+External reports cover `55PML9019/12` and `77OLED759/12`. Treat these as
+REPORTED, not verified here. See
+[Titan OS control surfaces](reference/titan-os-control.md).
+
+- Some firmware returns 403 for `/6/applications`, `/6/apps`, `/6/sources`, and
+  `/6/favoritelist`. Keep the PHI bridge for launch and sources.
+- JointSpace can wedge under bursts. Space calls, reuse the Digest challenge,
+  and avoid polling when another surface answers.
+- `powerstate` can report `On` during quick standby. Use reachability or
+  `channels/state`.
+- Ambilight Off can be ignored by direct calls on some firmware. The reported
+  path sets menu node 300 to child 310.
+- Some models use Nagra instead of Widevine.
+
+Titan OS MQTT on 8883 is a reported fallback for app launch, keys, keyboard,
+and home state. The FreeTitan server uses JointSpace and the PHI bridge.
+
+## Build
+
+```sh
+python3 tools/build_custom_rootfs.py --check
+python3 tools/build_custom_rootfs.py
+```
+
+The build needs Go 1.22 or later. Use `--server-binary <path>` for an existing
+ARM binary, or `--skip-server` for the BusyBox httpd fallback. Without the
+server, the page has no live API.
+
+The build stages the stock font and launcher icons beside the Cinema page. Those
+assets live in `assets/firmware/apext0/`, which is gitignored.
+
+The first boot seeds `/var/lib/freetitan/server.json` (mode 0600) and the web
+apps into the writable data image.
+
+## Use
+
+- Home: `http://<TV_IP>:8088/`.
+- Classic Cinema: `http://<TV_IP>:8088/cinema.html`.
+- Setup: `/setup/`. Phone remote: `/remote/`. Admin: `/admin/`.
+- Pairing: open `/admin/`, Server tab. Paste the JointSpace app secret, start
+  pairing, and enter the PIN the TV shows. FreeTitan does not ship the app
+  secret.
+- Home Assistant: MQTT tab in `/admin/`. The topic prefix is `freetitan` by
+  default. Installs that used the earlier `cactarium` prefix should update the
+  broker and Home Assistant config, or set the prefix back in `server.json`.
+- Home hook:
+
+  ```sh
+  python3 tools/install_home_hook.py --host <TV_IP> --install
+  ```
+
+  Unplug the TV for 10 seconds after install. `--status` reports the copy, the
+  loader line, and the mount. `--remove` moves `/swdl/UI` to `/swdl/UI.off-*`;
+  a cold boot restores the stock page.
+- Server control:
+
+  ```sh
+  chroot /tmp/freetitan-root /bin/sh /etc/freetitan/freetitan-init check
+  ```
+
+  `start` and `stop` also work.
+
+## Recovery
+
+- Remove the Home hook with `python3 tools/install_home_hook.py --remove`, then
+  cold boot. Delete `/swdl/UI.off-*` after the reboot.
+- Create `/mtd_rwarea/apdat/no_custom_rootfs` and cold boot to disable the
+  custom rootfs. The stock UI and the root shell remain.
+- Stop the server or rename `freetitan-server` to make Home stock at the hook's
+  next check.
+
+## Security
+
+The server has no access token by default. It listens on the LAN, and the init
+opens the port. Set a token in `/var/lib/freetitan/server.json` before you
+expose it beyond a trusted network. Do not port-forward it.
+
+The runtime config holds the JointSpace app secret, pairing credentials, and
+MQTT password at mode 0600.
+
+The daemon refuses cross-origin control writes. A write must come from the same
+origin, a loopback origin, or a file origin, and a body write must be
+`application/json`. Exempt routes: the hook's `text/plain` PHI result and
+diagnostics, the loopback/secret debug channel, the no-body restart and forget
+routes, and the JPEG wallpaper upload.

@@ -40,7 +40,7 @@ image `/usr`.
 The image contains the stock rootfs (libs, tools, vendor compatibility) plus:
 
 - `usr/bin/freetitan-init`: custom service entrypoint (seed source).
-- `usr/bin/freetitan-server`: the vendored Cactarium server, static armv7
+- `usr/bin/freetitan-server`: the FreeTitan daemon, static armv7
   (seed source for `/etc/freetitan/bin/freetitan-server`).
 - `usr/share/freetitan/dashboard/`: the `design/variants` dashboard plus the
   stock font/icons (index = `cinema.html`; seed source).
@@ -135,8 +135,8 @@ cat /mtd_rwarea/apdat/freetitan-dashboard-url
 ```
 
 The 2026-11-05 verification reported `httpd: listening`, `/bin/sh` as `uid=0`,
-`http://127.0.0.1:8088/` as the `FreeTitan — Cinema` page, and persistent
-`/etc/freetitan/test` writes. The init now starts the vendored server first and
+`http://127.0.0.1:8088/` as the `FreeTitan Cinema` page, and persistent
+`/etc/freetitan/test` writes. The init now starts the daemon first and
 reports `listener`; BusyBox httpd is the fallback when the server is absent.
 
 ## Writable state
@@ -175,12 +175,12 @@ skipped.
 
 ## Dashboard
 
-The data `/etc/freetitan/dashboard` contains the `cinema` variant and all its
-wallpapers (seeded from the image on first boot). The local server serves
-`index.html` (`cinema.html`) at `:8088` and `/launcher`, and the vendored
-Cactarium dashboard at `/admin/`; BusyBox httpd is the static fallback.
-Integration with the visible Home is the Cactarium Home hook
-([integration](cactarium-integration.md)).
+The data `/etc/freetitan/dashboard` holds the new home (`index.html` and
+`static/`), the classic Cinema (`cinema.html`), the setup wizard (`setup/`), the
+phone remote (`remote/`), and the wallpapers. The server serves the new home at
+`:8088/` and `/launcher`, the classic page at `/cinema.html`, and the admin page
+at `/admin/`. BusyBox httpd is the static fallback. The Home hook opens the new
+home ([server](server.md)).
 
 The image seeds about 6 MB of dashboard assets (including the stock
 font/icons) and the 9 MB server binary, so the default 64 MB data image

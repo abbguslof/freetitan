@@ -11,14 +11,23 @@ it.
 
 ## Cactarium and Glasshouse
 
-`third_party/cactarium/` is Cactarium (MIT), a local server for Philips Titan OS
-TVs by Pedram Teymoori. Cactarium derives from Glasshouse (MIT, Copyright (c)
-2026 Rory Gallagher). See `third_party/cactarium/LICENSE`,
-`third_party/cactarium/NOTICE`, and `third_party/cactarium/VENDOR.md`.
+The FreeTitan server in `daemon/` derives from Cactarium (MIT), a local server
+for Philips Titan OS TVs by Pedram Teymoori. Cactarium derives from Glasshouse
+(MIT, Copyright (c) 2026 Rory Gallagher). The daemon keeps the upstream MIT
+licence and notice. See `daemon/LICENSE`, `daemon/NOTICE`, and
+`daemon/PROVENANCE.md`.
+
+## HomeKit bridge
+
+The HomeKit (HAP) bridge in `daemon/` uses
+[github.com/brutella/hap](https://github.com/brutella/hap) v0.0.35 (Apache
+License 2.0) and its transitive modules listed in `daemon/go.mod`
+(Apache-2.0, BSD and MIT). The bridge code is FreeTitan's; the Apache-2.0 text
+is included at `daemon/THIRD_PARTY_LICENSES/brutella-hap-LICENSE`.
 
 ## couch-tv
 
-The Cinema idle treatment and scene rotation were informed by
+The idle treatment and scene rotation take cues from
 [couch-tv](https://github.com/Seagey/couch-tv) (MIT). See
 [CREDITS.md](CREDITS.md).
 
@@ -34,16 +43,15 @@ certificates, or blocklists.
 
 ## Fonts
 
-The vendored Cactarium dashboard bundles Outfit and Manrope under the SIL Open
-Font License 1.1. The licence texts are in
-`third_party/cactarium/server/assets/fonts/`.
+The server's admin dashboard bundles Outfit and Manrope under the SIL Open Font
+License 1.1. The licence texts are in `daemon/assets/fonts/`.
 
 ## Stock assets
 
-The stock Opera font and launcher icons are read from the owner's TV at build
-time and copied into the local image. They are not redistributed.
+The stock Opera font and launcher icons come from the owner's TV at build time
+and go into the local image. FreeTitan does not redistribute them.
 
 ## Vendor firmware
 
-Vendor firmware, extracted vendor filesystems, and raw captures are not in this
+Vendor firmware, extracted vendor filesystems, and raw captures stay out of this
 repository. `assets/` is gitignored for local research only.

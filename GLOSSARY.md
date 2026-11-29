@@ -3,8 +3,8 @@
 Terms used in FreeTitan and its docs.
 
 **FreeTitan**
-: The custom userspace layer: chroot, data image, local server, Cinema
-  dashboard, and Home hook. It is not the jailbreak.
+: The local layer after root: chroot, data image, server, new home, phone
+  remote, HomeKit bridge, and Home hook. It is not the jailbreak.
 
 **Toolkit**
 : The [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools),
@@ -12,8 +12,8 @@ Terms used in FreeTitan and its docs.
   underlying research.
 
 **Custom rootfs**
-: The read-only SquashFS image built from the stock userland plus the FreeTitan
-  overlay and the dashboard.
+: The read-only SquashFS image built from the stock userland, the FreeTitan
+  overlay, and the classic Cinema.
 
 **Data image**
 : The writable ext4 image mounted over `/etc`, `/var`, `/home`, `/root`, `/opt`,
@@ -23,30 +23,46 @@ Terms used in FreeTitan and its docs.
 : The `customer_env.sh` block that mounts the images and starts
   `freetitan-init` before `appmgr`/`idtv`.
 
-**Cinema**
-: The FreeTitan dashboard design: a photo-led home surface with a small dock,
-  input panel, Ambilight sheet, and app grid.
+**New home**
+: The catalog-driven home served at `/`. It shows a scene, clock, app row,
+  input row, and dock.
 
-**Scene**
-: A background image in `design/variants/wallpapers/`. The Cinema page rotates
-  through the set.
+**Classic Cinema**
+: The earlier photo-led home, kept at `/cinema.html`.
+
+**FreeTitan server**
+: The first-party daemon in `daemon/`. It provides JointSpace control, pairing,
+  telemetry, MQTT/Home Assistant, the PHI bridge, the app catalog, the
+  capability contract, integrations, and HomeKit.
 
 **Cactarium**
-: The local Go server vendored under `third_party/cactarium/`. It provides
-  JointSpace control, pairing, telemetry, MQTT/Home Assistant, and the PHI
-  bridge.
+: The MIT upstream project the FreeTitan server began as, by Pedram Teymoori.
+  The daemon keeps its licence and notice. Docs call the running service the
+  FreeTitan server.
 
 **Glasshouse**
-: The LG webOS project that Cactarium is modelled on. Its MIT notice travels
-  with the vendored server.
+: The LG webOS project Cactarium draws on. Its MIT notice travels with the
+  daemon.
 
 **PHI bridge**
-: The Cactarium endpoint and Home hook that call native TV functions such as
-  Settings, sources, and app launch.
+: The FreeTitan server endpoint and Home hook that call native TV functions such
+  as Settings, sources, and app launch.
 
 **Home hook**
-: The optional `phi-hook.js` loader that makes Home open Cinema and Home twice
-  open the stock TitanOS home.
+: The optional `phi-hook.js` loader that makes Home open FreeTitan and a second
+  Home press open the stock TitanOS home.
+
+**App catalog**
+: The manifest at `/etc/freetitan/catalog.json`. Each entry is a native, web, or
+  action tile.
+
+**Capability contract**
+: The `caps.json` file that reports the jailbreak level and the available
+  hardware flags. The UI gates features on it.
+
+**Integrations**
+: Web apps such as Jellyfin, Plex, Stremio, and Home Assistant. Each has a URL
+  and an on switch.
 
 **Kill switch**
 : `/mtd_rwarea/apdat/no_custom_rootfs`. Create it and cold boot to disable the
