@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.0
+
+The standalone release.
+
+- New catalog-driven home at `/`, with the classic Cinema kept at
+  `/cinema.html`.
+- First-run wizard at `/setup/`.
+- Phone remote at `/remote/`, a PWA for any phone.
+- HomeKit bridge with a HAP Television.
+- App catalog, capability contract, and web integrations for Jellyfin, Plex,
+  Stremio, and Home Assistant.
+- Cactarium-inspired FreeTitan server in `daemon/`, with the upstream MIT
+  notice and a FreeTitan MQTT identity. The default MQTT prefix and Home
+  Assistant identifiers now use `freetitan`; set `mqtt.prefix` to `cactarium`
+  to keep old topics.
+- Web apps built with Vite and TypeScript.
+- Tests, CI, and docs updated.
+
 ## 0.1.0
 
 First public release.
@@ -15,7 +33,7 @@ First public release.
   TV-only push listener.
 - `freetitan-init` service control, server supervision, and the BusyBox httpd
   fallback.
-- Vendored Cactarium server: JointSpace, telemetry, MQTT/Home Assistant, the
+- Cactarium-inspired server: JointSpace, telemetry, MQTT/Home Assistant, the
   TitanOS cloud-launcher block, and the PHI bridge.
 - Optional Home hook and installer.
 - Cinema dashboard, 50 generated scenes, and refreshed screenshots.
