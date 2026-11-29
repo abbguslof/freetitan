@@ -16,7 +16,7 @@ venv/
 .jointspace_credentials.json
 
 # Raw research assets (large, device-specific, vendor firmware)
-assets/
+/assets/
 dist/
 *.pkg
 *.zip
@@ -39,3 +39,14 @@ Thumbs.db
 
 # Personal photo library, not part of the product
 design/homepagepics/
+
+# Vite web apps: deps and build output are generated
+ui/setup/node_modules/
+ui/setup/dist/
+ui/remote/node_modules/
+ui/remote/dist/
+ui/tv/node_modules/
+ui/tv/dist/
+
+# The daemon uses modules from the proxy; vendor/ is not committed
+daemon/vendor/

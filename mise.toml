@@ -1,0 +1,3 @@
+# The TV daemon builds with Go 1.22 (CI uses 1.22.x).
+[tools]
+go = "1.22"
