@@ -1,7 +1,8 @@
 # FreeTitan server
 
-Status: **BUILT (host and unit tests)**. Hardware checks resume after the
-FreeTitan install on the rooted replacement mainboard.
+Status: **VERIFIED (runtime and API on the replacement mainboard)**; host and
+unit tests pass. First-run onboarding, Home hook install, HomeKit pairing, and
+web launch checks remain open.
 
 The FreeTitan server is the local daemon in `daemon/`. One static Go binary
 provides JointSpace control, pairing, telemetry, MQTT and Home Assistant, the
@@ -75,8 +76,8 @@ changed. The `generic` window is declared at 1280×720.
 The NAM path is built and host-tested. Prometheus exercised the same shortcut
 on a `TPN258E`/`NT72676` `058.010.032.001` unit, and the extracted
 `TPN256E`/`NT72690` `056.002.236.191` `ap0` contains the matching NAM exports
-and `generic=y` shortcut. It has not yet run on the FreeTitan lab unit; the
-replacement mainboard is rooted, but FreeTitan is not installed yet. If
+and `generic=y` shortcut. FreeTitan is installed on the replacement board and
+the helper is present; a live NAM launch remains an open hardware check. If
 `generic` stays open or the helper is missing, the launch fails with both
 backend errors.
 
@@ -91,7 +92,25 @@ backend errors.
 - The stock `/usr` bind hides the image `/usr`. The boot hook seeds the server
   binary, the init, and the web apps into the writable `/etc` before the bind.
 - The host-built image loses SELinux xattrs. The stock `/bin`, `/lib`, `/sbin`,
-  and `/usr` binds stay.
+  and `/usr` binds stay. The hook copies the stock `iptables` and `ip6tables`
+  binaries into `/etc/freetitan/bin` so they run without the `iptables_exec_t`
+  domain transition, which cannot traverse the chroot root under the stock
+  enforcing policy.
+- The hook uses `/mtd_rwarea/apdat/busybox losetup` for both loop images. The
+  system BusyBox 1.36 `losetup` attaches `/swdl` images read-only on this
+  firmware, which leaves the data image unusable.
+- Do not block the whole `titanos.tv` suffix. `libnettvp` uses
+  `app.titanos.tv` for NetTV sign-on; blocking it hangs Wi-Fi setup on
+  "signing up" and leaves the TV on the `DP_201` offline error.
+- The Home hook loads `/launcher` from `http://localhost:8088` in a `file://`
+  PHI page, so a `SameSite=Strict` cookie is not sent in that iframe. The TV
+  server runs with `AllowLoopback`: requests from 127.0.0.1/::1 are trusted,
+  which signs in the TV's own browser even after a phone setup. LAN API clients
+  still need the access code.
+- The launcher iframe must send `{src:"cactarium-launcher", type:"ready"}` and
+  `{src:"cactarium-launcher", type:"alive"}` every 2 seconds. `phi-hook.js`
+  falls back to the stock dashboard when `ready` misses its 3.5 second deadline
+  or `alive` misses its 9 second window.
 - Standby is suspend-to-RAM. The server treats a reachable TV as `On` unless
   `/6/powerstate` returns a real value.
 - Ambilight writes differ by firmware. The server exposes styles and the
@@ -139,8 +158,10 @@ apps into the writable data image.
 - Setup: `/setup/`. Phone remote: `/remote/`. Admin: `/admin/`.
 - Access code: the wizard sets it. The phone enters it once; the TV keeps a
   same-site session.
-- Privacy: the first run blocks the TitanOS cloud home, its telemetry, and the
-  known ad-bidding hosts. Change it in Settings or in `/api/settings`.
+- Privacy: the first run blocks TitanOS telemetry, ACR, and the known
+  ad-bidding hosts. `app.titanos.tv` stays reachable for NetTV sign-up and
+  Wi-Fi setup; the Home hook hides the cloud home. Change it in Settings or in
+  `/api/settings`.
 - Keyboard: the phone remote's text field types through `/dev/uinput` when the
   daemon can create a virtual keyboard; the TV's own `/6/input/text` is the
   fallback. ASCII only.

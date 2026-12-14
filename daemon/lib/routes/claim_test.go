@@ -76,3 +76,37 @@ func TestClaimSetsCodeAndSessionCookie(t *testing.T) {
 		t.Fatalf("change with cookie: code=%d body=%s", rec.Code, rec.Body.String())
 	}
 }
+
+func TestLoopbackAuthIsOptIn(t *testing.T) {
+	store, err := config.Open(filepath.Join(t.TempDir(), "config.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Update(func(c *config.Config) { c.Token = "4321" }); err != nil {
+		t.Fatal(err)
+	}
+	h := New(Options{Store: store, JS: jointspace.New("127.0.0.1", "", "")}).Handler()
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/settings", nil))
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("default loopback without code: code=%d", rec.Code)
+	}
+
+	h = New(Options{Store: store, JS: jointspace.New("127.0.0.1", "", ""), AllowLoopback: true}).Handler()
+	for _, addr := range []string{"127.0.0.1:1234", "[::1]:1234"} {
+		req := httptest.NewRequest(http.MethodGet, "/api/settings", nil)
+		req.RemoteAddr = addr
+		rec = httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("trusted loopback %s: code=%d", addr, rec.Code)
+		}
+	}
+	req := httptest.NewRequest(http.MethodGet, "/api/settings", nil)
+	req.RemoteAddr = "192.168.0.50:1234"
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("LAN without code: code=%d", rec.Code)
+	}
+}

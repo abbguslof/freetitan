@@ -1,17 +1,13 @@
-// Package netblock keeps the TV from loading the TitanOS cloud shell and from
-// calling the known TitanOS, Philips and ad-bidding hosts.
+// Package netblock keeps the TV from calling known TitanOS, Philips and
+// ad-bidding telemetry hosts.
 //
-// libnettvp preloads https://app.titanos.tv in the browser's main window at
-// boot and only brings it forward on Home or power-on; no setting stops that.
-// The host is on CloudFront, whose addresses are shared with other services,
-// so we block names, not addresses: DNS queries and TLS ClientHellos that
-// name a blocked domain are rejected. The suffixes below cover the cloud
-// shell plus the telemetry, ACR, EPG/portal and ad-auction endpoints from the
-// public smart-TV blocklist in philips-titan-tools. The TV's own apps and the
-// streaming services use their own hosts and are unaffected.
-//
-// Blocking the cloud shell also removes the stock cloud keyboard; FreeTitan's
-// phone remote types through uinput instead (daemon/lib/textinject).
+// We do not block the whole titanos.tv suffix: libnettvp uses app.titanos.tv
+// for NetTV sign-on, and blocking it makes Wi-Fi setup spin on "signing up"
+// and leaves the TV on the DP_201 offline error. FreeTitan's Home hook is what
+// hides the cloud home; telemetry, ACR, EPG/portal and ad-auction names from
+// the public smart-TV blocklist in philips-titan-tools are still rejected by
+// DNS query and TLS ClientHello name. The TV's own apps and streaming services
+// use their own hosts and are unaffected.
 package netblock
 
 import (
@@ -25,7 +21,8 @@ const tag = "freetitan-block-titanos"
 // blockedDomains are suffixes: blocking "titanos.tv" blocks api.titanos.tv,
 // events.prod.titanos.tv and eu.app.titanos.tv too.
 var blockedDomains = []string{
-	"titanos.tv",
+	"events-prod01.eu.prod.titanos.tv",
+	"events.prod.titanos.tv",
 	"tpv-analytics.com",
 	"vewd.com",
 	"nettvservices.com",
@@ -79,8 +76,12 @@ func tlsRule(domain string) []string {
 }
 
 // legacy are rules from earlier versions. Sync removes them whether on or off
-// so an upgrade does not leave the old exact app.titanos.tv rules behind.
+// so an upgrade does not leave old rules behind.
 var legacy = [][]string{
+	// The 0.4 whole-suffix titanos.tv rules; they broke NetTV sign-on.
+	dnsRule("udp", dnsSuffix("titanos.tv")),
+	dnsRule("tcp", dnsSuffix("titanos.tv")),
+	tlsRule("titanos.tv"),
 	// The 0.2/0.3 exact app.titanos.tv rules.
 	dnsRule("udp", "|00 03|app|07|titanos|02|tv|00|"),
 	dnsRule("udp", "|01 03|app|07|titanos|02|tv|00|"),

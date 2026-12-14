@@ -2,6 +2,7 @@
 # Sourced snippet for /mtd_rwarea/apdat/customer_env.sh.
 # BEGIN FREETITAN CUSTOM ROOTFS
 (
+    BB=/mtd_rwarea/apdat/busybox
     FR=/tmp/freetitan-root
     FD=/tmp/freetitan-data
     INSTALL=/swdl/freetitan
@@ -9,7 +10,7 @@
        [ -f "$INSTALL/rootfs.sqsh" ] &&
        ! grep -q " $FR " /proc/mounts; then
         mkdir -p "$FR" "$FD" 2>/dev/null
-        losetup /dev/loop6 "$INSTALL/rootfs.sqsh" 2>/dev/null
+        $BB losetup /dev/loop6 "$INSTALL/rootfs.sqsh" 2>/dev/null
         mount -t squashfs -o ro /dev/loop6 "$FR" 2>/dev/null
         # The host-built image has no SELinux xattrs. Use the stock labeled
         # executables (same files) and the labeled static BusyBox so the
@@ -19,7 +20,7 @@
             mount --bind "/$d" "$FR/$d" 2>/dev/null
         done
         if [ -f "$INSTALL/data.img" ]; then
-            losetup /dev/loop5 "$INSTALL/data.img" 2>/dev/null
+            $BB losetup /dev/loop5 "$INSTALL/data.img" 2>/dev/null
             mount -t ext4 /dev/loop5 "$FD" 2>/dev/null
             for d in etc var home root opt usr/local; do
                 mkdir -p "$FD/$d" 2>/dev/null
@@ -71,6 +72,20 @@
                 chmod 755 "$FD/etc/freetitan/bin/freetitan-nam" 2>/dev/null
             fi
 
+            # A stock iptables_exec_t binary transitions to the iptables domain,
+            # which is denied traversal of the unlabeled chroot root under the
+            # stock enforcing policy. Copy the same xtables binary into the
+            # custom bin (unlabeled) so it runs without that transition.
+            for tool in iptables ip6tables; do
+                if [ -x "$FR/usr/sbin/$tool" ] &&
+                   ! cmp -s "$FR/usr/sbin/$tool" \
+                             "$FD/etc/freetitan/bin/$tool" 2>/dev/null; then
+                    cp -f "$FR/usr/sbin/$tool" \
+                          "$FD/etc/freetitan/bin/$tool" 2>/dev/null
+                    chmod 755 "$FD/etc/freetitan/bin/$tool" 2>/dev/null
+                fi
+            done
+
             if [ -f "$FR/etc/freetitan/server.json" ] &&
                [ ! -f "$FD/etc/freetitan/server.json" ]; then
                 cp -f "$FR/etc/freetitan/server.json" "$FD/etc/freetitan/server.json" 2>/dev/null
@@ -110,7 +125,7 @@
             done < "$FR/etc/freetitan/bind-mounts"
         fi
         if [ -x "$FR/etc/freetitan/freetitan-init" ]; then
-            /mtd_rwarea/apdat/busybox chroot "$FR" /bin/sh /etc/freetitan/freetitan-init boot 2>/dev/null
+            $BB chroot "$FR" /bin/sh /etc/freetitan/freetitan-init boot 2>/dev/null
         fi
     fi
 )

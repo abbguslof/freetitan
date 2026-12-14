@@ -51,6 +51,9 @@ class TestTVUI(unittest.TestCase):
         self.assertIn("time_format", main)
         self.assertIn("applyBackground", main)
         self.assertIn("paintWeather", main)
+        self.assertIn("postHook", main)
+        self.assertIn('type: "ready"', main)
+        self.assertIn('type: "alive"', main)
 
 
 if __name__ == "__main__":

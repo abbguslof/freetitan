@@ -84,8 +84,17 @@ class TestCustomRootfs(unittest.TestCase):
             "data.img",
             "freetitan-init",
             "bind-mounts",
+            "$BB losetup /dev/loop5",
+            "$BB losetup /dev/loop6",
+            "for tool in iptables ip6tables",
         ):
             self.assertIn(token, text)
+
+    def test_deploy_nc_uses_dev_null(self):
+        text = (TOOLS / "deploy_custom_rootfs.py").read_text(encoding="utf-8")
+        self.assertNotIn("nc {host_ip} {port} >", text)
+        self.assertNotIn("nc {host_ip} {port} >>", text)
+        self.assertIn("nc {host_ip} {port} < /dev/null", text)
 
     def test_deploy_help(self):
         result = subprocess.run(

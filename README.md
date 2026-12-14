@@ -20,7 +20,7 @@
 FreeTitan replaces the parts of the TV you see and touch. The tuner, HDMI,
 picture, sound, Ambilight, DRM, and hardware decoder keep working. You get a
 calm local home, a real keyboard on every phone, Apple Home, and a TV that
-stops loading its cloud home, telemetry, and ad feed.
+replaces the cloud home and stops sending telemetry and ad requests.
 
 ## What you get
 
@@ -42,17 +42,19 @@ stops loading its cloud home, telemetry, and ad feed.
 
 - **Private.** The home runs on the TV. FreeTitan sends no usage data to a
   FreeTitan service. Your streaming logins stay with the apps. The first run
-  blocks the TitanOS cloud home, its telemetry, and the known ad-bidding hosts
-  by default. The home's only third-party call is the optional weather badge,
-  and it is off until you set a location. The phone remote looks up a city name
-  at Open-Meteo when you ask it to; the TV only receives the coordinates.
+  blocks TitanOS telemetry, ACR, and the known ad-bidding hosts by default;
+  `app.titanos.tv` stays reachable so stock NetTV sign-up and Wi-Fi setup keep
+  working, and the Home hook keeps the cloud home off screen. The home's only
+  third-party call is the optional weather badge, and it is off until you set a
+  location. The phone remote looks up a city name at Open-Meteo when you ask it
+  to; the TV only receives the coordinates.
 - **Secure.** The wizard sets an access code. The TV keeps a same-site session,
   and the phone enters the code once. The API refuses cross-origin writes, and
   the firewall opens only the home and Apple Home ports.
 - **Fast.** The home loads from the TV, not the cloud. The daemon is one 9 MB
   binary capped at 48 MiB, and the image is about 24 MB.
-- **Debloated.** FreeTitan takes the cloud home out of the loop. The vendor
-  apps, tuner, DRM, and picture pipeline stay.
+- **Debloated.** FreeTitan replaces the cloud home with a local screen. The
+  vendor apps, tuner, DRM, and picture pipeline stay.
 
 ## What it is not
 
@@ -112,8 +114,7 @@ The detailed guide is in [Install](docs/guides/install.md).
 
 ## Undo
 
-- **Keep telemetry and the cloud home.** Turn the privacy toggle off in
-  Settings.
+- **Keep telemetry and ads.** Turn the privacy toggle off in Settings.
 - **Restore the stock Home.** Settings, Home screen, Restore stock Home, then
   restart.
 - **Disable FreeTitan.** `touch /mtd_rwarea/apdat/no_custom_rootfs` and cold
@@ -123,14 +124,20 @@ The detailed guide is in [Install](docs/guides/install.md).
 
 ## Status
 
-The replacement mainboard is installed, set up, and persistently rooted on
-`TPN256E_V056.002.236.191`; its read-only backup is verified and the boot chain
-is stock. The original board is in the XBoot loop after a toolkit A/B test.
-Before that failure, the unit ran the custom rootfs, data image, persistence,
-and boot hook. Host tests cover the home, wizard, remote, access code, Home
-install, HomeKit bridge, integrations, backgrounds, telemetry block rules,
-keyboard injection selection, and server APIs. Hardware checks resume after the
-FreeTitan install on the replacement board.
+The replacement mainboard is installed, set up, persistently rooted, and has
+FreeTitan 0.4.0 running on `TPN256E_V056.002.236.191`; its read-only backup is
+verified and the boot chain is stock. The original board is in the XBoot loop
+after a toolkit A/B test. Before that failure, the unit ran the custom rootfs,
+data image, persistence, and boot hook. Host tests cover the home, wizard,
+remote, access code, Home install, HomeKit bridge, integrations, backgrounds,
+telemetry block rules, keyboard injection selection, and server APIs. On the
+replacement board the custom rootfs, read-write data image, server listener,
+telemetry block rules, and HTTP APIs are verified. First-run onboarding and
+Home hook install are done. The FreeTitan launcher rendered in the TV's
+browser, and its `ready` and `alive` heartbeat now keeps `phi-hook.js` from
+bouncing back to TitanOS. Confirm the overlay on the TV, then check Wi-Fi setup,
+HomeKit pairing, and web launch. See the [roadmap](docs/roadmap.md) for the
+local-first direction and the work after this fix.
 
 FreeTitan has not tested other models. A shared chassis name does not guarantee
 the same partition layout, policy, or signatures. See

@@ -10,7 +10,8 @@
 # If the server binary is missing it falls back to the static BusyBox httpd, so
 # the page still appears without the API.
 
-PATH=/sbin:/bin:/usr/sbin:/usr/bin
+PATH=/etc/freetitan/bin:/sbin:/bin:/usr/sbin:/usr/bin
+export PATH
 BASE=/etc/freetitan/dashboard
 RUN=/run/freetitan
 LOG=/var/log/freetitan

@@ -33,6 +33,51 @@ type Data = { settings: Settings; apps: AppEntry[]; backgrounds: BackgroundPictu
 type Grid = { rows: HTMLElement[][]; row: number; col: number };
 
 const MOCK = new URLSearchParams(location.search).has("mock");
+const IN_FRAME = window.parent !== window;
+let launcherAnnounced = false;
+
+function postHook(message: Record<string, unknown>): void {
+  if (!IN_FRAME) return;
+  try {
+    window.parent.postMessage({ src: "cactarium-launcher", ...message }, "*");
+  } catch {
+    /* the hook frame may be gone */
+  }
+}
+
+function announceLauncher(): void {
+  if (launcherAnnounced) return;
+  launcherAnnounced = true;
+  window.addEventListener("message", onHookMessage);
+  window.focus();
+  postHook({ type: "ready", info: { w: window.innerWidth, h: window.innerHeight } });
+  window.setInterval(() => postHook({ type: "alive" }), 2000);
+}
+
+function onHookMessage(event: MessageEvent): void {
+  const message = event.data as { src?: string; type?: string; [key: string]: unknown } | null;
+  if (!message || typeof message !== "object" || message.src !== "cactarium-hook") return;
+  if (IN_FRAME && event.source !== window.parent) return;
+  if (message.type === "shown") {
+    void refreshState();
+    void refreshConfig();
+  } else if (message.type === "home") {
+    if (overlayGrid) closeOverlay();
+    homeGrid.row = 0;
+    homeGrid.col = 0;
+    paintFocus();
+    window.scrollTo(0, 0);
+  } else if (message.type === "key") {
+    onKey({
+      type: message.ev,
+      keyCode: message.keyCode,
+      key: message.key,
+      repeat: false,
+      preventDefault() {},
+      stopPropagation() {},
+    } as unknown as KeyboardEvent);
+  }
+}
 const ACCENTS = ["#4f8dff", "#ff6b6b", "#ffb020", "#2dd4bf", "#a78bfa", "#f472b6", "#84cc16", "#e5e7eb"];
 const STATIC_INPUTS: InputState[] = [
   { type_id: 6, name: "TV" },
@@ -535,8 +580,8 @@ function openSettings(): void {
   const blocked = data.settings.launcher?.block_titanos ?? false;
   const privacy = el("div", "card");
   privacy.append(el("h3", "sheet-sub", "Privacy"));
-  privacy.append(el("p", "hint", blocked ? "TitanOS telemetry and the cloud home are blocked." : "TitanOS telemetry and the cloud home are allowed."));
-  privacy.append(button(blocked ? "Allow telemetry and cloud" : "Block telemetry and cloud", "chip", () => void togglePrivacy(!blocked)));
+  privacy.append(el("p", "hint", blocked ? "TitanOS telemetry and ads are blocked." : "TitanOS telemetry and ads are allowed."));
+  privacy.append(button(blocked ? "Allow telemetry and ads" : "Block telemetry and ads", "chip", () => void togglePrivacy(!blocked)));
   body.append(privacy);
 
   const installed = data.homeHook?.installed ?? false;
@@ -599,7 +644,7 @@ function openSettings(): void {
 async function togglePrivacy(block: boolean): Promise<void> {
   try {
     data.settings = await setCloudBlocked(block);
-    toast(block ? "Cloud home blocked" : "Cloud home allowed");
+    toast(block ? "Telemetry and ads blocked" : "Telemetry and ads allowed");
     closeOverlay();
     openSettings();
   } catch (err) {
@@ -922,6 +967,16 @@ function onKey(event: KeyboardEvent): void {
 
   const key = event.key;
   const code = event.keyCode;
+  const rawCode: unknown = code;
+  if (IN_FRAME && typeof rawCode === "string") {
+    if (rawCode === "VK_BACK") {
+      event.preventDefault();
+      if (event.type === "keydown" && overlayGrid) closeOverlay();
+      return;
+    }
+    postHook({ type: "key", ev: event.type, keyCode: rawCode, key: event.key || null, repeat: !!event.repeat });
+    return;
+  }
   const back = key === "Escape" || key === "Backspace" || key === "BrowserBack" || key === "GoBack" || code === 27 || code === 8;
   if (back) {
     if (overlayGrid) {
@@ -1018,6 +1073,7 @@ function fatal(err: unknown): void {
 async function boot(): Promise<void> {
   const root = document.getElementById("app");
   if (!root) return;
+  announceLauncher();
   if (MOCK) {
     data = mockData();
     const toastNode = el("div", "toast");

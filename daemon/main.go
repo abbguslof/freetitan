@@ -119,6 +119,7 @@ func main() {
 		Caps:              capabilities,
 		TextInjector:      keyboard,
 		WebLauncher:       namlaunch.New(namlaunch.DefaultHelper),
+		AllowLoopback:     true,
 		HomeKitStatus: func() (bool, bool, string) {
 			if hk == nil {
 				if hkErr != nil {

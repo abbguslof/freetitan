@@ -33,6 +33,9 @@ class TestSetupUI(unittest.TestCase):
         routes = (REPO_ROOT / "daemon" / "lib" / "routes" / "server.go").read_text(encoding="utf-8")
         self.assertIn("needsSetup", routes)
         self.assertIn("/setup/", routes)
+        main = (UI / "src" / "main.ts").read_text(encoding="utf-8")
+        self.assertIn('focusables[focusIndex]?.click()', main)
+        self.assertIn('input.dataset.nav = "1"', main)
 
 
 if __name__ == "__main__":

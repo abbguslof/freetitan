@@ -93,14 +93,17 @@ def push_file(
             )
     if offset == 0:
         shell.run(f"rm -f {part_q}", timeout=15)
+    # Keep nc off the telnet PTY: otherwise it consumes the queued shell
+    # marker line, sends it back to the push socket, and stalls the transfer.
     if decompress:
         pipeline = (
-            f"{BUSYBOX} nc {host_ip} {port} | {BUSYBOX} gunzip -c > {part_q}"
+            f"{BUSYBOX} nc {host_ip} {port} < /dev/null | "
+            f"{BUSYBOX} gunzip -c > {part_q}"
         )
     elif offset:
-        pipeline = f"{BUSYBOX} nc {host_ip} {port} >> {part_q}"
+        pipeline = f"{BUSYBOX} nc {host_ip} {port} < /dev/null >> {part_q}"
     else:
-        pipeline = f"{BUSYBOX} nc {host_ip} {port} > {part_q}"
+        pipeline = f"{BUSYBOX} nc {host_ip} {port} < /dev/null > {part_q}"
     command = (
         f"{pipeline}; echo PUSH_RC=$?; ls -l {part_q}; "
         f"{BUSYBOX} sha256sum {part_q}"

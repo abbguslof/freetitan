@@ -44,6 +44,10 @@ class TestDaemonIntegration(unittest.TestCase):
             "iptables",
         ):
             self.assertIn(token, text)
+        self.assertIn(
+            "PATH=/etc/freetitan/bin:/sbin:/bin:/usr/sbin:/usr/bin",
+            text,
+        )
         self.assertLess(text.index("start_server()"), text.index("start_httpd()"))
 
     def test_boot_hook_seeds_server_and_dashboard(self):

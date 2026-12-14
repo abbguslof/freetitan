@@ -64,6 +64,7 @@ function checkbox(label: string, value: boolean, onChange: (v: boolean) => void)
   const input = document.createElement("input");
   input.type = "checkbox";
   input.checked = value;
+  input.dataset.nav = "1";
   input.addEventListener("change", () => onChange(input.checked));
   wrap.append(input, el("span", "", label));
   return wrap;
@@ -303,12 +304,12 @@ function stepFinish(): HTMLElement {
   const privacy = el("div", "card");
   privacy.append(el("h2", "section", "Privacy"));
   privacy.append(
-    checkbox("Block the TitanOS cloud home", state.blockCloud, (v) => {
+    checkbox("Block TitanOS telemetry and ads", state.blockCloud, (v) => {
       state.blockCloud = v;
     }),
   );
   privacy.append(
-    el("p", "hint", "The TV uses your local Home instead of the ad-driven cloud feed. Some models may lose the cloud keyboard; turn this off if you need it."),
+    el("p", "hint", "Stops analytics, ACR, and ad-bidding requests. The Home hook keeps the cloud home off screen; turn this off if you need the stock keyboard or sign-up."),
   );
   sec.append(privacy);
 
@@ -496,25 +497,48 @@ async function skip(): Promise<void> {
 function onKey(event: KeyboardEvent): void {
   const target = event.target as HTMLElement | null;
   const inField = target?.tagName === "INPUT" || target?.tagName === "TEXTAREA";
-  if (event.key === "Escape") {
+  const key = event.key;
+  const code = event.keyCode;
+  if (
+    key === "Escape" ||
+    key === "Backspace" ||
+    key === "BrowserBack" ||
+    key === "GoBack" ||
+    code === 27 ||
+    code === 8
+  ) {
     if (inField) (target as HTMLInputElement).blur();
     else if (state.step > 0) go(state.step - 1);
     return;
   }
   if (inField) {
-    if (event.key === "Enter") {
+    if (key === "Enter" || code === 13) {
       event.preventDefault();
       next();
     }
     return;
   }
-  if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+  if (key === "Enter" || code === 13) {
+    event.preventDefault();
+    focusables[focusIndex]?.click();
+    return;
+  }
+  if (key === "ArrowRight" || key === "ArrowDown" || code === 39 || code === 40) {
     event.preventDefault();
     move(1);
-  } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+  } else if (key === "ArrowLeft" || key === "ArrowUp" || code === 37 || code === 38) {
     event.preventDefault();
     move(-1);
   }
+}
+
+function syncFocus(event: FocusEvent): void {
+  const target = event.target as HTMLElement | null;
+  if (!target) return;
+  const index = focusables.indexOf(target);
+  if (index < 0) return;
+  focusIndex = index;
+  for (const [i, f] of focusables.entries()) f.classList.toggle("is-focus", i === focusIndex);
 }
 
 async function boot(): Promise<void> {
@@ -544,6 +568,7 @@ async function boot(): Promise<void> {
     };
     render();
     window.addEventListener("keydown", onKey);
+    document.addEventListener("focusin", syncFocus);
   } catch (err) {
     root.replaceChildren(
       el("p", "loading", "Could not reach the FreeTitan daemon: " + (err instanceof Error ? err.message : String(err))),

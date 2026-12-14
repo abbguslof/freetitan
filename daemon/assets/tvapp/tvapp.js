@@ -448,8 +448,8 @@
     var l = launcherOf(d), on = l.enabled !== false, r = [head('Home')];
     r.push(toggle('FreeTitan launcher', on, on ? 'The Home button opens the FreeTitan launcher.' : 'The Home button opens the stock TitanOS home.',
       function (next) { return send('/api/settings', { launcher: { enabled: next } }); }, { delay: 0 }));
-    r.push(toggle('Block the TitanOS home', !!l.block_titanos,
-      'Keeps the TV from loading app.titanos.tv, the TitanOS cloud home screen, so only the FreeTitan launcher shows. Applies when the launcher is on.',
+    r.push(toggle('Block TitanOS telemetry and ads', !!l.block_titanos,
+      'Stops analytics, ACR, and ad-bidding requests. The Home hook keeps the cloud home off screen. Applies when the launcher is on.',
       function (next) { return send('/api/settings', { launcher: { block_titanos: next } }); }, { delay: 0, onWord: 'Blocked', offWord: 'Not blocked' }));
     if (!on) return r;
 

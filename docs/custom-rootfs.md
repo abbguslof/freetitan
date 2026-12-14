@@ -197,6 +197,16 @@ SquashFS. The hook therefore bind-mounts the stock labeled `/bin`, `/lib`,
 data `/etc`. A future image built with the live xattrs could drop the binds;
 the runtime result is the same full userland.
 
+Two firmware details affect the enforcing-policy boot:
+
+- The hook creates both loop devices with `/mtd_rwarea/apdat/busybox losetup`.
+  The system BusyBox 1.36 `losetup` marks files on `/swdl` read-only; that
+  leaves the ext4 data image mounted read-only and the seed step fails.
+- The stock `iptables` and `ip6tables` labels transition to the iptables domain,
+  which cannot traverse the unlabeled chroot root. The hook copies the same
+  binaries into `/etc/freetitan/bin` so the init and server can install the
+  INPUT and OUTPUT rules.
+
 ## Recovery
 
 - Kill switch: create `/mtd_rwarea/apdat/no_custom_rootfs`, cold boot.

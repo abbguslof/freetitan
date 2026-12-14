@@ -1,32 +1,29 @@
 # Vision
 
-FreeTitan gives a rooted Philips Titan OS TV a local layer you control: a home,
-a server, a remote, and integrations.
+FreeTitan gives a rooted Philips Titan OS TV a local home, server, phone remote, and integrations. The root path and recovery stay in the [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools); this repo owns the product layer.
 
 ## Goals
 
-1. Keep the stock TV working: tuner, HDMI, picture, audio, Ambilight, remote,
-   CEC, the certified DRM path, and hardware decode.
-2. Replace the cloud home with a local home and a local server.
-3. Put control on any phone and in HomeKit.
-4. Keep the install reversible: the stock UI, root shell, and USB recovery
-   stay.
-5. Keep the signed boot chain, kernel, and NFSB images untouched.
-6. Keep credentials local and avoid unnecessary outbound traffic.
+1. Keep the TV hardware working: tuner, HDMI, picture, audio, Ambilight, remote, CEC, certified DRM, and hardware decode.
+2. Make FreeTitan Home the screen for normal use. The vendor cloud dashboard stays out of the way.
+3. Run the dashboard and server on the TV, with phone control and HomeKit as extras.
+4. Make setup and daily use work without a forced vendor account, cloud sign-up, or ad feed.
+5. Keep changes reversible with backups, a kill switch, and USB recovery.
+6. Keep the signed boot chain, kernel, and NFSB images untouched.
 
 ## Non-goals
 
-- Rooting or jailbreaking the TV. The toolkit owns that path.
+- Rooting or jailbreaking another TV. The toolkit owns that path.
 - Flashing a modified NFSB image or boot area.
 - Replacing the stock kernel, DRM, or media pipeline.
-- A remote exploit or a cloud bypass for a device you do not own.
+- A remote exploit or a cloud bypass for a TV you do not own.
+- Shipping vendor firmware or secrets in this repo.
 
 ## Acceptance
 
-- The stock TV still boots, tunes, plays DRM content, and switches HDMI.
+- Pressing Home keeps FreeTitan on screen. Double Home opens the stock UI on purpose.
+- The TV boots, tunes, plays DRM content, and switches HDMI through the stock media stack.
+- Setup, Wi-Fi, apps, inputs, and settings work from the TV and the phone remote without the vendor cloud dashboard.
 - The custom rootfs and data image survive a cold boot.
-- The home opens from the TV and the LAN and reads live state.
-- The phone remote controls the TV from iPhone, Android, and desktop.
 - HomeKit shows the TV after pairing.
-- The local server starts before `appmgr` and falls back cleanly.
 - The kill switch and hook backup restore the stock UI.

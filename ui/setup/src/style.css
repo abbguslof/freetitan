@@ -435,6 +435,12 @@ body {
   accent-color: var(--accent);
 }
 
+.check input.is-focus,
+.check input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .code-input {
   max-width: 240px;
   padding: 0.8rem 1rem;

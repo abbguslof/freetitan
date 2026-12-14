@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -63,6 +64,9 @@ type Options struct {
 	// Nil falls back to JointSpace's /6/input/text.
 	TextInjector TextInjector
 	WebLauncher  WebLauncher
+	// AllowLoopback trusts the TV's own browser over 127.0.0.1/::1, so the
+	// Home-hook iframe is signed in even when setup was finished on a phone.
+	AllowLoopback bool
 }
 
 // TextInjector is the small surface the server needs from a virtual keyboard.
@@ -120,6 +124,7 @@ type Server struct {
 	homeKitStatus func() (running, paired bool, err string)
 	injector      TextInjector
 	webLauncher   WebLauncher
+	allowLoopback bool
 }
 
 func New(o Options) *Server {
@@ -137,6 +142,7 @@ func New(o Options) *Server {
 		refresh: make(chan struct{}, 1), netSync: o.NetSync, catalog: o.Catalog,
 		dashboard: o.DashboardDir, appCatalog: appCatalog, capabilities: capabilities,
 		homeKitStatus: o.HomeKitStatus, injector: o.TextInjector, webLauncher: o.WebLauncher,
+		allowLoopback: o.AllowLoopback,
 	}
 }
 
@@ -384,10 +390,24 @@ func allowedOrigin(origin string) bool {
 	return false
 }
 
+// isLoopback reports whether the request came from this TV.
+func isLoopback(r *http.Request) bool {
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		host = r.RemoteAddr
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
 // authed enforces config.token on API routes. Hashing first makes the
 // constant-time compare independent of the token length.
 func (s *Server) authed(h http.HandlerFunc) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if s.allowLoopback && isLoopback(r) {
+			h(w, r)
+			return
+		}
 		if tok := s.store.Get().Token; tok != "" {
 			got := r.Header.Get("X-Cactarium-Token")
 			if got == "" {

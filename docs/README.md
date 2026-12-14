@@ -5,9 +5,12 @@ Philips Titan OS TV that you rooted. Rooting is a separate step: follow
 [philips-titanos-tools](https://github.com/abbguslof/philips-titanos-tools)
 first, then return here.
 
-The replacement mainboard is installed, set up, and persistently rooted; the
-boot chain is stock. Hardware labels refer to runs on the original board until
-the FreeTitan install is re-run. Host tests pass.
+The replacement mainboard is installed, set up, persistently rooted, and has
+FreeTitan 0.4.0 running with the server on `:8088`. The boot chain is stock.
+Setup fixes (TV-remote activation, loopback sign-in, and keeping
+`app.titanos.tv` reachable for NetTV/Wi-Fi sign-up) are deployed. The dashboard
+now sends the Home-hook heartbeat; on-TV overlay and Wi-Fi confirmation remain
+open. Host tests pass. See [roadmap](roadmap.md) for the local-first phases.
 
 Status labels:
 
@@ -36,7 +39,7 @@ Status labels:
 
 | Document | Status | Contents |
 | :--- | :--- | :--- |
-| [FreeTitan server](server.md) | **BUILT** | Cactarium-inspired daemon, API, catalog, HomeKit, integrations, Home hook, MQTT/Home Assistant. |
+| [FreeTitan server](server.md) | **VERIFIED / BUILT** | Cactarium-inspired daemon, API, catalog, HomeKit, integrations, Home hook, MQTT/Home Assistant. |
 | [Titan OS control surfaces](reference/titan-os-control.md) | **REPORTED** | External JointSpace, MQTT, DIAL, Ambilight, and stability findings. |
 | [Design references](../design/README.md) | **CURRENT** | Home, setup, remote, and settings screenshots; wallpaper and provenance. |
 

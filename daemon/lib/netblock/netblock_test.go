@@ -62,3 +62,20 @@ type fakeErr struct{}
 func (fakeErr) Error() string { return "no such rule" }
 
 var errFake = fakeErr{}
+
+func TestNoWholeTitanOSSuffix(t *testing.T) {
+	for _, d := range blockedDomains {
+		if d == "titanos.tv" {
+			t.Fatal("blocking titanos.tv breaks NetTV sign-on")
+		}
+	}
+	found := false
+	for _, r := range legacy {
+		if strings.Contains(strings.Join(r, " "), "|07|titanos|02|tv|00|") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("legacy whole-suffix rules are not cleaned up")
+	}
+}

@@ -37,6 +37,30 @@ ls -l /etc/freetitan/bin/freetitan-server /etc/freetitan/dashboard/index.html
 If the server is missing, the init starts BusyBox httpd and serves the static
 page without the API. Rebuild with Go 1.22+ or pass a prebuilt ARM binary.
 
+## Wi-Fi setup spins on "signing up" or the TV shows `DP_201`
+
+`libnettvp` uses `app.titanos.tv` for NetTV sign-on. Blocking the whole
+`titanos.tv` suffix breaks sign-on and leaves the stock launcher on the offline
+error. Current builds block only telemetry, ACR, and ad hosts and remove the old
+suffix rules on server start; the Home hook hides the cloud home. Restart the
+server after upgrading, and check that `app.titanos.tv` resolves on the TV.
+
+## Home shows FreeTitan briefly then returns to TitanOS
+
+`phi-hook.js` expects the launcher iframe to send `ready` and an `alive`
+message every 2 seconds. The FreeTitan dashboard now sends both. Rebuild the UI
+with `tools/build_ui.sh` and deploy the updated rootfs. Check the browser
+console if the overlay still drops; a missing heartbeat makes the hook fall
+back after 3.5 seconds.
+
+## Setup buttons do nothing with the TV remote
+
+The setup wizard binds the remote's arrow keys, Enter/OK, and Back to the
+focused button and checkbox. Rebuild the UI with `tools/build_ui.sh` and deploy
+the updated rootfs. The TV server trusts loopback API requests, so finishing
+setup on a phone leaves the TV Home iframe signed in; return to the TV Home
+screen once after restarting.
+
 ## The server runs but pairing or controls fail
 
 Open `http://<TV_IP>:8088/admin/`, Server tab. Pair with the JointSpace app

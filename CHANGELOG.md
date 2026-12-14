@@ -11,6 +11,33 @@
 - Update the state docs for the replacement mainboard: it is set up on
   `TPN256E_V056.002.236.191`, USB-rooted, backed up read-only, and persistently
   rooted; the boot chain is stock. The original board remains in the XBoot loop.
+- Fix custom-rootfs boot on the stock enforcing policy: use the toolkit BusyBox
+  `losetup` so the data image mounts read-write, and copy the stock
+  `iptables`/`ip6tables` binaries into the data bin so firewall and telemetry
+  rules apply inside the chroot.
+- Fix network deploy stalls: keep the TV-side `nc` off the telnet PTY so it no
+  longer consumes the shell marker line or truncates the SHA-256-verified push.
+- Record FreeTitan 0.4.0 running on the replacement mainboard: rootfs, writable
+  data, `:8088` server, `:51826` HomeKit listener, telemetry block, and web/API
+  routes verified.
+- Fix the first-run wizard with the TV remote: Enter/OK activates the focused
+  button, Back/Escape returns, clicks move the focus ring, and the privacy/Home
+  checkboxes are reachable and toggleable. The TV server trusts loopback API
+  requests so the Home-hook iframe is signed in after a phone setup even though
+  a `SameSite` cookie is not sent from the `file://` PHI page; LAN clients keep
+  requiring the access code.
+- Stop blocking the whole `titanos.tv` suffix: `app.titanos.tv` stays reachable
+  so NetTV sign-up and Wi-Fi setup finish. Telemetry/ACR/ad hosts stay blocked;
+  old suffix rules are removed on start, and the Home hook keeps the cloud home
+  off screen.
+- Keep the Home hook open: the TV dashboard now sends the `ready` and 2 second
+  `alive` messages that `phi-hook.js` requires. Without them the hook timed out
+  after 3.5 seconds and bounced back to the TitanOS dashboard. Verified in the
+  TV browser with an iframe wrapper: `ready` and two `alive` messages arrived.
+- Document the local-first direction and the next phases in the roadmap:
+  remove the vendor web path, add local Wi-Fi and settings, reach dashboard
+  parity, and add UX work including pointer states, motion, and a burn-in safe
+  screensaver.
 
 ## 0.4.0
 

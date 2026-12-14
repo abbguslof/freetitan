@@ -1,8 +1,11 @@
 # Compatibility
 
-The replacement mainboard is installed, set up, and persistently rooted on
-`TPN256E_V056.002.236.191`. The verified row records runs on the original board
-until the FreeTitan install is re-run. Host tests pass.
+The replacement mainboard is installed, set up, persistently rooted, and has
+FreeTitan 0.4.0 running on `TPN256E_V056.002.236.191`. The verified row records
+the original-board custom rootfs results; the replacement board has verified
+the rootfs, read-write data, server, telemetry block, and HTTP APIs. Setup
+usability fixes and the Home heartbeat are deployed; on-TV overlay and Wi-Fi
+sign-up confirmation are pending. Host tests pass.
 
 FreeTitan runs after root. The toolkit's
 [model support](https://github.com/abbguslof/philips-titanos-tools#model-support)
