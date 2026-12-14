@@ -8,9 +8,9 @@
   `arm-linux-gnueabihf-gcc` (or pass `--nam-helper`); without either the build
   warns and keeps the PHI path. Host tests cover the Go wrapper and the C
   helper against a fake `libnam.so`.
-- Update the state docs for the replacement mainboard: it boots to the stock
-  setup screen and is not rooted or set up yet. The original board remains in
-  the XBoot loop.
+- Update the state docs for the replacement mainboard: it is set up on
+  `TPN256E_V056.002.236.191`, USB-rooted, backed up read-only, and persistently
+  rooted; the boot chain is stock. The original board remains in the XBoot loop.
 
 ## 0.4.0
 

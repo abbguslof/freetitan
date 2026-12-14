@@ -1,8 +1,8 @@
 # Compatibility
 
-The replacement mainboard is installed and boots to the stock setup screen; it
-is not rooted or set up yet. The verified row records runs on the original
-board. Host tests pass.
+The replacement mainboard is installed, set up, and persistently rooted on
+`TPN256E_V056.002.236.191`. The verified row records runs on the original board
+until the FreeTitan install is re-run. Host tests pass.
 
 FreeTitan runs after root. The toolkit's
 [model support](https://github.com/abbguslof/philips-titanos-tools#model-support)

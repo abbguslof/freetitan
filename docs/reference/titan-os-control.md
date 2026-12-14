@@ -79,8 +79,8 @@ and is `0x2038` bytes; the target manifest declares `generic=y` as a shortcut to
 The FreeTitan lab firmware `056.002.236.191` extracted `ap0` has
 `libnam.so` reporting `v1.2.22 [20241029]`, the same exported functions, and
 the same `generic` manifest shortcut. Runtime qualification is still pending
-because the replacement mainboard is not rooted yet. Prometheus released this
-path under GPL-3.0-or-later;
+because the replacement mainboard has not run FreeTitan yet. Prometheus
+released this path under GPL-3.0-or-later;
 FreeTitan's helper is an independent MIT implementation from the observed ABI
 and behavior, not a copy of Prometheus code.
 

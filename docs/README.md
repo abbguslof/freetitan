@@ -5,9 +5,9 @@ Philips Titan OS TV that you rooted. Rooting is a separate step: follow
 [philips-titanos-tools](https://github.com/abbguslof/philips-titanos-tools)
 first, then return here.
 
-The replacement mainboard is installed and boots to the stock setup screen; it
-is not rooted or set up yet. Hardware labels refer to runs on the original
-board. Host tests pass.
+The replacement mainboard is installed, set up, and persistently rooted; the
+boot chain is stock. Hardware labels refer to runs on the original board until
+the FreeTitan install is re-run. Host tests pass.
 
 Status labels:
 

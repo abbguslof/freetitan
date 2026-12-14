@@ -1,7 +1,7 @@
 # FreeTitan server
 
 Status: **BUILT (host and unit tests)**. Hardware checks resume after the
-replacement mainboard is rooted and set up.
+FreeTitan install on the rooted replacement mainboard.
 
 The FreeTitan server is the local daemon in `daemon/`. One static Go binary
 provides JointSpace control, pairing, telemetry, MQTT and Home Assistant, the
@@ -76,8 +76,8 @@ The NAM path is built and host-tested. Prometheus exercised the same shortcut
 on a `TPN258E`/`NT72676` `058.010.032.001` unit, and the extracted
 `TPN256E`/`NT72690` `056.002.236.191` `ap0` contains the matching NAM exports
 and `generic=y` shortcut. It has not yet run on the FreeTitan lab unit; the
-replacement mainboard is installed and boots to the stock setup screen, unrooted.
-If `generic` stays open or the helper is missing, the launch fails with both
+replacement mainboard is rooted, but FreeTitan is not installed yet. If
+`generic` stays open or the helper is missing, the launch fails with both
 backend errors.
 
 ## Constraints

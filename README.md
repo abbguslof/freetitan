@@ -123,13 +123,14 @@ The detailed guide is in [Install](docs/guides/install.md).
 
 ## Status
 
-The replacement mainboard is installed. It boots to the stock setup screen and
-is not rooted or set up yet. The original board is in the XBoot loop after a
-toolkit A/B test. Before that failure, the unit ran the custom rootfs, data
-image, persistence, and boot hook. Host tests cover the home, wizard, remote,
-access code, Home install, HomeKit bridge, integrations, backgrounds, telemetry
-block rules, keyboard injection selection, and server APIs. Hardware checks
-resume after root and setup on the replacement board.
+The replacement mainboard is installed, set up, and persistently rooted on
+`TPN256E_V056.002.236.191`; its read-only backup is verified and the boot chain
+is stock. The original board is in the XBoot loop after a toolkit A/B test.
+Before that failure, the unit ran the custom rootfs, data image, persistence,
+and boot hook. Host tests cover the home, wizard, remote, access code, Home
+install, HomeKit bridge, integrations, backgrounds, telemetry block rules,
+keyboard injection selection, and server APIs. Hardware checks resume after the
+FreeTitan install on the replacement board.
 
 FreeTitan has not tested other models. A shared chassis name does not guarantee
 the same partition layout, policy, or signatures. See

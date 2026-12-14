@@ -19,7 +19,7 @@ phone remote, HomeKit, and integrations. The root path and recovery stay in the
 
 ## Next
 
-- Root and set up the replacement mainboard, then re-run the hardware checks.
+- Install FreeTitan on the rooted replacement mainboard, then re-run the hardware checks.
 - Pair HomeKit and confirm AirPlay and Cast on the new board.
 - Run the Home hook and web integration launch on the TV.
 - Use the level-3.5 runtime capabilities for hardware control through the
