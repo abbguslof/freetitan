@@ -188,6 +188,7 @@ case "$1" in
         echo "rootfs: $(cat /etc/freetitan/version 2>/dev/null)"
         echo "dashboard: $(ls -l "$BASE/index.html" 2>/dev/null)"
         echo "server: $([ -x "$SERVER" ] && echo present || echo missing)"
+        echo "nam launcher: $([ -x /etc/freetitan/bin/freetitan-nam ] && echo present || echo absent)"
         echo "listener: $(is_dashboard && echo listening || echo not-running)"
         [ -f "$SERVER_CONFIG" ] && echo "config: $SERVER_CONFIG"
         [ -f "$URL_FILE" ] && echo "url: $(cat "$URL_FILE")"

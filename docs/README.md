@@ -5,8 +5,9 @@ Philips Titan OS TV that you rooted. Rooting is a separate step: follow
 [philips-titanos-tools](https://github.com/abbguslof/philips-titanos-tools)
 first, then return here.
 
-The lab unit waits for a replacement mainboard. Hardware labels refer to runs
-before the board failed. Host tests pass.
+The replacement mainboard is installed and boots to the stock setup screen; it
+is not rooted or set up yet. Hardware labels refer to runs on the original
+board. Host tests pass.
 
 Status labels:
 
@@ -25,7 +26,7 @@ Status labels:
 | [Custom rootfs](custom-rootfs.md) | **VERIFIED** | Architecture, build, data image, bind mounts, recovery. |
 | [Compatibility](COMPATIBILITY.md) | **VERIFIED / REPORTED** | Tested models, chassis, firmware, and scope. |
 | [Architecture](architecture.md) | **VERIFIED** | Stock layers, the chroot, and what stays stock. |
-| [State](STATE.md) | **PAUSED** | Lab state before the board failure and the open checks. |
+| [State](STATE.md) | **OPEN** | Original-board results, replacement-board state, and open checks. |
 | [Troubleshooting](guides/troubleshooting.md) | - | Page, server, hook, and deploy failures. |
 | [Recovery](guides/recovery.md) | **VERIFIED** | Kill switch, hook backups, and return to stock. |
 | [Roadmap](roadmap.md) | - | What ships and what is next. |

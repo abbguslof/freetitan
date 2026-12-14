@@ -6,6 +6,7 @@
 | `build_usb_deploy.py` | workstation | Build the TV-side USB installer with SHA-256 checksums and a backed-up hook. |
 | `deploy_custom_rootfs.py` | workstation to TV | Push the images over the toolkit root shell with resume and checksums. |
 | `custom_rootfs_boot.sh` | TV boot hook | Mount the images, bind the stock executables, seed the data `/etc`, and start `freetitan-init`. |
+| `freetitan-nam.c` | TV (ARMHF) | Optional helper for the NAM `generic` browser launch fallback. |
 | `install_home_hook.py` | workstation to TV | Install, inspect, or remove the Cactarium Home hook. |
 | `tv_shell.py` | workstation | Minimal root-shell client for `:2323`. |
 | `safety.py` | workstation | Shared output-path and TV install-path guards. |

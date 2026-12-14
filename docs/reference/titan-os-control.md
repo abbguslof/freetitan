@@ -62,6 +62,32 @@ This is a fallback for firmware where JointSpace app launch is blocked. FreeTita
 does not ship an MQTT client; the FreeTitan server uses JointSpace and the PHI
 bridge.
 
+## NAM/libnam generic shortcut (REPORTED / BUILT)
+
+Prometheus (GPL-3.0-or-later) demonstrated a local launch path on a
+`77OLED760`-class `TPN258E` (`NT72676`, firmware `058.010.032.001`) unit. An
+ARMHF process registers a temporary client with
+`/mtd_apexe/board/lib/nlib/libnam.so` (`LIBNAM_APP_Register`), probes the
+`generic` shortcut (`LIBNAM_APP_ProbeProcess`), and sends operation `2` to
+command `0x106` (`LIBNAM_APP_SendCommand`) with the URL in the 8 KiB argument
+field. The resident `nbrowser` PID stayed the same, `generic` moved from state
+`1` to `3`, and the local HTTP server received the page request. Operation `1`
+closes the shortcut. The request struct places `operation` at offset `0x2028`
+and is `0x2038` bytes; the target manifest declares `generic=y` as a shortcut to
+`nbrowser` with `${PARAM}`, a 1280×720 surface, and `xhr-origin-check:true`.
+
+The FreeTitan lab firmware `056.002.236.191` extracted `ap0` has
+`libnam.so` reporting `v1.2.22 [20241029]`, the same exported functions, and
+the same `generic` manifest shortcut. Runtime qualification is still pending
+because the replacement mainboard is not rooted yet. Prometheus released this
+path under GPL-3.0-or-later;
+FreeTitan's helper is an independent MIT implementation from the observed ABI
+and behavior, not a copy of Prometheus code.
+
+See the toolkit's
+[NAM research note](https://github.com/abbguslof/philips-titanos-tools/blob/main/docs/research/60-nam-generic-shortcut-local-launch-2026-12-14.md)
+for the full evidence and limits.
+
 ## What this does not establish
 
 - Root, persistence, boot-chain access, or recovery on either model.

@@ -35,6 +35,7 @@ DEFAULT_DESIGN = REPO_ROOT / "design"
 DEFAULT_OVERLAY = REPO_ROOT / "rootfs-overlay"
 DEFAULT_OUT = REPO_ROOT / "dist" / "custom-rootfs"
 DEFAULT_DAEMON = REPO_ROOT / "daemon"
+DEFAULT_NAM_SOURCE = REPO_ROOT / "tools" / "freetitan-nam.c"
 DEFAULT_UI = REPO_ROOT / "ui" / "setup"
 DEFAULT_REMOTE_UI = REPO_ROOT / "ui" / "remote"
 DEFAULT_TV_UI = REPO_ROOT / "ui" / "tv"
@@ -197,6 +198,7 @@ def build_server(stage: Path, args) -> dict:
         source = Path(args.server_binary).resolve()
         if not source.is_file():
             raise BuildError(f"server binary not found: {source}")
+        ensure_dir(dst.parent)
         shutil.copy2(source, dst)
         dst.chmod(0o755)
         return {
@@ -244,6 +246,58 @@ def build_server(stage: Path, args) -> dict:
         "mode": "built",
         "arch": "linux/arm (GOARM=7)",
         "version": f"freetitan-{version}",
+        "size": dst.stat().st_size,
+        "sha256": sha256_file(dst),
+    }
+
+
+def build_nam_launcher(stage: Path, args) -> dict:
+    dst = stage / "usr" / "bin" / "freetitan-nam"
+    if args.nam_helper:
+        source = Path(args.nam_helper).resolve()
+        if not source.is_file():
+            raise BuildError(f"NAM helper binary not found: {source}")
+        ensure_dir(dst.parent)
+        shutil.copy2(source, dst)
+        dst.chmod(0o755)
+        return {
+            "mode": "prebuilt",
+            "source": display_path(source),
+            "size": dst.stat().st_size,
+            "sha256": sha256_file(dst),
+        }
+    source = Path(args.nam_source).resolve()
+    if not source.is_file():
+        raise BuildError(f"NAM launcher source not found: {source}")
+    cc = args.nam_cc or os.environ.get("NAM_CC") or ""
+    if cc:
+        resolved = which(cc)
+        if not resolved:
+            path = Path(cc)
+            if path.is_file():
+                resolved = str(path)
+            else:
+                raise BuildError(f"NAM compiler not found: {cc}")
+    else:
+        resolved = which("arm-linux-gnueabihf-gcc") or which("arm-linux-gnueabihf-cc")
+    if not resolved:
+        print("warning: arm-linux-gnueabihf-gcc not found; NAM browser fallback omitted "
+              "(pass --nam-cc or --nam-helper)")
+        return {"mode": "missing", "source": display_path(source)}
+    ensure_dir(dst.parent)
+    result = subprocess.run(
+        [resolved, "-O2", "-Wall", "-Wextra", "-Werror", "-o", str(dst), str(source), "-ldl"],
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        raise BuildError("NAM launcher build failed:\n" + (result.stderr or result.stdout).strip())
+    dst.chmod(0o755)
+    return {
+        "mode": "built",
+        "arch": "armhf",
+        "compiler": resolved,
+        "source": display_path(source),
         "size": dst.stat().st_size,
         "sha256": sha256_file(dst),
     }
@@ -416,6 +470,7 @@ def build(args) -> int:
     version = "unknown"
     dashboard_version = "unknown"
     server = {"mode": "skipped"}
+    nam = {"mode": "skipped"}
     setup = {"mode": "skipped"}
     remote = {"mode": "skipped"}
     tv = {"mode": "skipped"}
@@ -429,6 +484,7 @@ def build(args) -> int:
             stage / "etc" / "freetitan" / "dashboard.version"
         ).read_text(encoding="utf-8").strip()
         server = build_server(stage, args)
+        nam = build_nam_launcher(stage, args)
         setup = stage_setup_app(stage, args)
         remote = stage_remote_app(stage, args)
         tv = stage_tv_app(stage, args)
@@ -473,6 +529,7 @@ def build(args) -> int:
         "rootfs_source": display_path(rootfs),
         "design_source": display_path(design),
         "server": server,
+        "nam_launcher": nam,
         "setup_ui": setup,
         "remote_ui": remote,
         "app_icons": icons,
@@ -532,6 +589,9 @@ def main(argv=None) -> int:
     parser.add_argument("--skip-ui", action="store_true", help="omit the web apps (setup, remote, tv)")
     parser.add_argument("--server-binary", default="", help="use an already built server binary")
     parser.add_argument("--skip-server", action="store_true", help="omit the server (static httpd fallback)")
+    parser.add_argument("--nam-source", default=str(DEFAULT_NAM_SOURCE), help="NAM launcher C source")
+    parser.add_argument("--nam-helper", default="", help="use an already built freetitan-nam binary")
+    parser.add_argument("--nam-cc", default="", help="ARMHF C compiler for freetitan-nam")
     parser.add_argument("--force", action="store_true")
     parser.add_argument(
         "--allow-sudo",
@@ -562,6 +622,14 @@ def main(argv=None) -> int:
             for name, path in tools.items():
                 print(f"tool {name}: {path or 'MISSING'}")
             print(f"tool go: {which('go') or 'MISSING'}")
+            nam_source = Path(args.nam_source).resolve()
+            print(f"nam:     {nam_source} ({'found' if nam_source.is_file() else 'MISSING'})")
+            if args.nam_helper:
+                helper = Path(args.nam_helper).resolve()
+                print(f"nam bin: {helper} ({'found' if helper.is_file() else 'MISSING'})")
+            else:
+                compiler = args.nam_cc or os.environ.get("NAM_CC") or which("arm-linux-gnueabihf-gcc") or which("arm-linux-gnueabihf-cc")
+                print(f"nam cc:  {compiler or 'MISSING (NAM fallback omitted)'}")
             for name in missing:
                 print(f"warning: missing tool: {name}", file=sys.stderr)
             return 0

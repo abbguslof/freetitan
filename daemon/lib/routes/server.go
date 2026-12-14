@@ -62,11 +62,16 @@ type Options struct {
 	// TextInjector types on the TV without the TitanOS cloud UI (uinput).
 	// Nil falls back to JointSpace's /6/input/text.
 	TextInjector TextInjector
+	WebLauncher  WebLauncher
 }
 
 // TextInjector is the small surface the server needs from a virtual keyboard.
 type TextInjector interface {
 	Type(string) error
+}
+
+type WebLauncher interface {
+	Open(string) error
 }
 
 type Server struct {
@@ -114,6 +119,7 @@ type Server struct {
 	capabilities  caps.Caps
 	homeKitStatus func() (running, paired bool, err string)
 	injector      TextInjector
+	webLauncher   WebLauncher
 }
 
 func New(o Options) *Server {
@@ -130,7 +136,7 @@ func New(o Options) *Server {
 		listen: o.Listen, mqttStatus: o.MQTTStatus, onSettings: o.OnSettingsChanged, onCommand: o.OnCommand,
 		refresh: make(chan struct{}, 1), netSync: o.NetSync, catalog: o.Catalog,
 		dashboard: o.DashboardDir, appCatalog: appCatalog, capabilities: capabilities,
-		homeKitStatus: o.HomeKitStatus, injector: o.TextInjector,
+		homeKitStatus: o.HomeKitStatus, injector: o.TextInjector, webLauncher: o.WebLauncher,
 	}
 }
 

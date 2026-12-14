@@ -6,6 +6,8 @@
 - Go 1.22+ to build the FreeTitan daemon. Use `--server-binary` for a
   prebuilt ARM binary or `--skip-server` for the static fallback.
 - `mksquashfs`, `mkfs.ext4`, and `gzip`.
+- Optional: `arm-linux-gnueabihf-gcc` (or `--nam-cc` / `--nam-helper`) to build
+  the NAM browser fallback helper. Without it the build omits the fallback.
 - A rooted TV with the toolkit's BusyBox at `/mtd_rwarea/apdat/busybox`.
 - The matching stock rootfs and app assets, extracted locally.
 - `git` and a full backup.
@@ -46,8 +48,10 @@ python3 tools/build_usb_deploy.py
 ```
 
 `dist/` is gitignored. The rootfs build needs Go unless you pass
-`--server-binary` or `--skip-server`. `mkfs.ext4` may need privilege on some
-hosts; pass `--allow-sudo` to allow an explicit `sudo -n` retry.
+`--server-binary` or `--skip-server`. The NAM helper is optional; pass
+`--nam-helper <binary>` to stage a prebuilt ARMHF binary. `mkfs.ext4` may need
+privilege on some hosts; pass `--allow-sudo` to allow an explicit `sudo -n`
+retry.
 
 ## FreeTitan server
 

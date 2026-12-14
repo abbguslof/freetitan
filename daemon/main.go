@@ -18,6 +18,7 @@ import (
 	"freetitan/lib/catalog"
 	"freetitan/lib/config"
 	"freetitan/lib/jointspace"
+	"freetitan/lib/namlaunch"
 	"freetitan/lib/netblock"
 	"freetitan/lib/routes"
 	"freetitan/lib/telemetry"
@@ -117,6 +118,7 @@ func main() {
 		AppCatalog:        appCatalog,
 		Caps:              capabilities,
 		TextInjector:      keyboard,
+		WebLauncher:       namlaunch.New(namlaunch.DefaultHelper),
 		HomeKitStatus: func() (bool, bool, string) {
 			if hk == nil {
 				if hkErr != nil {

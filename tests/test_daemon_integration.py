@@ -31,6 +31,7 @@ class TestDaemonIntegration(unittest.TestCase):
         text = (OVERLAY / "usr" / "bin" / "freetitan-init").read_text(encoding="utf-8")
         for token in (
             "freetitan-server",
+            "freetitan-nam",
             "/var/lib/freetitan/server.json",
             "-dashboard",
             "-catalog",
@@ -50,6 +51,7 @@ class TestDaemonIntegration(unittest.TestCase):
         for token in (
             "dashboard.version",
             "freetitan-server",
+            "freetitan-nam",
             "server.json",
             "catalog.json",
             "caps.json",
@@ -63,6 +65,7 @@ class TestDaemonIntegration(unittest.TestCase):
         self.assertTrue((DAEMON / "go.mod").is_file())
         self.assertTrue((DAEMON / "main.go").is_file())
         self.assertTrue((DAEMON / "assets" / "phi-hook.js").is_file())
+        self.assertTrue((REPO_ROOT / "tools" / "freetitan-nam.c").is_file())
         main = (DAEMON / "main.go").read_text(encoding="utf-8")
         self.assertIn('"dashboard"', main)
         routes = (DAEMON / "lib" / "routes" / "server.go").read_text(
@@ -71,6 +74,7 @@ class TestDaemonIntegration(unittest.TestCase):
         self.assertIn("DashboardDir", routes)
         self.assertIn("/admin/", routes)
         self.assertIn("withCORS", routes)
+        self.assertIn("WebLauncher", routes)
 
     def test_catalog_seed_has_actions_and_streaming(self):
         catalog = json.loads(

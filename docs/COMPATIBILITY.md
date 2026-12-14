@@ -1,13 +1,14 @@
 # Compatibility
 
-The lab unit waits for a replacement mainboard. The verified row records runs
-before the board failed. Host tests pass.
+The replacement mainboard is installed and boots to the stock setup screen; it
+is not rooted or set up yet. The verified row records runs on the original
+board. Host tests pass.
 
 FreeTitan runs after root. The toolkit's
 [model support](https://github.com/abbguslof/philips-titanos-tools#model-support)
 covers which TVs can be rooted. This page covers the FreeTitan layer.
 
-## Verified before the board failure
+## Verified on the original mainboard
 
 | Model | Chassis | Firmware | Scope |
 | :--- | :--- | :--- | :--- |

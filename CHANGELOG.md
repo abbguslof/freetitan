@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Add an optional NAM browser fallback for web app launches. The server tries
+  the PHI hook first; when it cannot answer, the ARMHF `freetitan-nam` helper
+  opens the URL through the TV's `libnam` `generic` shortcut. Build it with
+  `arm-linux-gnueabihf-gcc` (or pass `--nam-helper`); without either the build
+  warns and keeps the PHI path. Host tests cover the Go wrapper and the C
+  helper against a fake `libnam.so`.
+- Update the state docs for the replacement mainboard: it boots to the stock
+  setup screen and is not rooted or set up yet. The original board remains in
+  the XBoot loop.
+
 ## 0.4.0
 
 - Block TitanOS telemetry, ACR, and the known ad-bidding hosts, not only the

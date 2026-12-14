@@ -1,18 +1,19 @@
 # State
 
-Updated: 2026-11-29. Lab unit: `55PUS8000/12`, chassis `TPA256E`/`TPN256E`,
-firmware `TPA256E_V056.002.236.191`.
+Updated: 2026-12-14. Lab unit: `55PUS8000/12`, chassis `TPA256E`/`TPN256E`,
+original firmware `TPA256E_V056.002.236.191`.
 
-The lab unit waits for a replacement mainboard. A toolkit A/B test left it in
-the XBoot loop, and recovery needs an eMMC programmer. The hardware results
-below come from runs before that failure. Host tests pass.
+The original board is in the XBoot loop after a toolkit A/B test; recovery
+needs an eMMC programmer. A replacement mainboard is installed and boots to the
+stock setup screen; it is not rooted or set up yet. The hardware results below
+come from runs on the original board. Host tests pass.
 
 FreeTitan starts from a rooted TV. Root, persistence, and the recovery stick
 come from the
 [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools).
 This page records the FreeTitan layer.
 
-## Verified before the board failure
+## Verified on the original mainboard
 
 | Area | State | Evidence |
 | :--- | :--- | :--- |
@@ -38,12 +39,17 @@ This page records the FreeTitan layer.
 
 ## Open checks
 
-- Replace the mainboard, then re-run the root and FreeTitan install.
+- Complete setup and record the firmware on the replacement mainboard.
+- Get an ephemeral USB root shell, capture a full read-only eMMC and boot-area
+  backup to two off-TV copies, then re-run the FreeTitan install. Keep the boot
+  chain stock and do not write the original board's p9 image or backup.
 - Pair HomeKit with an iPhone and record the result.
 - Confirm AirPlay and Cast on the replacement board.
 - Install the Home hook from the wizard and confirm the restart.
 - Enter the access code on a phone and pair HomeKit.
 - Check web integration launch (`loadApp`).
+- Build and run the NAM browser fallback helper (`freetitan-nam`) on the
+  replacement board; PHI launch remains the first path.
 
 ## Field reports
 

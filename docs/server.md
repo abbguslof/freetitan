@@ -1,7 +1,7 @@
 # FreeTitan server
 
-Status: **BUILT (host and unit tests)**. Hardware checks are paused while the
-lab unit waits for a replacement mainboard.
+Status: **BUILT (host and unit tests)**. Hardware checks resume after the
+replacement mainboard is rooted and set up.
 
 The FreeTitan server is the local daemon in `daemon/`. One static Go binary
 provides JointSpace control, pairing, telemetry, MQTT and Home Assistant, the
@@ -32,6 +32,7 @@ use them.
 | Telemetry | `lib/telemetry`: `/proc` and `/sys` sampling for `/api/stats` |
 | Home Assistant | `lib/mqtt`, `lib/ha`: MQTT discovery and entities. The default topic prefix is `freetitan` |
 | PHI bridge | `lib/routes/phi_*` and `assets/phi-hook.js`: native settings, sources, app launch |
+| NAM browser fallback | `lib/namlaunch` and `tools/freetitan-nam.c`: `libnam` generic shortcut launch |
 | App catalog | `lib/catalog`: manifest model for native, web, and action tiles |
 | Capability contract | `lib/caps`: the level and flags the jailbreak layer reports |
 | Integrations | `lib/integrations`: Jellyfin, Plex, Stremio, Home Assistant tiles |
@@ -50,6 +51,34 @@ use them.
   replace it before the chroot starts.
 - `/etc/freetitan/catalog.json` holds the app catalog. The boot hook seeds it
   once.
+- `/etc/freetitan/bin/freetitan-nam` is the optional ARMHF helper for the NAM
+  browser fallback. The boot hook copies it from the image.
+
+## NAM browser fallback
+
+Web app launches go through the PHI hook first. If the hook cannot answer or
+refuses the launch, the server tries the optional ARMHF helper
+`/etc/freetitan/bin/freetitan-nam`. The helper registers a temporary client
+with the TV's `libnam.so`, probes the AppManager `generic` shortcut, closes it
+when it is already active, and asks it to open the URL. The request is the
+`0x106` shortcut command with operation `2` and the 8 KiB argument field.
+
+The helper is built from `tools/freetitan-nam.c` when
+`arm-linux-gnueabihf-gcc` (or `--nam-cc`) is available, or copied with
+`--nam-helper`. Without either the build warns and omits the fallback; the PHI
+path is unchanged. The URL is passed on stdin, validated as `http(s)`, and never
+goes through a shell. `LD_LIBRARY_PATH` adds the stock
+`/mtd_apexe/board/lib/nlib:/mtd_apexe/board/lib` paths for `libnam.so` and its
+dependencies. No firmware file, SELinux policy, or persistent system file is
+changed. The `generic` window is declared at 1280×720.
+
+The NAM path is built and host-tested. Prometheus exercised the same shortcut
+on a `TPN258E`/`NT72676` `058.010.032.001` unit, and the extracted
+`TPN256E`/`NT72690` `056.002.236.191` `ap0` contains the matching NAM exports
+and `generic=y` shortcut. It has not yet run on the FreeTitan lab unit; the
+replacement mainboard is installed and boots to the stock setup screen, unrooted.
+If `generic` stays open or the helper is missing, the launch fails with both
+backend errors.
 
 ## Constraints
 

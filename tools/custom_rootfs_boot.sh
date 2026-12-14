@@ -63,6 +63,14 @@
                 chmod 755 "$FD/etc/freetitan/bin/freetitan-server" 2>/dev/null
             fi
 
+            if [ -f "$FR/usr/bin/freetitan-nam" ] &&
+               ! cmp -s "$FR/usr/bin/freetitan-nam" \
+                         "$FD/etc/freetitan/bin/freetitan-nam" 2>/dev/null; then
+                cp -f "$FR/usr/bin/freetitan-nam" \
+                      "$FD/etc/freetitan/bin/freetitan-nam" 2>/dev/null
+                chmod 755 "$FD/etc/freetitan/bin/freetitan-nam" 2>/dev/null
+            fi
+
             if [ -f "$FR/etc/freetitan/server.json" ] &&
                [ ! -f "$FD/etc/freetitan/server.json" ]; then
                 cp -f "$FR/etc/freetitan/server.json" "$FD/etc/freetitan/server.json" 2>/dev/null

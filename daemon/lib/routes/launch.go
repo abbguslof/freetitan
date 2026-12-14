@@ -2,7 +2,12 @@ package routes
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
+	"net"
 	"net/http"
+	"net/url"
+	"strings"
 
 	"freetitan/lib/catalog"
 	"freetitan/lib/integrations"
@@ -30,8 +35,8 @@ func launchPlan(app catalog.App) (method string, params map[string]any, err erro
 	}
 }
 
-// Launch starts a catalog app on the TV through the PHI hook. It is the single
-// launch path the dashboard and the phone remote use.
+// Launch starts a catalog app on the TV through the PHI hook. Web apps fall
+// back to the NAM generic shortcut helper when the hook cannot answer.
 func (s *Server) Launch(id string) error {
 	apps := integrations.Apps(s.appCatalog, s.store.Get().Integrations)
 	app, ok := (&catalog.Catalog{Apps: apps}).Lookup(id)
@@ -46,8 +51,62 @@ func (s *Server) Launch(id string) error {
 	if err != nil {
 		return err
 	}
-	_, err = s.phi.call(method, raw, phiInfoWait)
-	return err
+	outcome, phiErr := s.phi.call(method, raw, phiInfoWait)
+	if phiErr == nil && outcome.OK {
+		return nil
+	}
+	if phiErr == nil {
+		if outcome.Error == "" {
+			phiErr = errors.New("PHI launch failed")
+		} else {
+			phiErr = errors.New(outcome.Error)
+		}
+	}
+	if app.Kind != catalog.Web || s.webLauncher == nil {
+		return phiErr
+	}
+	target, err := s.webLaunchURL(app.Target)
+	if err != nil {
+		return fmt.Errorf("PHI launch failed: %v; %w", phiErr, err)
+	}
+	if err := s.webLauncher.Open(target); err != nil {
+		return fmt.Errorf("PHI launch failed: %v; %v", phiErr, err)
+	}
+	return nil
+}
+
+func (s *Server) webLaunchURL(target string) (string, error) {
+	if target == "" {
+		return "", errBad("web app has no URL")
+	}
+	u, err := url.Parse(target)
+	if err != nil {
+		return "", errBad("web app URL is invalid")
+	}
+	if u.IsAbs() {
+		if (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+			return "", errBad("web app URL must be http(s) with a host")
+		}
+		return target, nil
+	}
+	if !strings.HasPrefix(target, "/") {
+		return "", errBad("relative web app URL must start with /")
+	}
+	return "http://127.0.0.1:" + s.listenPort() + target, nil
+}
+
+func (s *Server) listenPort() string {
+	addr := s.listen
+	if addr == "" && s.store != nil {
+		addr = s.store.Get().Listen
+	}
+	if _, port, err := net.SplitHostPort(addr); err == nil && port != "" {
+		return port
+	}
+	if port := strings.TrimPrefix(addr, ":"); port != "" && !strings.Contains(port, ":") {
+		return port
+	}
+	return "8088"
 }
 
 func (s *Server) handleLaunch(w http.ResponseWriter, r *http.Request) {
