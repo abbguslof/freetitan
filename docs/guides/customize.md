@@ -68,9 +68,10 @@ The Home layout works like a tvOS home and scrolls down like one:
    corner with the date beside it.
 2. **Pinned dock.** The first six ids in `profile.apps` sit in the translucent
    glass dock at the bottom of the first screen. Set the order in the wizard,
-   `/setup/`, or the settings API. The app step in the wizard shows a live dock
-   preview and marks each docked app with its position. The first screen stops
-   just above the app library so the header and top of the first row peek in.
+   `/setup/`, or the settings API. The **Pick your dock** step in the wizard
+   lets you choose up to six apps, shows a live dock preview, and marks each
+   docked app with its position. The first screen stops just above the app
+   library so the header and top of the first row peek in.
 3. **App library.** Press Down from the dock to scroll to the full app grid
    below. The **Search** button filters the library by name, genre, tagline, or
    featured title. The **Inputs** button switches ports next to Search. The

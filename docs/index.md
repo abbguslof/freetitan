@@ -71,9 +71,9 @@
   custom apps and official artwork are in progress.
 - **Apple Home.** Add the TV in the Home app. Power, volume, mute, TV, and HDMI
   inputs.
-- **A calm setup.** The first-run wizard sets the name, colour, apps with a
-  live dock preview, sound, access code, privacy, and Home screen. You can
-  change every choice later.
+- **A calm setup.** The first-run wizard sets the name, colour, up to six dock
+  apps with a live preview, sound, access code, privacy, and Home screen. You
+  can change every choice later.
 
 ## Privacy, security, and recovery
 

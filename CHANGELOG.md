@@ -11,7 +11,8 @@
   one summary line, and indicator dots. A translucent glass dock holds the
   first six ids in `profile.apps` as 5:3 banner cards at the bottom of the
   screen with a 1.12x focus lift. The top bar keeps only the brand, optional
-  weather, and a right-aligned clock with the date to its left.
+  weather, and a right-aligned clock with the date to its left, a subtle
+  divider, and centered alignment.
 - Let the first Home screen stop 100px above the app library so the library
   header and the top edge of its first row peek in. Pressing Down from the
   dock scrolls to the library, where Search, Inputs, and More sit in the header
@@ -34,12 +35,14 @@
   Go wrapper and C helper against a fake `libnam.so`.
 - Rework the setup wizard on a black canvas with progress marks, list-style
   choices, a two-column final step, white primary buttons, and `?mock` preview
-  mode. The app step now shows a live six-slot dock preview, numbers the first
-  six selected apps in dock order, draws placeholder banner icons on each app
-  row, and keeps selection order in `profile.apps`. The finish summary lists
-  the dock apps and library count. The colour preview matches the Home clock
-  with the date left of the time, and welcome and finish show an experimental
-  notice.
+  mode. Replace the open-ended app picker with a focused **Pick your dock**
+  step: choose up to six apps, see them in a live six-slot dock preview, get
+  numbered dock order badges, and see a notice when the dock is full. Every
+  app stays in All apps, placeholder banner icons appear on each row, and only
+  the dock selection is saved to `profile.apps`. The finish summary lists the
+  dock apps and library count. The colour preview matches the Home clock with
+  the date left of the time and a subtle divider, and welcome and finish show
+  an experimental notice.
 - Redesign the phone remote with a compact finger-sized D-pad, circular white
   OK control, segmented media row, cleaner volume control, collapsed detail
   cards, new accessible labels, an updated PWA icon, and a fix for the `.app`

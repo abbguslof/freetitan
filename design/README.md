@@ -3,7 +3,7 @@
 | File | Use |
 | :--- | :--- |
 | `home.png` | The first Home screen: focused app banner with rotating featured info and the translucent pinned dock of six apps at the bottom. The full app library sits below on scroll. |
-| `setup.png` | The app step in the first-run wizard: a live six-slot dock preview, banner icons, dock order numbers, and the catalog app list. |
+| `setup.png` | The **Pick your dock** step in the first-run wizard: a live six-slot dock preview, banner icons, dock order numbers, and the catalog app list. |
 | `remote.png` | The phone remote in a 390 by 844 viewport. |
 | `settings.png` | The TV Settings dialog with colour, clock, background, access, privacy, Home, and Apple Home. |
 | `wallpapers/05.jpg` | The built-in dusk wallpaper. |

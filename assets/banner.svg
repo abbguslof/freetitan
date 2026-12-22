@@ -75,8 +75,9 @@
     <text x="764" y="198" fill="rgba(255,255,255,0.78)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="7.5" font-weight="600">FreeTitan</text>
     <text x="812" y="198" fill="rgba(255,255,255,0.48)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="5.8">12°C · Partly cloudy</text>
 
-    <text x="1148" y="199" fill="rgba(255,255,255,0.56)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="6.4" text-anchor="end">Tue, 22 Dec</text>
-    <text x="1186" y="200" fill="#f5f7fb" font-family="Outfit, Manrope, 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="500" text-anchor="end">15:59</text>
+    <text x="1131" y="198.8" fill="rgba(255,255,255,0.56)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="6.4" text-anchor="end">Tue, 22 Dec</text>
+    <line x1="1142" y1="189.5" x2="1142" y2="201" stroke="rgba(255,255,255,0.18)" stroke-width="0.6"/>
+    <text x="1186" y="199.5" fill="#f5f7fb" font-family="Outfit, Manrope, 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="500" text-anchor="end">15:59</text>
 
     <!-- Focused app banner -->
     <text x="754" y="291" fill="rgba(255,255,255,0.72)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="6.6" font-weight="600">Netflix</text>

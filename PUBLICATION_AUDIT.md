@@ -21,10 +21,10 @@
   banner, a bottom glass dock for six apps with placeholder banner icons, a
   compact corner clock with the date to its left, a 100px library peek, and
   Search, Inputs, and More in the library header.
-- Reworked the setup wizard for the new Home: live six-slot dock preview,
-  numbered dock order, banner icons on app rows, selection order saved to
-  `profile.apps`, a finish summary that names the dock apps, and an experimental
-  notice.
+- Reworked the setup wizard for the new Home: a **Pick your dock** step capped
+  at six apps, live six-slot dock preview, numbered dock order, banner icons on
+  app rows, dock selection saved to `profile.apps`, a finish summary that names
+  the dock apps, and an experimental notice.
 - Added a repository banner, logo, and social preview in `assets/`, refreshed
   to show the current Home, and updated the Home, setup, and Settings
   screenshots.

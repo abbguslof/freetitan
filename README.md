@@ -77,7 +77,7 @@ customise how it behaves, and share their setup with other owners.
 | **Pictures and layout** | Upload your own backgrounds and show one, shuffle them, or rotate them every 15 seconds to a day. Pick an accent colour, clock format, and pinned apps. |
 | **Apple Home** | Add the TV in the Home app. Power, volume, mute, TV, and HDMI inputs. |
 | **Your apps in one place** | Netflix, YouTube, Prime Video, Disney+, Spotify, Apple TV, Rakuten TV, Crunchyroll, Red Bull TV, Plex, Jellyfin, HBO Max, Paramount+, Twitch, Deezer, Tidal, and more. Native TitanOS apps launch first, with an optional web fallback per app. Banner icons are placeholders while custom apps and official artwork are in progress. |
-| **A calm setup** | A short first-run wizard sets the name, colour, apps with a live dock preview, sound, access code, privacy, and Home screen. Every choice can be changed later. |
+| **A calm setup** | A short first-run wizard sets the name, colour, up to six dock apps with a live preview, sound, access code, privacy, and Home screen. Every choice can be changed later. |
 | **A server you can reach** | The FreeTitan server on `:8088` exposes the local API, `/admin/` for pairing and deep controls, MQTT and Home Assistant, and a NAM browser fallback for web apps. |
 
 | | |
@@ -98,8 +98,9 @@ For deeper changes, edit the source in this repo:
   variables.
 - `daemon/lib/config/config.go` defines the config model and defaults.
 - `rootfs-overlay/etc/freetitan/catalog.json` defines the app tiles, banner
-  metadata, featured items, and optional web fallbacks. The first six ids in
-  `profile.apps` are pinned; hidden apps appear in More.
+  metadata, featured items, and optional web fallbacks. The **Pick your dock**
+  step sets up to six pinned app ids in `profile.apps`; hidden apps appear in
+  More.
 - `rootfs-overlay/etc/freetitan/bind-mounts` overlays files from the custom
   root onto stock paths.
 - `design/wallpapers/` holds the built-in home wallpaper.

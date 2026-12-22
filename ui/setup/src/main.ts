@@ -14,7 +14,7 @@ import {
 
 const ACCENTS = ["#4f8dff", "#ff6b6b", "#ffb020", "#2dd4bf", "#a78bfa", "#f472b6", "#84cc16", "#e5e7eb"];
 const HOST_RE = /^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/;
-const STEPS = ["Welcome", "Colour", "Apps", "Sound", "Finish"];
+const STEPS = ["Welcome", "Colour", "Dock", "Sound", "Finish"];
 const MOCK = new URLSearchParams(location.search).has("mock");
 
 type State = {
@@ -216,6 +216,13 @@ function dockPreviewSlot(app: AppEntry | undefined): HTMLElement {
   return slot;
 }
 
+function setDockNotice(message: string): void {
+  const note = document.getElementById("dock-notice");
+  if (!note) return;
+  note.textContent = message;
+  note.hidden = !message;
+}
+
 function renderApps(): void {
   const grid = document.getElementById("app-chips");
   if (!grid) return;
@@ -227,24 +234,31 @@ function renderApps(): void {
     chip.setAttribute("aria-pressed", idx >= 0 ? "true" : "false");
     const badge = chip.querySelector<HTMLElement>(".chip-order");
     if (badge) {
-      badge.hidden = idx < 0 || idx >= 6;
+      badge.hidden = idx < 0;
       if (!badge.hidden) badge.textContent = String(idx + 1);
     }
   }
   const previewRow = document.getElementById("dock-preview-row");
   if (previewRow) {
-    const dock = selected.slice(0, 6);
     previewRow.replaceChildren();
-    for (let i = 0; i < 6; i++) previewRow.append(dockPreviewSlot(dock[i]));
+    for (let i = 0; i < 6; i++) previewRow.append(dockPreviewSlot(selected[i]));
   }
   const count = document.getElementById("app-count");
-  if (count) count.textContent = `${Math.min(6, selected.length)} in dock · ${selected.length} selected`;
+  if (count) {
+    count.textContent = `${selected.length} of 6 pinned · ${appChoices().length} apps in All apps`;
+  }
 }
 
 function stepApps(): HTMLElement {
   const sec = el("section", "step step-apps");
-  sec.append(el("h1", "title", "Choose your apps"));
-  sec.append(el("p", "lede", "The first six apps you pick sit in the pinned dock. Every app stays in All apps, and each app still opens in its own player."));
+  sec.append(el("h1", "title", "Pick your dock"));
+  sec.append(
+    el(
+      "p",
+      "lede",
+      "Choose up to six apps for the bottom dock. They appear in the order you pick, and every app stays in All apps.",
+    ),
+  );
 
   const preview = el("div", "dock-preview");
   const meta = el("div", "dock-preview-meta");
@@ -259,26 +273,24 @@ function stepApps(): HTMLElement {
   sec.append(preview);
 
   const choices = appChoices();
+  const toolbar = el("div", "apps-toolbar");
   const tools = el("div", "row");
   tools.append(
-    button(
-      "Select all",
-      () => {
-        for (const app of choices) state.selected.add(app.id);
-        renderApps();
-      },
-      "small",
-    ),
     button(
       "Clear",
       () => {
         state.selected.clear();
+        setDockNotice("");
         renderApps();
       },
       "small",
     ),
   );
-  sec.append(tools);
+  const notice = el("span", "dock-notice");
+  notice.id = "dock-notice";
+  notice.hidden = true;
+  toolbar.append(tools, notice);
+  sec.append(toolbar);
   const grid = el("div", "chips");
   grid.id = "app-chips";
   for (const app of choices) {
@@ -303,8 +315,16 @@ function stepApps(): HTMLElement {
     order.setAttribute("aria-hidden", "true");
     chip.append(order);
     chip.addEventListener("click", () => {
-      if (state.selected.has(app.id)) state.selected.delete(app.id);
-      else state.selected.add(app.id);
+      if (state.selected.has(app.id)) {
+        state.selected.delete(app.id);
+        setDockNotice("");
+      } else if (state.selected.size >= 6) {
+        setDockNotice("Dock is full. Remove an app to add another.");
+        return;
+      } else {
+        state.selected.add(app.id);
+        setDockNotice("");
+      }
       renderApps();
     });
     grid.append(chip);
@@ -681,7 +701,7 @@ function mockState(start: number): State {
     hostname: settings.profile.hostname,
     accent: settings.profile.accent,
     audio: settings.profile.audio,
-    selected: new Set(apps.map((a) => a.id)),
+    selected: new Set(apps.slice(0, 6).map((a) => a.id)),
     token: settings.access_code || newCode(),
     blockCloud: true,
     installHome: true,
@@ -717,7 +737,7 @@ async function boot(): Promise<void> {
       hostname: settings.profile.hostname,
       accent: settings.profile.accent || ACCENTS[0],
       audio: settings.profile.audio || "auto",
-      selected: new Set(chosen.filter((id) => apps.some((a) => a.id === id))),
+      selected: new Set(chosen.filter((id) => apps.some((a) => a.id === id)).slice(0, 6)),
       token: settings.access_code || newCode(),
       blockCloud: settings.launcher?.block_titanos ?? true,
       installHome: true,

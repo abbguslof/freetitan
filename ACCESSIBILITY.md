@@ -60,10 +60,11 @@ The wizard at `/setup/` renders one step at a time.
 - The progress marks have a group label that reads the current step number.
 - Choice rows use text labels and a visible selected state, set `aria-pressed`
   on app rows, and give the access code input an `aria-label`.
-- The app step shows placeholder banner icons next to text labels and a live
+- The dock step shows placeholder banner icons next to text labels and a live
   six-slot dock preview. The preview is `aria-hidden`; a visible text count
-  reports how many apps are in the dock and how many are selected. Order badges
-  are decorative, and the selected state is carried by the row and its label.
+  reports how many apps are pinned and how many stay in All apps. App rows set
+  `aria-pressed`, order badges are decorative, and a text notice explains when
+  the six-app dock is full.
 - The wizard honors `prefers-reduced-motion` by stopping the step transition.
 
 ### Known gaps
