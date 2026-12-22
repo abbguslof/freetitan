@@ -151,8 +151,9 @@ function tokenScreen(): HTMLElement {
   const form = el("form", "token-form");
   const input = document.createElement("input");
   input.type = "password";
-  input.placeholder = "Access token";
+  input.placeholder = "Access code";
   input.autocomplete = "off";
+  input.setAttribute("aria-label", "Access code");
   const save = document.createElement("button");
   save.type = "submit";
   save.className = "btn primary";
@@ -224,6 +225,7 @@ function weatherCard(): HTMLElement {
   query.type = "text";
   query.placeholder = "City or postcode";
   query.autocomplete = "off";
+  query.setAttribute("aria-label", "City or postcode");
   const results = el("div", "stack");
   const find = button("Find", "key", () => {
     const name = query.value.trim();
@@ -269,12 +271,14 @@ function weatherCard(): HTMLElement {
   lat.step = "any";
   lat.placeholder = "Latitude";
   lat.inputMode = "decimal";
+  lat.setAttribute("aria-label", "Latitude");
   lat.value = ui.weather.latitude?.toString() ?? "";
   const lon = document.createElement("input");
   lon.type = "number";
   lon.step = "any";
   lon.placeholder = "Longitude";
   lon.inputMode = "decimal";
+  lon.setAttribute("aria-label", "Longitude");
   lon.value = ui.weather.longitude?.toString() ?? "";
   row.append(lat, lon);
   det.append(row);
@@ -316,7 +320,7 @@ function weatherCard(): HTMLElement {
 function backgroundCard(): HTMLElement {
   const det = document.createElement("details");
   det.className = "card conn";
-  det.open = true;
+
   det.append(el("summary", "section", "Background"));
   det.append(el("p", "hint", "Shown behind FreeTitan. Add JPEG or PNG photos from this phone."));
 
@@ -325,6 +329,7 @@ function backgroundCard(): HTMLElement {
   input.accept = "image/*";
   input.multiple = true;
   input.className = "file";
+  input.setAttribute("aria-label", "Add background pictures");
   input.addEventListener("change", () => {
     const files = Array.from(input.files ?? []);
     input.value = "";
@@ -393,6 +398,7 @@ function backgroundCard(): HTMLElement {
 
   const controls = el("div", "conn-row grid2");
   const mode = document.createElement("select");
+  mode.setAttribute("aria-label", "Background mode");
   for (const [value, label] of [
     ["builtin", "Built-in wallpaper"],
     ["static", "One picture"],
@@ -407,6 +413,7 @@ function backgroundCard(): HTMLElement {
   mode.value = ui.background.mode;
   mode.addEventListener("change", () => { ui.background.mode = mode.value; });
   const interval = document.createElement("select");
+  interval.setAttribute("aria-label", "Background rotation interval");
   const intervalChoices: Array<[number, string]> = [
     [15, "Every 15 seconds"], [30, "Every 30 seconds"], [60, "Every minute"],
     [180, "Every 3 minutes"], [300, "Every 5 minutes"], [1800, "Every 30 minutes"], [86400, "Every day"],
@@ -463,10 +470,12 @@ function connections(): HTMLElement {
     url.value = view?.url ?? "";
     url.autocomplete = "off";
     url.spellcheck = false;
+    url.setAttribute("aria-label", label + " URL");
     const toggle = el("label", "conn-on");
     const on = document.createElement("input");
     on.type = "checkbox";
     on.checked = view ? view.enabled : true;
+    on.setAttribute("aria-label", label + " enabled");
     toggle.append(on, el("span", "", "On"));
     row.append(url, toggle);
     det.append(row);
@@ -477,6 +486,7 @@ function connections(): HTMLElement {
   const cloud = document.createElement("input");
   cloud.type = "checkbox";
   cloud.checked = ui.privacy;
+  cloud.setAttribute("aria-label", "Block TitanOS telemetry and ads");
   privacyRow.append(cloud, el("span", "", "Block TitanOS telemetry and ads"));
   det.append(privacyRow);
   if (ui.accessCode) det.append(el("p", "hint", "Access code: " + ui.accessCode));
@@ -508,7 +518,7 @@ function remote(): HTMLElement {
 
   const header = el("header", "head");
   const brand = el("div", "brand");
-  brand.append(el("span", "brand-name", "FreeTitan"));
+  brand.append(el("span", "brand-mark"), el("span", "brand-name", "FreeTitan"));
   header.append(brand);
   const status = el("div", "status");
   const statusText = el("span", "");
@@ -541,24 +551,30 @@ function remote(): HTMLElement {
   wrap.append(nav);
 
   const media = el("div", "row small");
-  for (const [label, key] of [
-    ["⏮", "Rewind"],
-    ["⏯", "Play"],
-    ["⏭", "FastForward"],
-    ["⏹", "Stop"],
-    ["Sources", "Sources"],
-    ["Info", "Info"],
+  for (const [label, key, name] of [
+    ["⏮", "Rewind", "Rewind"],
+    ["⏯", "Play", "Play or pause"],
+    ["⏭", "FastForward", "Fast forward"],
+    ["⏹", "Stop", "Stop"],
+    ["Sources", "Sources", "Sources"],
+    ["Info", "Info", "Info"],
   ] as const) {
-    media.append(button(label, "pill", () => void send(() => pressKey(key))));
+    const b = button(label, "pill", () => void send(() => pressKey(key)));
+    b.setAttribute("aria-label", name);
+    media.append(b);
   }
   wrap.append(media);
 
   const volume = el("div", "volume");
-  volume.append(button("–", "key", () => void send(() => setVolume(-1))));
+  const down = button("–", "key", () => void send(() => setVolume(-1)));
+  down.setAttribute("aria-label", "Volume down");
+  volume.append(down);
   const value = el("span", "vol-value");
   value.id = "vol-value";
   volume.append(value);
-  volume.append(button("+", "key", () => void send(() => setVolume(1))));
+  const up = button("+", "key", () => void send(() => setVolume(1)));
+  up.setAttribute("aria-label", "Volume up");
+  volume.append(up);
   const muteBtn = button("Mute", "pill", () => void send(() => setMuted(!ui.state?.tv.volume?.muted)));
   muteBtn.id = "mute-btn";
   volume.append(muteBtn);
@@ -583,6 +599,7 @@ function remote(): HTMLElement {
   input.type = "text";
   input.placeholder = "Type on the TV";
   input.autocomplete = "off";
+  input.setAttribute("aria-label", "Text to type on the TV");
   const go = document.createElement("button");
   go.type = "submit";
   go.className = "btn primary";

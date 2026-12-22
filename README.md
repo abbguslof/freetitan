@@ -59,7 +59,7 @@ customise how it behaves, and share their setup with other owners.
 
 | Benefit | What it means |
 | :--- | :--- |
-| **A home you own** | The TV opens on your scene, clock and date, optional weather, your apps, and your inputs. No cloud feed and no sponsored rows. |
+| **A home you own** | The TV opens on a full-screen scene with the clock, optional weather, a glass shelf for apps and inputs, and a quiet dock. No cloud feed and no sponsored rows. |
 | **Your phone is the remote** | Open `/remote/` on iPhone, Android, or a laptop. D-pad, volume, power, apps, and a keyboard that types into any focused field on the TV. |
 | **Pictures and layout** | Upload your own backgrounds and show one, shuffle them, or rotate them every 15 seconds to a day. Pick an accent colour, clock format, and app set. |
 | **Apple Home** | Add the TV in the Home app. Power, volume, mute, TV, and HDMI inputs. |

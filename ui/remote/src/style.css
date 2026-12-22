@@ -5,13 +5,22 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/Manrope.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
 :root {
   --accent: #4f8dff;
   --bg: #05060a;
-  --ink: #f4f6fb;
-  --muted: #9aa3b2;
-  --panel: rgba(255, 255, 255, 0.06);
-  --line: rgba(255, 255, 255, 0.12);
+  --ink: #f5f6f8;
+  --muted: rgba(245, 246, 248, 0.58);
+  --panel: #0d1016;
+  --line: rgba(255, 255, 255, 0.09);
+  --display: "Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 * {
@@ -26,23 +35,33 @@ body {
 }
 
 body {
-  background: radial-gradient(900px 600px at 50% -10%, rgba(79, 141, 255, 0.22), transparent 60%), var(--bg);
+  background: var(--bg);
   color: var(--ink);
-  font-family: "Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--text);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
-.app {
+#app {
   min-height: 100vh;
 }
 
 .remote {
-  max-width: 560px;
+  width: 100%;
+  max-width: 460px;
   margin: 0 auto;
-  padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+  padding: max(18px, env(safe-area-inset-top)) 18px max(30px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
+}
+
+.remote > *,
+.row > *,
+.volume > *,
+.conn-row > *,
+.card {
+  min-width: 0;
 }
 
 .head {
@@ -54,28 +73,54 @@ body {
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 9px;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.brand-mark {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  display: inline-grid;
+  place-items: center;
+}
+
+.brand-mark::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
 .brand-name {
+  font-size: 13px;
   font-weight: 600;
 }
 
 .status {
-  display: flex;
-  align-items: center;
-  font-size: 0.85rem;
+  font-size: 12px;
   color: var(--muted);
+}
+
+.tv {
+  margin-top: 2px;
 }
 
 .tv-name {
   margin: 0;
-  font-size: 1.7rem;
-  letter-spacing: -0.02em;
+  font-family: var(--display);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 
 .muted {
-  margin: 0;
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
   color: var(--muted);
 }
 
@@ -84,15 +129,21 @@ body {
 }
 
 .dpad {
+  width: min(268px, 76vw);
+  margin: 6px auto 2px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
-  gap: 10px;
-  aspect-ratio: 1 / 1;
+  gap: 8px;
+  aspect-ratio: 1;
 }
 
 .dpad .key {
-  font-size: 1.2rem;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  border-radius: 22px;
+  background: #0f1219;
 }
 
 .dpad .up {
@@ -105,10 +156,13 @@ body {
 
 .dpad .ok {
   grid-area: 2 / 2;
-  font-weight: 700;
-  background: var(--accent);
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 600;
+  background: #f2f2ee;
   color: #05060a;
   border-color: transparent;
+  border-radius: 50%;
 }
 
 .dpad .right {
@@ -121,14 +175,16 @@ body {
 
 .key,
 .btn {
-  font: inherit;
+  font-family: var(--text);
+  font-size: 14px;
+  font-weight: 500;
   color: var(--ink);
-  background: var(--panel);
+  background: #11141c;
   border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 14px;
+  border-radius: 14px;
+  padding: 13px;
   cursor: pointer;
-  transition: transform 0.08s, background 0.15s;
+  transition: transform 80ms ease, background-color 120ms ease;
 }
 
 .key:active,
@@ -137,8 +193,17 @@ body {
   background: rgba(255, 255, 255, 0.12);
 }
 
+.key:focus-visible,
+.btn:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
 .primary {
-  background: var(--accent);
+  background: #f2f2ee;
   color: #05060a;
   border-color: transparent;
   font-weight: 600;
@@ -146,63 +211,89 @@ body {
 
 .row {
   display: flex;
-  gap: 10px;
+  gap: 8px;
 }
 
 .row .btn {
   flex: 1;
 }
 
+.row.small {
+  gap: 7px;
+}
+
 .row.small .pill {
-  flex: 1;
-  padding: 11px 6px;
-  font-size: 0.9rem;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 10px 2px;
+  font-size: 12px;
+  border-radius: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pill {
-  border-radius: 999px;
+  border-radius: 12px;
 }
 
 .volume {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
 }
 
 .volume .key {
-  width: 54px;
-  padding: 12px 0;
-  font-size: 1.3rem;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
 }
 
 .vol-value {
-  min-width: 3rem;
+  min-width: 2.5rem;
   text-align: center;
-  font-size: 1.5rem;
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
 .volume .pill {
   margin-left: auto;
+  padding: 10px 15px;
 }
 
 .section {
-  margin: 8px 0 0;
-  font-size: 0.8rem;
+  margin: 12px 0 0;
+  font-family: var(--display);
+  font-size: 17px;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
+  letter-spacing: 0;
+  color: var(--ink);
 }
 
 .apps {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
-.app {
+.apps .app {
   text-align: left;
+  padding: 14px 15px;
+  border-radius: 14px;
+  background: #0f1219;
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
 }
 
 .typebar {
@@ -214,9 +305,10 @@ body {
 .token-form input {
   flex: 1;
   min-width: 0;
-  font: inherit;
-  padding: 14px;
-  border-radius: 14px;
+  font-family: var(--text);
+  font-size: 14px;
+  padding: 13px 14px;
+  border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--ink);
@@ -224,26 +316,70 @@ body {
 
 .hint {
   margin: 0;
-  font-size: 0.82rem;
-  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.45);
 }
 
 .card {
   display: grid;
-  gap: 8px;
+  gap: 10px;
   padding: 16px;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 16px;
+}
+
+.card > .section {
+  margin-top: 0;
+  font-size: 16px;
 }
 
 .conn {
-  display: grid;
-  gap: 10px;
+  display: block;
+  padding: 0;
 }
 
 .conn summary {
+  padding: 16px;
   cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 16px;
+}
+
+.conn summary::-webkit-details-marker {
+  display: none;
+}
+
+.conn summary::after {
+  content: "+";
+  font-family: var(--text);
+  font-size: 18px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.conn[open] summary::after {
+  content: "−";
+}
+
+.conn > :not(summary) {
+  width: auto;
+  margin-left: 16px;
+  margin-right: 16px;
+}
+
+.conn > input,
+.conn > select {
+  max-width: calc(100% - 32px);
+}
+
+.conn > :last-child {
+  margin-bottom: 16px;
 }
 
 .conn-row {
@@ -255,7 +391,7 @@ body {
 
 .conn-label {
   grid-column: 1 / -1;
-  font-size: 0.9rem;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -263,12 +399,14 @@ body {
 .conn-row input[type="number"],
 .conn-row input[type="text"],
 .conn-row select {
+  width: 100%;
   min-width: 0;
   font: inherit;
-  padding: 12px;
-  border-radius: 12px;
+  font-size: 13px;
+  padding: 11px 12px;
+  border-radius: 10px;
   border: 1px solid var(--line);
-  background: var(--panel);
+  background: #07090d;
   color: var(--ink);
 }
 
@@ -279,13 +417,14 @@ body {
 .file {
   width: 100%;
   font: inherit;
+  font-size: 13px;
   color: var(--muted);
 }
 
 .bg-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
 }
 
 .bg-row .conn-label {
@@ -294,16 +433,17 @@ body {
 }
 
 .bg-thumb {
-  width: 64px;
-  height: 40px;
+  width: 56px;
+  height: 36px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: 6px;
   border: 1px solid var(--line);
   flex: 0 0 auto;
 }
 
 .bg-row .btn {
-  padding: 8px 10px;
+  padding: 7px 10px;
+  font-size: 12px;
 }
 
 .bg-row .btn[disabled] {
@@ -314,7 +454,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.9rem;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -324,16 +464,22 @@ body {
 
 .foot {
   text-align: center;
+  margin-top: 4px;
 }
 
 .link {
-  color: var(--accent);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 13px;
   text-decoration: none;
+}
+
+.link:hover {
+  color: #fff;
 }
 
 .error {
   min-height: 1.2rem;
-  font-size: 0.9rem;
+  font-size: 13px;
   color: #ff8b8b;
   opacity: 0;
 }
@@ -358,10 +504,16 @@ body {
 
 .title {
   margin: 0;
+  font-family: var(--display);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
 }
 
 .lede {
   margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--muted);
 }
 
@@ -370,8 +522,9 @@ body {
   gap: 8px;
 }
 
-@media (min-width: 560px) {
-  .dpad {
-    max-height: 340px;
+@media (prefers-reduced-motion: reduce) {
+  .key,
+  .btn {
+    transition: none;
   }
 }

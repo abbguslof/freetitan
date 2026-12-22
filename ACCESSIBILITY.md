@@ -25,22 +25,23 @@ keyboard.
 - The home declares `lang="en"` in `ui/tv/index.html`.
 - Tiles, dock items, chips, swatches, and overlay controls are native
   `<button>` or `<a>` elements.
-- The UI draws a visible focus ring for remote navigation and
-  `:focus-visible`.
+- The UI draws a visible white focus state for remote navigation and
+  `:focus-visible`. Focused tiles scale up and keep their labels visible.
 - Arrow keys move focus, Enter activates the focused tile, and Back or Escape
   closes an overlay.
+- Swatches have an `aria-label` with the colour value and a title.
+- The settings overlay declares `role="dialog"`, `aria-modal="true"`, and an
+  accessible name from its title.
+- The toast uses `role="status"` and `aria-live="polite"`.
+- `ui/tv/src/style.css` honors `prefers-reduced-motion` by stopping the
+  background drift, idle drift, and transitions.
 - The idle clock drifts and can run without user input.
 
 ### Known gaps
 
-- Swatch buttons on the TV Settings overlay use colour alone. They need an
-  `aria-label` with the colour value, as the wizard already provides.
-- The settings overlay does not declare a dialog role or trap focus.
-- The toast has no `role="status"` or `aria-live` region.
-- `ui/tv/src/style.css` does not honor `prefers-reduced-motion`. The
-  background drift and idle motion keep running for owners who ask for reduced
-  motion.
-- Contrast of the muted text and the glass tiles varies with the uploaded
+- The settings dialog does not trap focus; focus follows the remote grid
+  inside the sheet and closes with Back or Escape.
+- Contrast of the muted text and the glass shelf varies with the uploaded
   background picture. Nobody has measured it across pictures.
 - A screen reader on the TV browser has not been tested.
 
@@ -51,18 +52,18 @@ The wizard at `/setup/` renders one step at a time.
 ### What works
 
 - Native buttons, text inputs, checkboxes, and a form for the access code.
-- Arrow keys move a visible focus ring, Enter or OK activates the focused
+- Arrow keys move a visible white focus ring, Enter or OK activates the focused
   control, and Back or Escape returns to the previous step.
 - Colour swatches carry `aria-label="Use #rrggbb"` and a text preview.
-- The step dots have `title` text for each step name.
+- The progress marks have a group label that reads the current step number.
+- Choice rows use text labels and a visible selected state, and the access
+  code input has an `aria-label`.
+- The wizard honors `prefers-reduced-motion` by stopping the step transition.
 
 ### Known gaps
 
-- The step dots are plain spans and do not expose the current step to a screen
-  reader as text.
 - Error text is not tied to the field with `aria-describedby` or a live region.
 - Contrast and zoom at 200% have not been checked.
-- `prefers-reduced-motion` is not handled in the wizard styles.
 
 ## Phone remote
 
@@ -72,21 +73,21 @@ The phone remote at `/remote/` is a PWA for iPhone, Android, and desktop.
 
 - The page declares `lang="en"` and a viewport meta tag.
 - The D-pad buttons have `aria-label` values for the four directions and OK.
-- Most actions use visible text labels.
+- The access code, keyboard text, weather, background, connection, and
+  checkbox inputs have `aria-label` values.
+- Media buttons have accessible names (Rewind, Play or pause, Fast forward,
+  Stop, Sources, Info) and the volume buttons read Volume down and Volume up.
 - The remote shows an access-code screen with a native password input and
   submit button.
 - The background, weather, and connections cards use native form controls and
   `<details>` sections.
+- Controls have a visible white `:focus-visible` ring and reduced-motion
+  support.
 
 ### Known gaps
 
-- The token input and the keyboard text input rely on placeholders. They need
-  visible labels or `aria-label` values.
-- Symbol-only media buttons (rewind, play, forward, stop) have no accessible
-  name beyond the glyph.
 - The D-pad is a visual grid; its reading order does not follow the physical
   layout for every screen reader.
-- Focus styles are not consistent across every button and input.
 - Nobody has measured contrast for the muted text.
 
 ## Custom UI example

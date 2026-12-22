@@ -138,10 +138,10 @@ function mockData(): Data {
       },
     },
     apps: [
-      { id: "netflix", label: "Netflix", kind: "native", icon: "/icons/netflix.png" },
-      { id: "youtube", label: "YouTube", kind: "native", icon: "/icons/youtube.png" },
-      { id: "prime", label: "Prime Video", kind: "native", icon: "/icons/prime.png" },
-      { id: "disney", label: "Disney+", kind: "native", icon: "/icons/disney.png" },
+      { id: "netflix", label: "Netflix", kind: "native" },
+      { id: "youtube", label: "YouTube", kind: "native" },
+      { id: "prime", label: "Prime Video", kind: "native" },
+      { id: "disney", label: "Disney+", kind: "native" },
       { id: "jellyfin", label: "Jellyfin", kind: "web" },
       { id: "plex", label: "Plex", kind: "web" },
       { id: "stremio", label: "Stremio", kind: "web" },
@@ -264,11 +264,9 @@ function tile(app: AppEntry): HTMLElement {
   b.type = "button";
   b.className = "tile";
   b.dataset.focus = "1";
+  b.setAttribute("aria-label", app.label + (app.kind === "web" ? ", web app" : ", app"));
   b.append(appIcon(app));
-  const text = el("span", "tile-text");
-  text.append(el("span", "tile-label", app.label));
-  text.append(el("span", "tile-kind", app.kind === "web" ? "Web app" : "App"));
-  b.append(text);
+  b.append(el("span", "tile-label", app.label));
   b.addEventListener("click", () => void launchApp(app));
   return b;
 }
@@ -276,13 +274,11 @@ function tile(app: AppEntry): HTMLElement {
 function inputTile(input: InputState): HTMLElement {
   const b = document.createElement("button");
   b.type = "button";
-  b.className = "tile";
+  b.className = "tile input-tile" + (input.current ? " current" : "");
   b.dataset.focus = "1";
+  b.setAttribute("aria-label", (input.name || input.label || "Input") + (input.current ? ", current" : ""));
   b.append(monogram(input.name || "Input"));
-  const text = el("span", "tile-text");
-  text.append(el("span", "tile-label", input.name || input.label || "Input"));
-  text.append(el("span", "tile-kind", input.current ? "Watching" : "Input"));
-  b.append(text);
+  b.append(el("span", "tile-label", input.name || input.label || "Input"));
   b.addEventListener("click", () => void switchSource(input));
   return b;
 }
@@ -306,7 +302,7 @@ function orderedApps(includeTV: boolean): AppEntry[] {
 function appsStrip(): HTMLElement {
   const strip = el("div", "strip");
   strip.id = "apps-row";
-  const apps = orderedApps(false).slice(0, 6);
+  const apps = orderedApps(false).slice(0, 8);
   if (apps.length === 0) {
     strip.append(el("p", "empty", "No apps yet. Add connections from the phone remote."));
   } else {
@@ -348,7 +344,7 @@ function home(): HTMLElement {
 
   const top = el("header", "topbar");
   const brand = el("div", "brand");
-  brand.append(el("span", "wordmark", "FreeTitan"));
+  brand.append(el("span", "brand-mark"), el("span", "wordmark", "FreeTitan"));
   const weatherChip = el("div", "weather");
   weatherChip.id = "weather";
   weatherChip.hidden = true;
@@ -441,6 +437,9 @@ function openOverlay(title: string, body: HTMLElement, perRow: number, subtitle?
   closeOverlay();
   const back = el("div", "overlay");
   const sheet = el("div", "sheet");
+  sheet.setAttribute("role", "dialog");
+  sheet.setAttribute("aria-modal", "true");
+  sheet.setAttribute("aria-label", title);
   const head = el("div", "sheet-head");
   const text = el("div", "");
   text.append(el("h2", "sheet-title", title));
@@ -509,15 +508,15 @@ function markChip(container: HTMLElement, value: string): void {
 
 function openAmbilight(): void {
   const body = el("div", "stack");
-  const power = el("div", "chips");
+  const power = el("div", "segmented");
   power.append(
     chip("On", () => void ambilight({ power: "On" })),
     chip("Off", () => void ambilight({ power: "Off" })),
   );
-  const modes = el("div", "chips");
+  const modes = el("div", "segmented");
   for (const mode of ["internal", "expert", "lounge"]) modes.append(chip(mode, () => void ambilight({ mode })));
   body.append(el("h3", "sheet-sub", "Power"), power, el("h3", "sheet-sub", "Mode"), modes);
-  body.append(el("p", "hint", "Expert lets the server address each LED; internal is the TV's own safe mode."));
+  body.append(el("p", "hint", "Expert lets the server address each LED. Internal is the TV's own safe mode."));
   openOverlay("Ambilight", body, 3);
   void getAmbilight()
     .then((state: Ambilight) => {
@@ -531,9 +530,27 @@ function integrationLabel(id: string): string {
   return { jellyfin: "Jellyfin", plex: "Plex", stremio: "Stremio", homeassistant: "Home Assistant" }[id] ?? id;
 }
 
+function settingRow(title: string, lines: string[], actions: HTMLElement[] = []): HTMLElement {
+  const row = el("div", "setting-row");
+  const body = el("div", "setting-body");
+  body.append(el("h3", "setting-title", title));
+  for (const line of lines) body.append(el("p", "setting-desc", line));
+  row.append(body);
+  if (actions.length) {
+    const box = el("div", "setting-actions");
+    for (const action of actions) box.append(action);
+    row.append(box);
+  }
+  return row;
+}
+
 function openSettings(): void {
   const body = el("div", "settings");
-  body.append(el("h3", "sheet-sub", "Accent"));
+  const left = el("div", "settings-col");
+  const right = el("div", "settings-col");
+
+  const colourGroup = el("section", "setting-group");
+  colourGroup.append(el("h3", "group-title", "Colour"));
   const swatches = el("div", "swatches");
   for (const colour of ACCENTS) {
     const b = document.createElement("button");
@@ -541,103 +558,113 @@ function openSettings(): void {
     b.className = "swatch" + (colour.toLowerCase() === data.settings.profile.accent.toLowerCase() ? " on" : "");
     b.style.setProperty("--sw", colour);
     b.dataset.focus = "1";
+    b.setAttribute("aria-label", "Use accent colour " + colour);
+    b.title = colour;
     b.addEventListener("click", () => void chooseAccent(colour));
     swatches.append(b);
   }
-  body.append(swatches);
+  colourGroup.append(swatches);
+  left.append(colourGroup);
 
-  body.append(el("h3", "sheet-sub", "Clock"));
-  const timeChips = el("div", "chips");
+  const clockGroup = el("section", "setting-group");
+  clockGroup.append(el("h3", "group-title", "Clock"));
+  clockGroup.append(el("p", "group-label", "Time"));
+  const timeChips = el("div", "segmented");
   for (const [value, label] of [["24h", "24-hour"], ["12h", "12-hour"]]) {
     const c = chip(label, () => void chooseClock(value, data.settings.profile.date_format));
     c.classList.toggle("on", data.settings.profile.time_format === value);
     timeChips.append(c);
   }
-  const dateChips = el("div", "chips");
+  const dateChips = el("div", "segmented");
   for (const [value, label] of [["long", "Long"], ["short", "Short"], ["iso", "ISO"], ["eu", "Day/Month"], ["us", "Month/Day"]]) {
     const c = chip(label, () => void chooseClock(data.settings.profile.time_format, value));
     c.classList.toggle("on", data.settings.profile.date_format === value);
     dateChips.append(c);
   }
-  body.append(timeChips, dateChips);
+  clockGroup.append(timeChips, el("p", "group-label", "Date"), dateChips);
+  left.append(clockGroup);
 
-  body.append(el("h3", "sheet-sub", "Background"));
+  const bgGroup = el("section", "setting-group");
+  bgGroup.append(el("h3", "group-title", "Background"));
   const bg = data.settings.profile.background;
-  const modes = el("div", "chips");
+  const modes = el("div", "segmented");
   for (const [value, label] of [["builtin", "Built-in"], ["static", "One picture"], ["random", "Shuffle"], ["order", "Rotate"]]) {
     const c = chip(label, () => void chooseBackground(value, bg.interval));
     c.classList.toggle("on", bg.mode === value);
     modes.append(c);
   }
-  const intervals = el("div", "chips");
+  const intervals = el("div", "segmented");
   for (const seconds of [15, 30, 60, 180, 300, 1800, 86400]) {
     const c = chip(intervalLabel(seconds), () => void chooseBackground(bg.mode, seconds));
     c.classList.toggle("on", bg.interval === seconds);
     intervals.append(c);
   }
-  body.append(modes, intervals);
-  body.append(el("p", "hint", "Upload and arrange pictures in the phone remote at /remote/."));
+  bgGroup.append(el("p", "group-label", "Mode"), modes, el("p", "group-label", "Rotate every"), intervals);
+  bgGroup.append(el("p", "hint", "Upload and arrange pictures in the phone remote at /remote/."));
+  left.append(bgGroup);
 
+  const panel = el("div", "settings-panel");
   if (data.settings.access_code) {
-    const card = el("div", "card");
-    card.append(el("h3", "sheet-sub", "Access code"));
-    card.append(el("p", "code", data.settings.access_code));
-    card.append(el("p", "hint", "Enter this once on the phone remote. The TV stays signed in."));
-    body.append(card);
+    const row = el("div", "setting-row");
+    const text = el("div", "setting-body");
+    text.append(el("h3", "setting-title", "Access code"));
+    text.append(el("p", "code", data.settings.access_code));
+    text.append(el("p", "setting-desc", "Enter this once on the phone. The TV stays signed in."));
+    row.append(text);
+    panel.append(row);
   }
 
   const blocked = data.settings.launcher?.block_titanos ?? false;
-  const privacy = el("div", "card");
-  privacy.append(el("h3", "sheet-sub", "Privacy"));
-  privacy.append(el("p", "hint", blocked ? "TitanOS telemetry and ads are blocked." : "TitanOS telemetry and ads are allowed."));
-  privacy.append(button(blocked ? "Allow telemetry and ads" : "Block telemetry and ads", "chip", () => void togglePrivacy(!blocked)));
-  body.append(privacy);
+  panel.append(
+    settingRow(
+      "Privacy",
+      [blocked ? "TitanOS telemetry and ads are blocked." : "TitanOS telemetry and ads are allowed."],
+      [button(blocked ? "Allow" : "Block", "chip", () => void togglePrivacy(!blocked))],
+    ),
+  );
 
   const installed = data.homeHook?.installed ?? false;
-  const home = el("div", "card");
-  home.append(el("h3", "sheet-sub", "Home screen"));
-  home.append(el("p", "hint", installed ? "FreeTitan is the Home screen." : "The stock Home screen is active."));
-  home.append(button(installed ? "Restore stock Home" : "Make FreeTitan Home", "chip", () => void toggleHome(!installed)));
-  if (installed) home.append(button("Restart to apply", "chip", () => void restartTV()));
-  body.append(home);
+  const homeActions = [button(installed ? "Restore stock Home" : "Make FreeTitan Home", "chip", () => void toggleHome(!installed))];
+  if (installed) homeActions.push(button("Restart", "chip", () => void restartTV()));
+  panel.append(
+    settingRow(
+      "Home screen",
+      [installed ? "FreeTitan is the Home screen." : "The stock Home screen is active."],
+      homeActions,
+    ),
+  );
 
   if (data.settings.homekit?.enabled && data.settings.homekit.pin) {
-    const card = el("div", "card");
-    card.append(el("h3", "sheet-sub", "HomeKit"));
-    card.append(el("p", "hint", "Add the TV in the Apple Home app with this code:"));
-    card.append(el("p", "code", formatPin(data.settings.homekit.pin)));
-    if (data.settings.homekit.error) card.append(el("p", "hint", data.settings.homekit.error));
-    body.append(card);
+    const row = el("div", "setting-row");
+    const text = el("div", "setting-body");
+    text.append(el("h3", "setting-title", "Apple Home"));
+    text.append(el("p", "setting-desc", "Add the TV in the Home app with this code."));
+    text.append(el("p", "code", formatPin(data.settings.homekit.pin)));
+    if (data.settings.homekit.error) text.append(el("p", "setting-desc", data.settings.homekit.error));
+    row.append(text);
+    panel.append(row);
   }
 
   if (data.settings.integrations) {
-    const card = el("div", "card");
-    card.append(el("h3", "sheet-sub", "Connections"));
-    let any = false;
+    const active: string[] = [];
     for (const [id, view] of Object.entries(data.settings.integrations)) {
-      if (view.active) {
-        any = true;
-        card.append(el("p", "hint", integrationLabel(id) + " · " + view.url));
-      }
+      if (view.active) active.push(integrationLabel(id) + " · " + view.url);
     }
-    if (!any) card.append(el("p", "hint", "No connections yet."));
-    card.append(el("p", "hint", "Edit them on the phone remote at /remote/."));
-    body.append(card);
+    panel.append(
+      settingRow(
+        "Connections",
+        active.length ? active : ["No connections yet. Edit them on the phone remote at /remote/."],
+      ),
+    );
   }
 
-  const about = el("div", "card");
-  about.append(el("h3", "sheet-sub", "About"));
-  about.append(
-    el(
-      "p",
-      "hint",
-      "Version " + (data.state.version || "dev") + " · Jailbreak " + data.caps.level + (data.caps.safe ? " · userspace ready" : ""),
-    ),
-  );
-  if (data.state.tv.model) about.append(el("p", "hint", "Model " + data.state.tv.model));
-  body.append(about);
+  const aboutLines = [
+    "Version " + (data.state.version || "dev") + " · Level " + data.caps.level + (data.caps.safe ? " · userspace ready" : ""),
+  ];
+  if (data.state.tv.model) aboutLines.push("Model " + data.state.tv.model);
+  panel.append(settingRow("About", aboutLines));
 
-  const links = el("div", "chips");
+  const links = el("div", "setting-actions");
   for (const [label, href] of [["Phone remote", "/remote/"], ["Server settings", "/admin/"]]) {
     const a = document.createElement("a");
     a.className = "chip";
@@ -646,7 +673,10 @@ function openSettings(): void {
     a.dataset.focus = "1";
     links.append(a);
   }
-  body.append(links);
+  panel.append(links);
+  right.append(panel);
+
+  body.append(left, right);
   openOverlay("Settings", body, 4);
 }
 
@@ -1027,6 +1057,7 @@ function render(): void {
 
 function buildIdle(): HTMLElement {
   const box = el("div", "idle");
+  box.setAttribute("aria-hidden", "true");
   box.append(el("div", "idle-word", "FreeTitan"));
   const time = el("div", "idle-time");
   time.id = "idle-time";
@@ -1086,6 +1117,8 @@ async function boot(): Promise<void> {
   if (MOCK) {
     data = mockData();
     const toastNode = el("div", "toast");
+    toastNode.setAttribute("role", "status");
+    toastNode.setAttribute("aria-live", "polite");
     toastEl = toastNode;
     document.body.append(toastNode);
     const idleNode = buildIdle();
@@ -1107,6 +1140,8 @@ async function boot(): Promise<void> {
     ]);
     data = { settings, apps: catalog.apps, backgrounds: backgrounds.pictures, caps, state, homeHook: home };
     const toastNode = el("div", "toast");
+    toastNode.setAttribute("role", "status");
+    toastNode.setAttribute("aria-live", "polite");
     toastEl = toastNode;
     document.body.append(toastNode);
     const idleNode = buildIdle();

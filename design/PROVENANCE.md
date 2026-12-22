@@ -1,14 +1,17 @@
 # Provenance
 
 The product screenshots (`home.png`, `setup.png`, `remote.png`, `settings.png`)
-come from the FreeTitan app. They are MIT.
+come from the FreeTitan web apps in mock mode. They are MIT. The mock tiles
+use letter marks; the TV build reads the stock app logos from the owner's
+firmware at build time.
 
-`wallpapers/05.jpg` is a generated colour-field image for FreeTitan. It is MIT.
+`wallpapers/05.jpg` is a generated dusk landscape for FreeTitan, made with
+ImageMagick gradients, blurred light layers, and ridge shapes. It is MIT.
 
 The repository branding (`../assets/banner.svg`, `../assets/freetitan.svg`,
 `../assets/social-preview.png`, and `../docs/logo/freetitan.svg`) is original
-artwork for FreeTitan. It is MIT. The social preview renders wording in the
-Outfit and Manrope fonts and the system bold fallback.
+artwork for FreeTitan. It is MIT. The banner and social preview render wording
+in the Outfit and Manrope fonts.
 
 The drifting clock and the scene-led home draw on ideas from
 [couch-tv](https://github.com/Seagey/couch-tv) and
@@ -16,6 +19,7 @@ The drifting clock and the scene-led home draw on ideas from
 copied. See [CREDITS.md](../CREDITS.md).
 
 The app uses the Outfit and Manrope fonts from `daemon/assets/fonts/` under the
-SIL Open Font License. The screenshots show the TV's stock app logos. Those logos
-are read from the owner's TV firmware at build time; they are not stored in this
-repository and are trademarks of their owners.
+SIL Open Font License. The screenshots show the TV's stock app logos on
+hardware builds. Those logos are read from the owner's TV firmware at build
+time; they are not stored in this repository and are trademarks of their
+owners.

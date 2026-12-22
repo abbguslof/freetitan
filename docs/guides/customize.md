@@ -27,9 +27,10 @@ Open **Settings** on the TV home, or open `/remote/` on a phone.
 
 ### Colour and clock
 
-The accent colour tints the focus ring, highlights, and the glow behind Home.
-The TV and wizard offer eight presets: blue, coral, amber, teal, violet, pink,
-lime, and white. The settings API accepts any `#rrggbb` value.
+The accent colour marks the FreeTitan brand mark, selected controls, the
+current input dot, and the access codes. The TV and wizard offer eight presets:
+blue, coral, amber, teal, violet, pink, lime, and white. The settings API
+accepts any `#rrggbb` value.
 
 The clock supports 24-hour and 12-hour formats. The date supports `long`,
 `short`, `iso`, `dd/mm/yyyy`, and `mm/dd/yyyy`. Change both in TV Settings,
@@ -130,19 +131,21 @@ typecheck` and `npm run build`.
 ```css
 :root {
   --accent: #4f8dff;
-  --accent-soft: rgba(79, 141, 255, 0.2);
-  --accent-glow: rgba(79, 141, 255, 0.4);
   --bg: #05060a;
   --ink: #f5f7fb;
-  --muted: #9aa4b5;
-  --glass: rgba(255, 255, 255, 0.06);
-  --line: rgba(255, 255, 255, 0.1);
+  --muted: rgba(245, 247, 251, 0.62);
+  --line: rgba(255, 255, 255, 0.12);
+  --glass: rgba(13, 15, 22, 0.52);
+  --display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --text: "Manrope", ui-sans-serif, system-ui, sans-serif;
 }
 ```
 
-Change the radii, spacing, type scale, or background gradients there. Keep
-the `data-focus` attributes and the focus grid in `main.ts` if you want the TV
-remote to keep working.
+Outfit sets the display type (clock, TV name, titles) and Manrope sets the
+interface text. Change the radii, spacing, glass, scrims, or type scale there.
+Keep the `data-focus` attributes and the focus grid in `main.ts` if you want
+the TV remote to keep working. Add `@media (prefers-reduced-motion: reduce)`
+rules when you add motion.
 
 The server serves the built `dist/` directories from `/`, `/setup/`, and
 `/remote/`. Build them with `sh tools/build_ui.sh` or let

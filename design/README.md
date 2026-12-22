@@ -2,11 +2,11 @@
 
 | File | Use |
 | :--- | :--- |
-| `home.png` | The current Home, used in the README and docs: clock, weather, app logos, and the built-in wallpaper. |
-| `setup.png` | The first-run wizard, with the access code, privacy, and Home choices. |
-| `remote.png` | The phone remote. |
-| `settings.png` | TV Settings: clock, background, access code, privacy, Home, and Apple Home. |
-| `wallpapers/05.jpg` | The built-in Home wallpaper. |
+| `home.png` | The current Home, used in the README and docs: full-screen dusk scene, clock, weather, app shelf, inputs, and dock. |
+| `setup.png` | The final first-run step: summary, access code, privacy, Home screen, and Apple Home. |
+| `remote.png` | The phone remote in a 390 by 844 viewport. |
+| `settings.png` | The TV Settings dialog with colour, clock, background, access, privacy, Home, and Apple Home. |
+| `wallpapers/05.jpg` | The built-in dusk wallpaper. |
 | `PROVENANCE.md` | Where these assets come from. |
 
 The repository banner, logo, and social preview live in `../assets/`:
@@ -15,3 +15,21 @@ The repository banner, logo, and social preview live in `../assets/`:
 The home is the Vite app in `ui/tv`. The image build stages it at `/` with the
 wallpaper set and the four stock app logos it reads from the TV firmware. The
 admin page and Home hook assets ship from `daemon/assets`.
+
+## Capturing screenshots
+
+The three web apps render mock data with `?mock`:
+
+```text
+http://127.0.0.1:8765/?mock
+http://127.0.0.1:8765/?mock&overlay=settings
+http://127.0.0.1:8765/setup/?mock&step=4
+http://127.0.0.1:8765/remote/?mock
+```
+
+Build the apps with `sh tools/build_ui.sh`, serve `ui/tv/dist` at `/` with
+`ui/remote/dist` at `/remote/` and `ui/setup/dist` at `/setup/`, and mount
+`daemon/assets/fonts` at `/fonts` and `design/wallpapers` at `/wallpapers`.
+Capture Home and Settings at 1920 by 1080, setup at 1440 by 1000, and the
+remote at 390 by 844. The mock data has no vendor app logos, so the tiles use
+letter marks; a TV build uses the stock logos from the firmware.

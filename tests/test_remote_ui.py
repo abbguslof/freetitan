@@ -40,6 +40,10 @@ class TestRemoteUI(unittest.TestCase):
         self.assertIn("saveWeather", source)
         main = (UI / "src" / "main.ts").read_text(encoding="utf-8")
         self.assertIn("Block TitanOS telemetry and ads", main)
+        self.assertIn('aria-label", "Volume down"', main)
+        style = (UI / "src" / "style.css").read_text(encoding="utf-8")
+        self.assertIn("Manrope", style)
+        self.assertNotIn("\n.app {", style)
 
     def test_build_stages_both_apps(self):
         build = (REPO_ROOT / "tools" / "build_custom_rootfs.py").read_text(encoding="utf-8")

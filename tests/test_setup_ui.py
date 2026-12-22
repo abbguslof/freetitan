@@ -37,6 +37,11 @@ class TestSetupUI(unittest.TestCase):
         self.assertIn('focusables[focusIndex]?.click()', main)
         self.assertIn('input.dataset.nav = "1"', main)
         self.assertIn("appChoices", main)
+        self.assertIn("const MOCK", main)
+        self.assertIn("mockState", main)
+        style = (UI / "src" / "style.css").read_text(encoding="utf-8")
+        self.assertIn("Manrope", style)
+        self.assertIn("prefers-reduced-motion", style)
 
 
 if __name__ == "__main__":

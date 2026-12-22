@@ -56,6 +56,10 @@ class TestTVUI(unittest.TestCase):
         self.assertIn('type: "alive"', main)
         self.assertIn("orderedApps", main)
         self.assertIn("profile.apps", main)
+        self.assertIn("Manrope", style)
+        self.assertIn("prefers-reduced-motion", style)
+        self.assertIn('role", "dialog"', main)
+        self.assertIn('aria-live", "polite"', main)
 
 
 if __name__ == "__main__":

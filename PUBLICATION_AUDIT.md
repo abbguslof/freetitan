@@ -62,8 +62,6 @@ right after the first push:
 
 - Run `mkdocs build --strict` in a clean Python 3.12 environment before the
   first Pages deploy; the local checks used the workstation environment.
-- Replace the screenshots in `design/` after the next visual change so the
-  README, docs site, and app match.
 - Pair HomeKit, confirm the on-TV overlay, Wi-Fi setup, and web launch on the
   replacement board, then update `STATE.md`.
 - Add built-in profile export and import when the share format has real use.

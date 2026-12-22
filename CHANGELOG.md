@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+- Redesign the TV Home with a full-screen dusk scene and glass shelf. Apps use
+  larger tiles (up to eight across), inputs use a compact secondary row, focus
+  lifts with a white ring, and the dock is a quiet text bar. Outfit sets the
+  display type and Manrope sets the interface type. The Settings dialog is now
+  a two-column sheet with segmented controls, a grouped details panel, colour
+  swatch labels, a dialog role, a live toast region, and reduced-motion rules.
+  The built-in wallpaper `design/wallpapers/05.jpg` is replaced with a new
+  generated dusk landscape.
+- Redesign the setup wizard on a black canvas with progress bars, list-style
+  choice rows, a two-column final step, white primary buttons, concise copy,
+  and a `?mock` preview mode for docs and screenshots.
+- Redesign the phone remote with a compact finger-sized D-pad, circular white
+  OK control, segmented media row, cleaner volume control, collapsed detail
+  cards, new accessible labels, and a fix for the `.app` wrapper style that
+  stretched app buttons past the viewport. Update the remote PWA icon to the
+  ring-and-dot mark.
+- Update the README and docs screenshots, the repository banner, and the
+  social preview to match the new Home, setup, remote, and settings screens.
+  Add screenshot capture notes to `design/README.md`.
 - Add full custom UI support. The server accepts `-custom-ui <dir>` and
   `freetitan-init` points it at `/swdl/freetitan/custom-ui`. When the
   directory has `index.html`, it replaces the built Home at `/` and

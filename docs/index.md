@@ -37,15 +37,15 @@
 
 ## What you get
 
-![FreeTitan Home: a full-screen scene with the clock, weather, app logos, inputs, and a remote-first dock](design/home.png)
+![FreeTitan Home: a full-screen dusk scene with the clock, weather, app shelf, inputs, and dock](design/home.png)
 
 | | |
 | :---: | :---: |
-| ![First-run setup](design/setup.png) | ![Phone remote](design/remote.png) |
-| ![Settings and Apple Home](design/settings.png) | ![Home wallpaper](design/wallpapers/05.jpg) |
+| ![First-run setup, final step](design/setup.png) | ![Phone remote](design/remote.png) |
+| ![Settings and Apple Home](design/settings.png) | ![Built-in dusk wallpaper](design/wallpapers/05.jpg) |
 
-- **A home you own.** The TV opens on your scene, clock, optional weather, your
-  apps, and your inputs.
+- **A home you own.** The TV opens on a full-screen scene with the clock,
+  optional weather, a glass shelf for apps and inputs, and a quiet dock.
 - **Your phone is the remote.** D-pad, volume, power, apps, and a keyboard that
   types into any focused field on the TV.
 - **Pictures and layout.** Upload backgrounds, choose one, shuffle them, or
@@ -90,7 +90,7 @@ network name, colour, app selection, or sound preference.
 For deeper changes, edit the source:
 
 - `ui/tv`, `ui/remote`, and `ui/setup` hold the Vite and TypeScript web apps.
-- `ui/tv/src/style.css` holds the accent, glass, spacing, and motion variables.
+- `ui/tv/src/style.css` holds the colour, glass, type, spacing, and motion variables.
 - `daemon/lib/config/config.go` defines the settings model and defaults.
 - `rootfs-overlay/etc/freetitan/catalog.json` defines the app tiles.
 - `rootfs-overlay/etc/freetitan/bind-mounts` overlays files onto stock paths.

@@ -15,6 +15,7 @@ import {
 const ACCENTS = ["#4f8dff", "#ff6b6b", "#ffb020", "#2dd4bf", "#a78bfa", "#f472b6", "#84cc16", "#e5e7eb"];
 const HOST_RE = /^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/;
 const STEPS = ["Welcome", "Colour", "Apps", "Sound", "Finish"];
+const MOCK = new URLSearchParams(location.search).has("mock");
 
 type State = {
   settings: Settings;
@@ -136,10 +137,9 @@ function field(label: string, value: string, placeholder: string, help: string, 
 }
 
 function stepWelcome(): HTMLElement {
-  const sec = el("section", "step");
-  sec.append(el("p", "eyebrow", "Step 1 of 5"));
+  const sec = el("section", "step step-welcome");
   sec.append(el("h1", "title", state.settings.profile.onboarded ? "Personalise FreeTitan" : "Welcome to FreeTitan"));
-  sec.append(el("p", "lede", "A minute of setup and the TV is yours. Everything here can be changed later in Settings."));
+  sec.append(el("p", "lede", "Set up your TV in five short steps. You can change every choice later."));
   const fields = el("div", "fields");
   fields.append(field("TV name", state.name, "Philips TV", "Shown on the dashboard and to Home Assistant.", (v) => (state.name = v)));
   fields.append(
@@ -151,10 +151,9 @@ function stepWelcome(): HTMLElement {
 }
 
 function stepColour(): HTMLElement {
-  const sec = el("section", "step");
-  sec.append(el("p", "eyebrow", "Step 2 of 5"));
+  const sec = el("section", "step step-colour");
   sec.append(el("h1", "title", "Pick a colour"));
-  sec.append(el("p", "lede", "The dashboard tints its focus ring, clock and highlights with it."));
+  sec.append(el("p", "lede", "Use this colour for the brand mark and selected controls."));
   const grid = el("div", "swatches");
   for (const colour of ACCENTS) {
     const b = document.createElement("button");
@@ -194,10 +193,9 @@ function appChoices(): AppEntry[] {
 }
 
 function stepApps(): HTMLElement {
-  const sec = el("section", "step");
-  sec.append(el("p", "eyebrow", "Step 3 of 5"));
+  const sec = el("section", "step step-apps");
   sec.append(el("h1", "title", "Choose your apps"));
-  sec.append(el("p", "lede", "These fill the Home and All apps rows. Streaming apps still open in their own players."));
+  sec.append(el("p", "lede", "Pick the apps shown on Home and in All apps. Each app still opens in its own player."));
   const choices = appChoices();
   const tools = el("div", "row");
   tools.append(
@@ -241,10 +239,9 @@ function stepApps(): HTMLElement {
 }
 
 function stepSound(): HTMLElement {
-  const sec = el("section", "step");
-  sec.append(el("p", "eyebrow", "Step 4 of 5"));
-  sec.append(el("h1", "title", "Where does sound go?"));
-  sec.append(el("p", "lede", "We set this where the TV allows it; otherwise it stays a preference."));
+  const sec = el("section", "step step-sound");
+  sec.append(el("h1", "title", "Choose a sound output"));
+  sec.append(el("p", "lede", "FreeTitan sets this on the TV when the model exposes it. Otherwise it keeps the choice as a preference."));
   const grid = el("div", "chips");
   const options = state.settings.options.audio.length ? state.settings.options.audio : ["auto", "tv", "hdmi", "optical", "bluetooth"];
   for (const output of options) {
@@ -266,10 +263,14 @@ function stepSound(): HTMLElement {
 }
 
 function stepFinish(): HTMLElement {
-  const sec = el("section", "step");
-  sec.append(el("p", "eyebrow", "Step 5 of 5"));
+  const sec = el("section", "step step-finish");
   sec.append(el("h1", "title", "Ready"));
-  sec.append(el("p", "lede", "FreeTitan opens on the new Home. You can change every choice later."));
+  sec.append(el("p", "lede", "FreeTitan opens on the new Home after this step. You can change every choice later."));
+
+  const cols = el("div", "finish-cols");
+  const left = el("div", "finish-col");
+  const right = el("div", "finish-col");
+
   const summary = el("dl", "summary");
   const add = (k: string, v: string) => {
     summary.append(el("dt", "", k));
@@ -280,7 +281,7 @@ function stepFinish(): HTMLElement {
   add("Colour", state.accent);
   add("Sound", state.audio === "auto" ? "Automatic" : state.audio.toUpperCase());
   add("Apps", String(state.selected.size));
-  sec.append(summary);
+  left.append(summary);
 
   const security = el("div", "card");
   security.append(el("h2", "section", "Access code"));
@@ -290,6 +291,7 @@ function stepFinish(): HTMLElement {
   codeInput.value = state.token;
   codeInput.inputMode = "numeric";
   codeInput.autocomplete = "off";
+  codeInput.setAttribute("aria-label", "Access code");
   codeInput.addEventListener("input", () => {
     state.token = codeInput.value.trim();
   });
@@ -304,7 +306,7 @@ function stepFinish(): HTMLElement {
       "small",
     ),
   );
-  sec.append(security);
+  left.append(security);
 
   const privacy = el("div", "card");
   privacy.append(el("h2", "section", "Privacy"));
@@ -316,7 +318,7 @@ function stepFinish(): HTMLElement {
   privacy.append(
     el("p", "hint", "Stops analytics, ACR, and ad-bidding requests. The Home hook keeps the cloud home off screen; turn this off if you need the stock keyboard or sign-up."),
   );
-  sec.append(privacy);
+  right.append(privacy);
 
   const home = el("div", "card");
   home.append(el("h2", "section", "Home screen"));
@@ -326,21 +328,24 @@ function stepFinish(): HTMLElement {
     }),
   );
   home.append(el("p", "hint", "Copies the native Home page (about 150 MB) and restarts the TV. You can restore the stock Home in Settings."));
-  sec.append(home);
+  right.append(home);
 
-  if (state.caps) {
-    sec.append(el("p", "hint", "Jailbreak level " + state.caps.level + (state.caps.safe ? " · userspace ready" : "")));
-  }
   const hk = state.settings.homekit;
   if (hk?.enabled && hk.pin) {
     const card = el("div", "card");
     card.append(el("h2", "section", "Apple Home"));
     card.append(el("p", "muted", "In the Home app choose Add Accessory and enter this code:"));
     card.append(el("p", "code", formatPin(hk.pin)));
-    card.append(el("p", "hint", "The TV appears after pairing; add it on your iPhone, iPad or Mac."));
     if (hk.error) card.append(el("p", "hint", "HomeKit: " + hk.error));
-    sec.append(card);
+    right.append(card);
   }
+
+  if (state.caps) {
+    right.append(el("p", "hint", "Jailbreak level " + state.caps.level + (state.caps.safe ? " · userspace ready" : "")));
+  }
+
+  cols.append(left, right);
+  sec.append(cols);
   return sec;
 }
 
@@ -368,6 +373,8 @@ function shell(): HTMLElement {
   brand.append(el("span", "brand-name", "FreeTitan"));
   header.append(brand);
   const dots = el("div", "dots");
+  dots.setAttribute("role", "group");
+  dots.setAttribute("aria-label", "Step " + (state.step + 1) + " of " + STEPS.length);
   for (let i = 0; i < STEPS.length; i++) {
     const dot = el("span", "dot");
     if (i === state.step) dot.classList.add("is-on");
@@ -546,16 +553,69 @@ function syncFocus(event: FocusEvent): void {
   for (const [i, f] of focusables.entries()) f.classList.toggle("is-focus", i === focusIndex);
 }
 
+function mockState(start: number): State {
+  const settings: Settings = {
+    name: "Living Room",
+    profile: {
+      onboarded: false,
+      hostname: "living-room",
+      accent: ACCENTS[0],
+      theme: "cinema",
+      audio: "auto",
+      apps: [],
+    },
+    options: {
+      themes: ["cinema"],
+      audio: ["auto", "tv", "hdmi", "optical", "bluetooth"],
+    },
+    homekit: { enabled: true, pin: "48291573", port: 51826, running: true, paired: false },
+    access_code: "482915",
+    launcher: { block_titanos: true },
+  };
+  const apps: AppEntry[] = [
+    { id: "netflix", label: "Netflix", kind: "native" },
+    { id: "youtube", label: "YouTube", kind: "native" },
+    { id: "prime", label: "Prime Video", kind: "native" },
+    { id: "disney", label: "Disney+", kind: "native" },
+    { id: "jellyfin", label: "Jellyfin", kind: "web" },
+    { id: "plex", label: "Plex", kind: "web" },
+    { id: "stremio", label: "Stremio", kind: "web" },
+    { id: "homeassistant", label: "Home Assistant", kind: "web" },
+  ];
+  return {
+    settings,
+    apps,
+    caps: { level: 3.5, safe: true, flags: { custom_nfsb_mount: true } },
+    step: start,
+    name: settings.name,
+    hostname: settings.profile.hostname,
+    accent: settings.profile.accent,
+    audio: settings.profile.audio,
+    selected: new Set(apps.map((a) => a.id)),
+    token: settings.access_code || newCode(),
+    blockCloud: true,
+    installHome: true,
+    busy: false,
+  };
+}
+
 async function boot(): Promise<void> {
   const root = document.getElementById("app");
   if (!root) return;
+  const requested = Number(new URLSearchParams(location.search).get("step") ?? "0");
+  const start = Number.isFinite(requested) ? Math.max(0, Math.min(STEPS.length - 1, Math.floor(requested))) : 0;
+  if (MOCK) {
+    state = mockState(start);
+    render();
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("focusin", syncFocus);
+    return;
+  }
   root.replaceChildren(el("p", "loading", "Loading FreeTitan…"));
   try {
     const [settings, catalog, caps] = await Promise.all([getSettings(), getCatalog(), getCaps()]);
     const apps = catalog.apps.filter((a) => !a.hidden);
     const chosen = settings.profile.apps.length ? settings.profile.apps : apps.map((a) => a.id);
-    const requested = Number(new URLSearchParams(location.search).get("step") ?? "0");
-    const start = Number.isFinite(requested) ? Math.max(0, Math.min(STEPS.length - 1, Math.floor(requested))) : 0;
     state = {
       settings,
       apps,
