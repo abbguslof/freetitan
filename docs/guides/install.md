@@ -86,7 +86,9 @@ cat /mtd_rwarea/apdat/freetitan-dashboard-url
 the phone remote, and `/admin/` for pairing and deep controls. To change the
 look or edit the source, read [Customise FreeTitan](customize.md).
 
-The setup wizard can install the Home hook and restart the TV. To do it from a
+The setup wizard sets the name, colour, dock apps, sound, MQTT broker, access
+code, privacy, and Home screen. It can install the Home hook and restart the
+TV. Apple Home uses the code shown on the last step. To install the hook from a
 workstation instead:
 
 ```sh

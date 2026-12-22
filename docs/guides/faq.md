@@ -52,6 +52,18 @@ working. The Home hook keeps the cloud home off screen. You can turn the block
 off in Settings if you need the stock keyboard or sign-up. See
 [SECURITY.md](https://github.com/abbguslof/freetitan/blob/main/SECURITY.md).
 
+## Does it work with Home Assistant or other smart homes?
+
+Yes. FreeTitan has a HomeKit bridge for Apple Home and an MQTT bridge for Home
+Assistant and other MQTT platforms. Enter your broker in the setup wizard, the
+phone remote under **Home Assistant & MQTT**, or `/admin/`. Home Assistant
+discovers the TV automatically. openHAB, Homey, Node-RED, ioBroker, and custom
+scripts can use the state and command topics directly. See
+[Smart home integrations](smart-home.md).
+
+Matter, Alexa, and Google Home are not built in. You can bridge entities
+through Home Assistant when you need those ecosystems.
+
 ## Does it block TV firmware updates?
 
 FreeTitan does not modify the update path. Read the toolkit's research notes

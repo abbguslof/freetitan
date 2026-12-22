@@ -10,8 +10,12 @@ setup format.
 
 - Custom rootfs, writable data image, USB and network deploy, and SHA-256
   verification.
-- FreeTitan server: JointSpace, telemetry, MQTT and Home Assistant, PHI
-  bridge, catalog, capability contract, integrations, HomeKit, and admin page.
+- FreeTitan server: JointSpace, telemetry, MQTT and Home Assistant discovery,
+  PHI bridge, catalog, capability contract, integrations, HomeKit, and admin
+  page.
+- Smart home setup: HomeKit code plus optional MQTT broker fields in the setup
+  wizard, phone remote, TV Settings status, and admin page. Home Assistant
+  discovers the TV; other MQTT smart homes can use the same topics.
 - Local Home at `/`, setup wizard at `/setup/`, phone remote at `/remote/`.
 - Home hook install, native PHI mount, loopback sign-in for the TV iframe, and
   the `ready`/`alive` heartbeat.
@@ -54,6 +58,8 @@ setup format.
   keyboard, launch, and restart.
 - [ ] Pair HomeKit with an iPhone and verify power, volume, mute, TV, and HDMI
   inputs.
+- [ ] Connect the MQTT bridge to a real broker and verify Home Assistant
+  discovery, entities, and commands on the TV.
 - [ ] Verify web launch through the PHI bridge and the NAM fallback.
 - [ ] Check AirPlay, Cast, native app launch, and return to Home.
 - [ ] Record results in [State](https://github.com/abbguslof/freetitan/blob/main/STATE.md)

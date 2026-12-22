@@ -10,6 +10,7 @@ import {
   removeBackground,
   resetHome,
   saveBackground,
+  saveMqtt,
   showDefaultHome,
   saveIntegrations,
   saveWeather,
@@ -29,6 +30,17 @@ import {
 
 type Weather = { latitude: number | null; longitude: number | null };
 
+type MqttConfig = {
+  enabled: boolean;
+  host: string;
+  port: number;
+  user: string;
+  hasPass: boolean;
+  prefix: string;
+  discoveryPrefix: string;
+  interval: number;
+};
+
 type Ui = {
   state: State | null;
   apps: AppEntry[];
@@ -40,10 +52,24 @@ type Ui = {
   backgrounds: BackgroundPicture[];
   background: BackgroundPreference;
   weather: Weather;
+  mqtt: MqttConfig;
 };
 
 function defaultBackground(): BackgroundPreference {
   return { mode: "builtin", pictures: [], interval: 300 };
+}
+
+function defaultMqtt(): MqttConfig {
+  return {
+    enabled: false,
+    host: "",
+    port: 1883,
+    user: "",
+    hasPass: false,
+    prefix: "freetitan",
+    discoveryPrefix: "homeassistant",
+    interval: 10,
+  };
 }
 
 const MOCK = new URLSearchParams(location.search).has("mock");
@@ -58,6 +84,7 @@ const ui: Ui = {
   backgrounds: [],
   background: defaultBackground(),
   weather: { latitude: null, longitude: null },
+  mqtt: defaultMqtt(),
 };
 let poll: number | null = null;
 
@@ -448,6 +475,151 @@ function backgroundCard(): HTMLElement {
   return det;
 }
 
+function smartHomeCard(): HTMLElement {
+  const det = document.createElement("details");
+  det.className = "card conn";
+  det.append(el("summary", "section", "Home Assistant & MQTT"));
+  det.append(
+    el(
+      "p",
+      "hint",
+      "Home Assistant discovers the TV over MQTT. Other MQTT smart homes can read the state topic and send commands.",
+    ),
+  );
+  const mq = ui.mqtt;
+  const status = ui.state?.mqtt;
+  let statusText = "MQTT bridge is off.";
+  if (mq.enabled || status?.enabled) {
+    statusText = status?.connected
+      ? "Connected to " + (mq.host || "the broker") + ":" + mq.port + "."
+      : "MQTT bridge is on, but not connected." + (status?.error ? " " + status.error : "");
+  }
+  det.append(el("p", "hint", statusText));
+
+  const enabledRow = el("label", "conn-on");
+  const enabled = document.createElement("input");
+  enabled.type = "checkbox";
+  enabled.checked = mq.enabled;
+  enabled.setAttribute("aria-label", "Enable MQTT bridge");
+  enabledRow.append(enabled, el("span", "", "Enable MQTT bridge"));
+  det.append(enabledRow);
+
+  const rows = el("div", "conn-row grid2");
+  const host = document.createElement("input");
+  host.type = "text";
+  host.placeholder = "Broker address";
+  host.value = mq.host;
+  host.autocomplete = "off";
+  host.spellcheck = false;
+  host.setAttribute("aria-label", "MQTT broker address");
+  const port = document.createElement("input");
+  port.type = "number";
+  port.min = "1";
+  port.max = "65535";
+  port.placeholder = "1883";
+  port.value = String(mq.port || 1883);
+  port.setAttribute("aria-label", "MQTT broker port");
+  const user = document.createElement("input");
+  user.type = "text";
+  user.placeholder = "Username";
+  user.value = mq.user;
+  user.autocomplete = "off";
+  user.spellcheck = false;
+  user.setAttribute("aria-label", "MQTT username");
+  const pass = document.createElement("input");
+  pass.type = "password";
+  pass.placeholder = mq.hasPass ? "Saved password" : "Password";
+  pass.autocomplete = "new-password";
+  pass.setAttribute("aria-label", "MQTT password");
+  rows.append(host, port, user, pass);
+  det.append(rows);
+
+  const rows2 = el("div", "conn-row grid2");
+  const prefix = document.createElement("input");
+  prefix.type = "text";
+  prefix.placeholder = "freetitan";
+  prefix.value = mq.prefix;
+  prefix.autocomplete = "off";
+  prefix.spellcheck = false;
+  prefix.setAttribute("aria-label", "MQTT topic prefix");
+  const discovery = document.createElement("input");
+  discovery.type = "text";
+  discovery.placeholder = "homeassistant";
+  discovery.value = mq.discoveryPrefix;
+  discovery.autocomplete = "off";
+  discovery.spellcheck = false;
+  discovery.setAttribute("aria-label", "Home Assistant discovery prefix");
+  rows2.append(prefix, discovery);
+  det.append(rows2);
+
+  const interval = document.createElement("input");
+  interval.type = "number";
+  interval.min = "1";
+  interval.max = "3600";
+  interval.placeholder = "10";
+  interval.value = String(mq.interval || 10);
+  interval.setAttribute("aria-label", "MQTT publish interval in seconds");
+  const intervalRow = el("div", "conn-row");
+  intervalRow.append(el("span", "conn-label", "Publish interval (seconds)"), interval);
+  det.append(intervalRow);
+  det.append(
+    el(
+      "p",
+      "hint",
+      "Topics live under " +
+        (mq.prefix || "freetitan") +
+        "/" +
+        (ui.state?.device_id || "<device_id>") +
+        "/. Plain MQTT sends broker credentials unencrypted.",
+    ),
+  );
+
+  det.append(
+    button("Save MQTT", "primary", () => {
+      void (async () => {
+        const hostValue = host.value.trim();
+        const portValue = Number(port.value) || 1883;
+        if (enabled.checked && !hostValue) {
+          setError("Enter the MQTT broker address, or turn the MQTT bridge off.");
+          return;
+        }
+        if (!Number.isInteger(portValue) || portValue < 1 || portValue > 65535) {
+          setError("MQTT port must be between 1 and 65535.");
+          return;
+        }
+        const patch = {
+          enabled: enabled.checked,
+          host: hostValue,
+          port: portValue,
+          user: user.value.trim(),
+          ...(pass.value ? { pass: pass.value } : {}),
+          prefix: prefix.value.trim() || "freetitan",
+          discovery_prefix: discovery.value.trim() || "homeassistant",
+          interval: Number(interval.value) || 10,
+        };
+        try {
+          if (!MOCK) await saveMqtt(patch);
+          ui.mqtt = {
+            enabled: patch.enabled,
+            host: patch.host,
+            port: patch.port,
+            user: patch.user,
+            hasPass: mq.hasPass || !!pass.value,
+            prefix: patch.prefix,
+            discoveryPrefix: patch.discovery_prefix,
+            interval: patch.interval,
+          };
+          if (MOCK) ui.state = { ...ui.state!, mqtt: { enabled: patch.enabled, connected: patch.enabled } };
+          render();
+        } catch (err) {
+          fail(err);
+        }
+      })();
+    }),
+  );
+  return det;
+}
+
 function defaultHomeCard(): HTMLElement {
   const det = document.createElement("details");
   det.className = "card conn";
@@ -662,6 +834,7 @@ function remote(): HTMLElement {
     wrap.append(grid);
   }
   wrap.append(connections());
+  wrap.append(smartHomeCard());
   wrap.append(weatherCard());
   wrap.append(backgroundCard());
   wrap.append(defaultHomeCard());
@@ -733,6 +906,7 @@ function mockBoot(): void {
       screen: "On",
       volume: { muted: false, current: 18, max: 60 },
     },
+    mqtt: { enabled: true, connected: true },
   };
   ui.apps = [
     { id: "netflix", label: "Netflix", kind: "native" },
@@ -746,6 +920,16 @@ function mockBoot(): void {
   ui.backgrounds = [];
   ui.background = defaultBackground();
   ui.weather = { latitude: 52.37, longitude: 4.9 };
+  ui.mqtt = {
+    enabled: true,
+    host: "homeassistant.local",
+    port: 1883,
+    user: "freetitan",
+    hasPass: true,
+    prefix: "freetitan",
+    discoveryPrefix: "homeassistant",
+    interval: 10,
+  };
   ui.integrations = {
     jellyfin: { enabled: true, url: "http://jellyfin.lan:8096/", active: true },
     plex: { enabled: true, url: "https://app.plex.tv/", active: true },
@@ -774,6 +958,18 @@ async function boot(): Promise<void> {
       const settings = await getSettings();
       if (settings.profile?.accent) document.documentElement.style.setProperty("--accent", settings.profile.accent);
       if (settings.homekit?.enabled) ui.homekitPin = settings.homekit.pin;
+      if (settings.mqtt) {
+        ui.mqtt = {
+          enabled: settings.mqtt.enabled,
+          host: settings.mqtt.host ?? "",
+          port: settings.mqtt.port || 1883,
+          user: settings.mqtt.user ?? "",
+          hasPass: settings.mqtt.has_pass ?? false,
+          prefix: settings.mqtt.prefix || "freetitan",
+          discoveryPrefix: settings.mqtt.discovery_prefix || "homeassistant",
+          interval: settings.mqtt.interval || 10,
+        };
+      }
       ui.integrations = settings.integrations ?? null;
       ui.privacy = settings.launcher?.block_titanos ?? false;
       ui.accessCode = settings.access_code ?? "";

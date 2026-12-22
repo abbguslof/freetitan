@@ -135,7 +135,7 @@ The weather badge is optional. Search for a city in the phone remote under
 Open-Meteo geocoder, then the TV fetches the forecast for those coordinates.
 Leave the location empty to hide the badge.
 
-### Privacy, Home hook, and Apple Home
+### Privacy, Home hook, and smart home
 
 - **Privacy.** The first-run wizard enables the telemetry, ACR, and ad-host
   block. TV Settings and the phone remote can turn the block on or off. The
@@ -146,6 +146,11 @@ Leave the location empty to hide the badge.
 - **Apple Home.** The setup code appears in TV Settings, the wizard, and the
   phone remote. You can turn the bridge off in `server.json` if you do not use
   HomeKit.
+- **Home Assistant and MQTT.** Set the broker in the setup wizard, the phone
+  remote under **Home Assistant & MQTT**, or the **MQTT** tab on `/admin/`.
+  TV Settings shows the connection state. Home Assistant discovers the TV
+  automatically; other MQTT smart homes use the same topics. See
+  [Smart home integrations](smart-home.md).
 
 ### Default Home and reset
 
@@ -178,7 +183,7 @@ Glasshouse. It carries the deeper controls that do not fit the TV overlay:
 | Home | Home hook switch, telemetry block, weather coordinates, and the embedded launcher settings. |
 | Picture, Audio, Game, Ambilight | TV controls exposed through the PHI bridge and JointSpace. |
 | System | TV name, timers, HDMI-CEC, and system information. |
-| MQTT | Broker connection and Home Assistant discovery. |
+| MQTT | Broker connection, Home Assistant discovery, and generic MQTT topics. See [Smart home integrations](smart-home.md). |
 | Server | JointSpace pairing, device id, and the access token. |
 
 The FreeTitan Home at `/` reads the profile settings described above. The
@@ -196,7 +201,7 @@ typecheck` and `npm run build`.
 | :--- | :--- | :--- |
 | `ui/tv` | `src/main.ts` | Renders Home, the overlays, the idle screen, and the remote key grid. |
 | `ui/remote` | `src/main.ts` | Renders the remote, keyboard, connections, weather, and backgrounds. |
-| `ui/setup` | `src/main.ts` | Renders the five-step first-run wizard. |
+| `ui/setup` | `src/main.ts` | Renders the six-step first-run wizard. |
 
 `ui/tv/src/style.css` defines the visual tokens at the top of the file:
 

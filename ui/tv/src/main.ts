@@ -211,6 +211,7 @@ function mockData(): Data {
           { type_id: 5, name: "HDMI 4" },
         ],
       },
+      mqtt: { enabled: true, connected: true },
     },
   };
 }
@@ -967,6 +968,26 @@ function openSettings(): void {
   confirmBox.append(confirmActions);
   resetGroup.append(resetActions, confirmBox);
   left.append(resetGroup);
+
+  const mqtt = data.state.mqtt;
+  const smartGroup = el("section", "setting-group");
+  smartGroup.append(el("h3", "group-title", "Home Assistant & MQTT"));
+  if (mqtt?.enabled) {
+    smartGroup.append(
+      el(
+        "p",
+        "hint",
+        mqtt.connected
+          ? "Connected. Home Assistant discovers the TV; other MQTT hubs can use the same topics."
+          : "MQTT bridge is on, but the broker is not connected." + (mqtt.error ? " " + mqtt.error : ""),
+      ),
+    );
+  } else {
+    smartGroup.append(
+      el("p", "hint", "MQTT bridge is off. Set a broker in the phone remote under Home Assistant & MQTT."),
+    );
+  }
+  left.append(smartGroup);
 
   function showResetConfirm(): void {
     resetActions.hidden = true;

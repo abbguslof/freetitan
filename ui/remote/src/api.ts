@@ -42,6 +42,7 @@ export type State = {
     screen?: string;
     volume?: Volume;
   };
+  mqtt?: { enabled: boolean; connected: boolean; error?: string };
 };
 
 export type AppEntry = {
@@ -65,9 +66,21 @@ export type Integrations = {
   homeassistant: IntegrationView;
 };
 
+export type MqttView = {
+  enabled: boolean;
+  host: string;
+  port: number;
+  user: string;
+  has_pass: boolean;
+  prefix: string;
+  discovery_prefix: string;
+  interval: number;
+};
+
 export type Settings = {
   profile: { accent: string; time_format?: string; date_format?: string; background?: BackgroundPreference };
   homekit?: { enabled: boolean; pin: string };
+  mqtt?: MqttView;
   integrations?: Integrations;
   access_code?: string;
   launcher?: {
@@ -123,6 +136,19 @@ export const showDefaultHome = () =>
   request<{ ok: boolean }>("/api/home/default", { method: "POST", body: "{}" });
 export const resetHome = () =>
   request<{ ok: boolean; custom_ui_removed?: string }>("/api/home/reset", { method: "POST", body: "{}" });
+
+export type MqttPatch = {
+  enabled: boolean;
+  host: string;
+  port: number;
+  user: string;
+  pass?: string;
+  prefix: string;
+  discovery_prefix: string;
+  interval: number;
+};
+export const saveMqtt = (mqtt: MqttPatch) =>
+  request<Settings>("/api/settings", { method: "POST", body: JSON.stringify({ mqtt }) });
 
 // prepareBackground turns any image the phone can decode into a max-1080p JPEG,
 // so a 12 MP photo or a HEIC camera roll item uploads quickly and the TV never

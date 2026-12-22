@@ -40,6 +40,7 @@ These parts pass the host suite and still need a full check on the TV.
 | Privacy | Telemetry, ACR, and ad-host block on by default. NetTV sign-up stays reachable. |
 | Setup and remote | Vite and TypeScript at `/setup/` and `/remote/`. Wizard controls work from the TV remote in headless tests. |
 | HomeKit | HAP Television bridge. Pairing needs a phone. |
+| Home Assistant and MQTT | MQTT discovery, state, availability, and commands in the setup wizard, phone remote, admin page, and TV status. A live broker check on the TV is open. |
 | Integrations | Jellyfin, Plex, Stremio, and Home Assistant URLs through `/api/settings`; web launch through the Home hook. |
 | NAM browser fallback | Built and host-tested against a fake `libnam.so`; a live TV launch is open. |
 | Custom UI | `/swdl/freetitan/custom-ui/` overrides Home at `/` and `/launcher`. **Go to default Home** loads the built Home once. **Reset default Home** moves the custom UI to a backup folder after confirmation. |
@@ -63,6 +64,8 @@ These parts pass the host suite and still need a full check on the TV.
 - Confirm the phone remote on iPhone and Android, including the access code,
   keyboard, and restart flow.
 - Pair HomeKit with an iPhone and record the result.
+- Connect the MQTT bridge to a real broker and confirm the TV appears in Home
+  Assistant with working entities.
 - Confirm AirPlay and Cast on the lab TV.
 - Check web integration launch (`loadApp`) and the NAM helper
   (`freetitan-nam`) on the lab TV. PHI launch remains the first path.

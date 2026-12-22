@@ -1,6 +1,6 @@
 # FreeTitan
 
-**A local home, phone remote, and Apple Home for a rooted Philips Titan OS TV.**
+**A local home, phone remote, Apple Home, and Home Assistant for a rooted Philips Titan OS TV.**
 
 ![FreeTitan](assets/banner.svg)
 
@@ -39,6 +39,7 @@
 | Change the look, apps, backgrounds, and server settings | [Customise FreeTitan](guides/customize.md) |
 | Replace Home with your own HTML, CSS, and JavaScript | [Full custom UI](guides/custom-ui.md) |
 | Share a theme, profile, or setup | [Share your setup](guides/share.md) |
+| Connect Apple Home, Home Assistant, or another smart home | [Smart home integrations](guides/smart-home.md) |
 | Look up a config field or API route | [Configuration reference](reference/configuration.md) |
 | Check whether my model is supported | [Compatibility](COMPATIBILITY.md) |
 | Undo a change or return to stock | [Recovery](guides/recovery.md) |
@@ -55,7 +56,7 @@
 | | |
 | :---: | :---: |
 | ![First-run setup with dock selection and a live preview](design/setup.png) | ![Phone remote](design/remote.png) |
-| ![Settings and Apple Home](design/settings.png) | ![Built-in dusk wallpaper](design/wallpapers/05.jpg) |
+| ![Settings, Apple Home, and Home Assistant](design/settings.png) | ![Built-in dusk wallpaper](design/wallpapers/05.jpg) |
 
 - **A local Home.** A focused app banner, a six-app dock at the bottom, and
   the full app library below with Search, Inputs, and More. The first row of
@@ -70,11 +71,14 @@
   web fallbacks per app. The seed catalog covers the major streaming, music,
   and media services, and you can edit it. Banner icons are placeholders while
   custom apps and official artwork are in progress.
-- **Apple Home.** Add the TV in the Home app for power, volume, mute, TV, and
-  HDMI inputs.
+- **Apple Home and Home Assistant.** Add the TV in the Home app for power,
+  volume, mute, TV, and HDMI inputs. Point FreeTitan at an MQTT broker so Home
+  Assistant discovers the TV, or use the same topics from another smart home.
+  See [Smart home integrations](guides/smart-home.md).
 - **Setup and reset.** The first-run wizard sets the name, colour, up to six
-  dock apps with a live preview, sound, access code, privacy, and Home screen.
-  TV Settings can reset the built-in Home or restore the stock Home.
+  dock apps with a live preview, sound, smart home connections, access code,
+  privacy, and Home screen. TV Settings can reset the built-in Home or restore
+  the stock Home.
 
 ## Privacy, security, and recovery
 
@@ -111,8 +115,9 @@ See [Recovery](guides/recovery.md) and
 ## Customise and share
 
 Change the look and connections later from TV Settings, the phone remote at
-`/remote/`, or the admin page at `/admin/`. Reopen `/setup/` to edit the name,
-network name, colour, dock apps, or sound preference.
+`/remote/`, or the admin page at `/admin/`. The phone remote holds the
+**Home Assistant & MQTT** broker form. Reopen `/setup/` to edit the name,
+network name, colour, dock apps, sound preference, or MQTT bridge.
 
 ![Settings overlay on the TV](design/settings.png)
 
@@ -147,8 +152,8 @@ The [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tool
 and FreeTitan are sister projects from the same maintainer. The toolkit owns
 root, persistence, recovery, firmware research, and the launcher building
 blocks: `titan-shell`, WPE WebKit, `titan-render`, and OpenCDM. FreeTitan owns
-the product layer: the local home, setup wizard, phone remote, Apple Home
-bridge, app catalog, and custom UI.
+the product layer: the local home, setup wizard, phone remote, Apple Home and
+MQTT bridges, app catalog, and custom UI.
 
 FreeTitan uses the toolkit's root path and static BusyBox and stays a separate
 repo. Send FreeTitan Home, server, setup, and app reports here. Send root,

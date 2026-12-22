@@ -14,7 +14,7 @@ import {
 
 const ACCENTS = ["#4f8dff", "#ff6b6b", "#ffb020", "#2dd4bf", "#a78bfa", "#f472b6", "#84cc16", "#e5e7eb"];
 const HOST_RE = /^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/;
-const STEPS = ["Welcome", "Colour", "Dock", "Sound", "Finish"];
+const STEPS = ["Welcome", "Colour", "Dock", "Sound", "Smart home", "Finish"];
 const MOCK = new URLSearchParams(location.search).has("mock");
 
 type State = {
@@ -30,6 +30,15 @@ type State = {
   token: string;
   blockCloud: boolean;
   installHome: boolean;
+  mqttEnabled: boolean;
+  mqttHost: string;
+  mqttPort: number;
+  mqttUser: string;
+  mqttPass: string;
+  mqttPassSaved: boolean;
+  mqttPrefix: string;
+  mqttDiscovery: string;
+  mqttInterval: number;
   busy: boolean;
 };
 
@@ -52,6 +61,15 @@ function emptyState(): State {
     token: newCode(),
     blockCloud: true,
     installHome: true,
+    mqttEnabled: false,
+    mqttHost: "",
+    mqttPort: 1883,
+    mqttUser: "",
+    mqttPass: "",
+    mqttPassSaved: false,
+    mqttPrefix: "freetitan",
+    mqttDiscovery: "homeassistant",
+    mqttInterval: 10,
     busy: false,
   };
 }
@@ -118,15 +136,23 @@ function formatPin(pin: string): string {
   return pin.length === 8 ? `${pin.slice(0, 3)}-${pin.slice(3, 5)}-${pin.slice(5)}` : pin;
 }
 
-function field(label: string, value: string, placeholder: string, help: string, onInput: (v: string) => void): HTMLElement {
+function field(
+  label: string,
+  value: string,
+  placeholder: string,
+  help: string,
+  onInput: (v: string) => void,
+  password = false,
+): HTMLElement {
   const wrap = el("label", "field");
   wrap.append(el("span", "field-label", label));
   const input = document.createElement("input");
-  input.type = "text";
+  input.type = password ? "password" : "text";
   input.value = value;
   input.placeholder = placeholder;
-  input.autocomplete = "off";
+  input.autocomplete = password ? "new-password" : "off";
   input.spellcheck = false;
+  input.dataset.nav = "1";
   input.addEventListener("input", () => {
     onInput(input.value);
     setError("");
@@ -139,7 +165,7 @@ function field(label: string, value: string, placeholder: string, help: string, 
 function stepWelcome(): HTMLElement {
   const sec = el("section", "step step-welcome");
   sec.append(el("h1", "title", state.settings.profile.onboarded ? "Personalise FreeTitan" : "Welcome to FreeTitan"));
-  sec.append(el("p", "lede", "Set up your TV in five short steps. You can change every choice later."));
+  sec.append(el("p", "lede", "Set up your TV in six short steps. You can change every choice later."));
   sec.append(
     el(
       "p",
@@ -358,6 +384,80 @@ function stepSound(): HTMLElement {
   return sec;
 }
 
+function stepSmartHome(): HTMLElement {
+  const sec = el("section", "step step-smart");
+  sec.append(el("h1", "title", "Connect a smart home"));
+  sec.append(
+    el(
+      "p",
+      "lede",
+      "Apple Home uses the code on the next step. For Home Assistant or another MQTT smart home, point the TV at your broker here. You can change this later in the phone remote.",
+    ),
+  );
+  const card = el("div", "card smart-home");
+  card.append(
+    checkbox("Publish to an MQTT broker", state.mqttEnabled, (v) => {
+      state.mqttEnabled = v;
+    }),
+  );
+  const fields = el("div", "fields smart-fields");
+  fields.append(
+    field("Broker address", state.mqttHost, "192.168.1.10", "Hostname or IP of the MQTT broker.", (v) => {
+      state.mqttHost = v;
+      setError("");
+    }),
+  );
+  fields.append(
+    field("Port", String(state.mqttPort || 1883), "1883", "Default: 1883.", (v) => {
+      state.mqttPort = Number(v) || 1883;
+      setError("");
+    }),
+  );
+  fields.append(
+    field("Username", state.mqttUser, "optional", "Leave blank for an anonymous broker.", (v) => {
+      state.mqttUser = v;
+    }),
+  );
+  fields.append(
+    field(
+      "Password",
+      "",
+      state.mqttPassSaved ? "Saved password" : "optional",
+      state.mqttPassSaved ? "A password is saved. Leave blank to keep it." : "Optional. Plain MQTT only.",
+      (v) => {
+        state.mqttPass = v;
+      },
+      true,
+    ),
+  );
+  fields.append(
+    field("Topic prefix", state.mqttPrefix, "freetitan", "State and command topics start with this prefix.", (v) => {
+      state.mqttPrefix = v;
+    }),
+  );
+  fields.append(
+    field(
+      "Discovery prefix",
+      state.mqttDiscovery,
+      "homeassistant",
+      "Home Assistant discovery prefix. Other MQTT tools can ignore it.",
+      (v) => {
+        state.mqttDiscovery = v;
+      },
+    ),
+  );
+  card.append(fields);
+  card.append(
+    el(
+      "p",
+      "hint",
+      "Home Assistant discovers the TV automatically. Other MQTT smart homes can read the state topic and send commands. Plain MQTT sends broker credentials unencrypted.",
+    ),
+  );
+  sec.append(card);
+  return sec;
+}
+
 function stepFinish(): HTMLElement {
   const sec = el("section", "step step-finish");
   sec.append(el("h1", "title", "Ready"));
@@ -379,6 +479,9 @@ function stepFinish(): HTMLElement {
   const dock = selectedApps().slice(0, 6);
   add("Dock", dock.length ? dock.map((a) => a.label).join(", ") : "none");
   add("App library", String(appChoices().length) + " apps");
+  const hk = state.settings.homekit;
+  const smart = [hk?.enabled && hk.pin ? "Apple Home" : "", state.mqttEnabled ? "MQTT" : ""].filter(Boolean);
+  add("Smart home", smart.length ? smart.join(" + ") : "off");
   left.append(summary);
 
   const security = el("div", "card");
@@ -428,7 +531,6 @@ function stepFinish(): HTMLElement {
   home.append(el("p", "hint", "Copies the native Home page (about 150 MB) and restarts the TV. You can restore the stock Home in Settings."));
   right.append(home);
 
-  const hk = state.settings.homekit;
   if (hk?.enabled && hk.pin) {
     const card = el("div", "card");
     card.append(el("h2", "section", "Apple Home"));
@@ -464,6 +566,8 @@ function stepBody(): HTMLElement {
       return stepApps();
     case 3:
       return stepSound();
+    case 4:
+      return stepSmartHome();
     default:
       return stepFinish();
   }
@@ -548,6 +652,18 @@ function next(): void {
       return;
     }
   }
+  if (state.step === 4 && state.mqttEnabled) {
+    const host = state.mqttHost.trim();
+    if (!host) {
+      setError("Enter the MQTT broker address, or turn the MQTT bridge off.");
+      return;
+    }
+    const port = Number(state.mqttPort);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      setError("MQTT port must be between 1 and 65535.");
+      return;
+    }
+  }
   if (state.step === STEPS.length - 1) {
     void finish();
     return;
@@ -576,6 +692,16 @@ async function finish(): Promise<void> {
         apps: Array.from(state.selected),
       },
       launcher: { block_titanos: state.blockCloud },
+      mqtt: {
+        enabled: state.mqttEnabled,
+        host: state.mqttHost.trim(),
+        port: Number(state.mqttPort) || 1883,
+        user: state.mqttUser.trim(),
+        ...(state.mqttPass ? { pass: state.mqttPass } : {}),
+        prefix: state.mqttPrefix.trim() || "freetitan",
+        discovery_prefix: state.mqttDiscovery.trim() || "homeassistant",
+        interval: state.mqttInterval || 10,
+      },
     });
     if (state.installHome) {
       if (primary) primary.textContent = "Installing Home…";
@@ -675,6 +801,16 @@ function mockState(start: number): State {
       audio: ["auto", "tv", "hdmi", "optical", "bluetooth"],
     },
     homekit: { enabled: true, pin: "48291573", port: 51826, running: true, paired: false },
+    mqtt: {
+      enabled: true,
+      host: "homeassistant.local",
+      port: 1883,
+      user: "freetitan",
+      has_pass: true,
+      prefix: "freetitan",
+      discovery_prefix: "homeassistant",
+      interval: 10,
+    },
     access_code: "482915",
     launcher: { block_titanos: true },
   };
@@ -705,6 +841,15 @@ function mockState(start: number): State {
     token: settings.access_code || newCode(),
     blockCloud: true,
     installHome: true,
+    mqttEnabled: true,
+    mqttHost: "homeassistant.local",
+    mqttPort: 1883,
+    mqttUser: "freetitan",
+    mqttPass: "",
+    mqttPassSaved: true,
+    mqttPrefix: "freetitan",
+    mqttDiscovery: "homeassistant",
+    mqttInterval: 10,
     busy: false,
   };
 }
@@ -741,6 +886,15 @@ async function boot(): Promise<void> {
       token: settings.access_code || newCode(),
       blockCloud: settings.launcher?.block_titanos ?? true,
       installHome: true,
+      mqttEnabled: settings.mqtt?.enabled ?? false,
+      mqttHost: settings.mqtt?.host ?? "",
+      mqttPort: settings.mqtt?.port || 1883,
+      mqttUser: settings.mqtt?.user ?? "",
+      mqttPass: "",
+      mqttPassSaved: settings.mqtt?.has_pass ?? false,
+      mqttPrefix: settings.mqtt?.prefix || "freetitan",
+      mqttDiscovery: settings.mqtt?.discovery_prefix || "homeassistant",
+      mqttInterval: settings.mqtt?.interval || 10,
       busy: false,
     };
     render();

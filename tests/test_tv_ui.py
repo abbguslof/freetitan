@@ -77,9 +77,11 @@ class TestTVUI(unittest.TestCase):
         self.assertIn("resetHome", main)
         self.assertIn("Go to default Home", main)
         self.assertIn("Reset default Home", main)
+        self.assertIn("Home Assistant & MQTT", main)
         self.assertIn("confirm-box", main)
         self.assertIn("syncOverlayFocus", main)
         api = (UI / "src" / "api.ts").read_text(encoding="utf-8")
+        self.assertIn("mqtt?:", api)
         for token in ("featured", "web", "tagline", "accent"):
             self.assertIn(token, api)
         self.assertIn("Manrope", style)

@@ -32,7 +32,7 @@ use them.
 | Local API | `/api/*` on `:8088`: state, keys, volume, power, source, launch, catalog, caps, settings, Ambilight, PHI |
 | JointSpace | `lib/jointspace`: discovery, Digest auth, pairing, keys, volume, power, Ambilight |
 | Telemetry | `lib/telemetry`: `/proc` and `/sys` sampling for `/api/stats` |
-| Home Assistant | `lib/mqtt`, `lib/ha`: MQTT discovery and entities. The default topic prefix is `freetitan` |
+| Home Assistant | `lib/mqtt`, `lib/ha`: MQTT discovery and entities. The default topic prefix is `freetitan`. See [Smart home integrations](guides/smart-home.md) |
 | PHI bridge | `lib/routes/phi_*` and `assets/phi-hook.js`: native settings, sources, app launch |
 | NAM browser fallback | `lib/namlaunch` and `tools/freetitan-nam.c`: `libnam` generic shortcut launch |
 | App catalog | `lib/catalog`: manifest model for native, web, and action tiles |
@@ -199,9 +199,13 @@ apps into the writable data image.
 - Pairing: open `/admin/`, Server tab. Paste the JointSpace app secret, start
   pairing, and enter the PIN the TV shows. FreeTitan does not ship the app
   secret.
-- Home Assistant: MQTT tab in `/admin/`. The topic prefix is `freetitan` by
-  default. Installs that used the earlier `cactarium` prefix should update the
-  broker and Home Assistant config, or set the prefix back in `server.json`.
+- Home Assistant or another MQTT smart home: set the broker in the setup
+  wizard, the phone remote under **Home Assistant & MQTT**, or the MQTT tab in
+  `/admin/`. The topic prefix is `freetitan` by default. Installs that used the
+  earlier `cactarium` prefix should update the broker and Home Assistant
+  config, or set the prefix back in `server.json`. See
+  [Smart home integrations](guides/smart-home.md) for the entity list and raw
+  topic reference.
 - Home hook:
 
   ```sh

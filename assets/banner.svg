@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="title desc">
   <title id="title">FreeTitan</title>
-  <desc id="desc">FreeTitan: an experimental local home, phone remote, and Apple Home for a rooted Philips Titan OS TV. The Home shows a focused app banner, a bottom glass dock with six app tiles, and the top of the app library below.</desc>
+  <desc id="desc">FreeTitan: an experimental local home, phone remote, Apple Home, and Home Assistant for a rooted Philips Titan OS TV. The Home shows a focused app banner, a bottom glass dock with six app tiles, and the top of the app library below.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#06080d"/>
@@ -42,10 +42,10 @@
 
   <!-- Copy -->
   <text x="64" y="202" fill="#f5f7fb" font-family="Outfit, Manrope, 'Helvetica Neue', Arial, sans-serif" font-size="48" font-weight="600" letter-spacing="-1.6">Your TV, without the ad feed.</text>
-  <text x="64" y="254" fill="rgba(245,247,251,0.62)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="21">A local home, a phone remote, and Apple Home</text>
+  <text x="64" y="254" fill="rgba(245,247,251,0.62)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="20">A local home, phone remote, Apple Home, and Home Assistant</text>
   <text x="64" y="284" fill="rgba(245,247,251,0.62)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="21">for a rooted Philips Titan OS TV.</text>
 
-  <text x="64" y="350" fill="rgba(245,247,251,0.46)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="500">Local home  ·  Phone remote  ·  Apple Home  ·  MIT</text>
+  <text x="64" y="350" fill="rgba(245,247,251,0.46)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="500">Local home  ·  Phone remote  ·  Apple Home  ·  Home Assistant  ·  MIT</text>
 
   <circle cx="70" cy="381" r="3.5" fill="#4f8dff"/>
   <text x="83" y="385.5" fill="rgba(245,247,251,0.64)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="500">Experimental preview  ·  Work in progress</text>

@@ -60,6 +60,8 @@ The wizard at `/setup/` renders one step at a time.
 - The progress marks have a group label that reads the current step number.
 - Choice rows use text labels and a visible selected state, set `aria-pressed`
   on app rows, and give the access code input an `aria-label`.
+- The smart home step uses labelled text and password inputs for the optional
+  MQTT broker, with clear help text for each field.
 - The dock step shows placeholder banner icons next to text labels and a live
   six-slot dock preview. The preview is `aria-hidden`; a visible text count
   reports how many apps are pinned and how many stay in All apps. App rows set
@@ -80,7 +82,7 @@ The phone remote at `/remote/` is a PWA for iPhone, Android, and desktop.
 
 - The page declares `lang="en"` and a viewport meta tag.
 - The D-pad buttons have `aria-label` values for the four directions and OK.
-- The access code, keyboard text, weather, background, connection, and
+- The access code, keyboard text, weather, background, connection, MQTT, and
   checkbox inputs have `aria-label` values.
 - Media buttons have accessible names (Rewind, Play or pause, Fast forward,
   Stop, Sources, Info) and the volume buttons read Volume down and Volume up.

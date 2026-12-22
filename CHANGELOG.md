@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Surface the existing MQTT and Home Assistant bridge across the product. The
+  setup wizard has a **Smart home** step for an optional MQTT broker, the phone
+  remote has a **Home Assistant & MQTT** card, TV Settings shows the bridge
+  state, and `/admin/` keeps the detailed MQTT form. Add a smart home guide that
+  covers HomeKit, Home Assistant discovery, the entity list, and raw MQTT topics
+  for openHAB, Homey, Node-RED, and other platforms.
 - Load the built-in default Home on a double Home press at
   `/launcher?default=1`, even when a custom UI is installed. This bypasses a
   custom UI without resetting settings or moving it away.

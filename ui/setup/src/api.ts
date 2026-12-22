@@ -26,11 +26,23 @@ export type HomeKit = {
   error?: string;
 };
 
+export type MqttView = {
+  enabled: boolean;
+  host: string;
+  port: number;
+  user: string;
+  has_pass: boolean;
+  prefix: string;
+  discovery_prefix: string;
+  interval: number;
+};
+
 export type Settings = {
   name: string;
   profile: Profile;
   options: { themes: string[]; audio: string[] };
   homekit: HomeKit;
+  mqtt?: MqttView;
   access_code?: string;
   launcher?: { block_titanos: boolean };
 };
@@ -68,6 +80,16 @@ export type SettingsPatch = {
     apps?: string[];
   };
   launcher?: { block_titanos: boolean };
+  mqtt?: {
+    enabled: boolean;
+    host: string;
+    port: number;
+    user: string;
+    pass?: string;
+    prefix: string;
+    discovery_prefix: string;
+    interval: number;
+  };
 };
 
 export const saveSettings = (patch: SettingsPatch) =>

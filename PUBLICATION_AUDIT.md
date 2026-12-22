@@ -10,6 +10,9 @@
   state page, contributing guide, setup wizard, issue forms, and community
   docs. They state that custom app support and correct banner artwork are still
   being worked on and that the shipped banner icons are placeholders.
+- Surface Home Assistant and generic MQTT setup in the setup wizard, phone
+  remote, TV Settings status, and admin page, with a smart home guide covering
+  HomeKit, Home Assistant discovery, and raw MQTT topics for other platforms.
 - Added a documentation site with MkDocs Material, a docs workflow, a strict
   build check, and a wider content area for tables and long sections.
 - Added community files: YAML issue forms for bugs, hardware reports, and

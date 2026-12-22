@@ -481,7 +481,7 @@
     </div>
     <div class="cfg-main">
       <div class="pv-h" style="margin-top:0">Broker</div>
-      <div class="pv-sub">Where the FreeTitan server publishes the TV's state. Home Assistant picks the entities up through MQTT discovery once the broker is reachable.</div>
+      <div class="pv-sub">Where the FreeTitan server publishes the TV's state. Home Assistant picks the entities up through MQTT discovery once the broker is reachable. Other MQTT smart homes can use the same state and command topics.</div>
       <div class="cfg-grid">
         <div class="cfg-f"><label for="mqHost">Broker address</label><input type="text" id="mqHost" placeholder="192.168.1.10" autocomplete="off" spellcheck="false" inputmode="url"><div class="hint">Hostname or IP of the MQTT broker.</div></div>
         <div class="cfg-f"><label for="mqPort">Port</label><input type="number" id="mqPort" min="1" max="65535" inputmode="numeric" placeholder="1883"><div class="hint">Left blank: 1883.</div></div>
@@ -492,7 +492,7 @@
       <div class="pv-h">Topics &amp; identity</div>
       <div class="cfg-grid">
         <div class="cfg-f"><label for="mqPrefix">Topic prefix</label><input type="text" id="mqPrefix" placeholder="freetitan" autocomplete="off" spellcheck="false"><div class="hint">State goes to topics under this prefix.</div></div>
-        <div class="cfg-f"><label for="mqDisc">Discovery prefix</label><input type="text" id="mqDisc" placeholder="homeassistant" autocomplete="off" spellcheck="false"><div class="hint">Only change if Home Assistant was reconfigured.</div></div>
+        <div class="cfg-f"><label for="mqDisc">Discovery prefix</label><input type="text" id="mqDisc" placeholder="homeassistant" autocomplete="off" spellcheck="false"><div class="hint">Only change if Home Assistant was reconfigured. Other MQTT tools can ignore it.</div></div>
         <div class="cfg-f"><label for="mqInterval">Publish interval</label><input type="number" id="mqInterval" min="1" max="3600" inputmode="numeric" placeholder="10"><div class="hint">Seconds between publishes.</div></div>
       </div>
       <div class="cfg-save"><button class="key" type="submit">Save</button><span class="sub" style="margin:0">Saving restarts the bridge.</span></div>

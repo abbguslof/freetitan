@@ -36,7 +36,7 @@ fills missing or invalid values with defaults and saves the result.
 | `token` | absent until the wizard | Access code for LAN API requests. |
 | `device_id` | random hex | Stable id for Home Assistant and discovery. |
 | `jointspace` | host `127.0.0.1` | Pairing and control credentials for the TV. |
-| `mqtt` | disabled | MQTT bridge to Home Assistant. |
+| `mqtt` | disabled | MQTT bridge to Home Assistant and other MQTT smart homes. |
 | `launcher` | enabled | Home hook, privacy block, and embedded launcher settings. |
 | `profile` | defaults | Personalisation shared by the web apps. |
 | `homekit` | enabled | HAP Television bridge. |
@@ -102,7 +102,7 @@ The ids are `jellyfin`, `plex`, `stremio`, and `homeassistant`.
 | `host`, `port` | empty, 1883 | Broker address. |
 | `user`, `pass` | empty | Broker credentials. An empty saved pass keeps the old password. |
 | `prefix` | `freetitan` | State topic prefix. Use `cactarium` to keep old topics. |
-| `discovery_prefix` | `homeassistant` | Home Assistant discovery prefix. |
+| `discovery_prefix` | `homeassistant` | Home Assistant discovery prefix. Other MQTT tools can ignore it. |
 | `interval` | 10 | Publish interval in seconds. |
 
 ### `jointspace`
@@ -190,6 +190,10 @@ origin. JSON routes require `Content-Type: application/json`.
 | `POST /api/tv/phi` | LAN | Call an allowlisted PHI method. |
 | `POST /api/tv/reboot` | LAN | Restart the TV. |
 | `POST /api/launcher/wallpapers/upload`, `/remove`, `/set` | LAN | Manage the embedded launcher wallpaper sets. |
+
+The MQTT bridge uses plain MQTT 3.1.1 on port `1883` by default. It does not
+support TLS. See [Smart home integrations](../guides/smart-home.md) for the
+Home Assistant entity list and raw MQTT topics.
 
 `POST /api/settings` accepts partial objects. Omitted fields keep their values.
 Passing an invalid color, app id, interval, URL, or theme returns a 400 error

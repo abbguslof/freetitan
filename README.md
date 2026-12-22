@@ -3,7 +3,7 @@
 
   <h1>FreeTitan</h1>
 
-  <p><strong>A local home, phone remote, and Apple Home for a rooted Philips Titan OS TV.</strong></p>
+  <p><strong>A local home, phone remote, Apple Home, and Home Assistant for a rooted Philips Titan OS TV.</strong></p>
 
   [![CI](https://github.com/abbguslof/freetitan/actions/workflows/ci.yml/badge.svg)](https://github.com/abbguslof/freetitan/actions/workflows/ci.yml)
   [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://abbguslof.github.io/freetitan/)
@@ -28,8 +28,9 @@
 > toolkit's USB stick and a recovery path.
 
 FreeTitan replaces the cloud home on a rooted Philips TV. The local Home, setup
-wizard, phone remote, and Apple Home bridge run on the TV itself. The tuner,
-HDMI, picture, sound, Ambilight, DRM, and hardware decoder keep the stock path.
+wizard, phone remote, Apple Home bridge, and MQTT bridge run on the TV itself.
+The tuner, HDMI, picture, sound, Ambilight, DRM, and hardware decoder keep the
+stock path.
 
 ## Start here
 
@@ -40,6 +41,7 @@ HDMI, picture, sound, Ambilight, DRM, and hardware decoder keep the stock path.
 | Change the look, apps, backgrounds, and server settings | [Customise FreeTitan](docs/guides/customize.md) |
 | Replace the whole Home UI with your own HTML, CSS, and JS | [Full custom UI](docs/guides/custom-ui.md) |
 | Share a theme, profile, or setup with others | [Share your setup](docs/guides/share.md) |
+| Connect Apple Home, Home Assistant, or another smart home | [Smart home integrations](docs/guides/smart-home.md) |
 | Ask a question or show your TV | [Discussions](https://github.com/abbguslof/freetitan/discussions) |
 | Report a bug or request a feature | [Issues](https://github.com/abbguslof/freetitan/issues/new/choose) |
 | Check whether my model is supported | [Compatibility](docs/COMPATIBILITY.md) |
@@ -52,14 +54,15 @@ HDMI, picture, sound, Ambilight, DRM, and hardware decoder keep the stock path.
 
 FreeTitan is the product layer for a rooted Philips Titan OS TV. It builds a
 small custom rootfs from the stock userland, runs a Go server and three web
-apps on the TV, and connects your phone and Apple Home to the same local home.
+apps on the TV, and connects your phone, Apple Home, Home Assistant, and other
+MQTT smart homes to the same local home.
 
 It is for owners who want to control the living room screen, change how it
 behaves, and share a setup with other owners.
 
 | This repo is | This repo is not |
 | :--- | :--- |
-| A local Home, phone remote, first-run wizard, HomeKit bridge, app catalog, and settings API for a rooted Titan OS TV. | A jailbreak or root path. The [toolkit](https://github.com/abbguslof/philips-titanos-tools) owns root, persistence, and recovery. |
+| A local Home, phone remote, first-run wizard, HomeKit and MQTT bridges, app catalog, and settings API for a rooted Titan OS TV. | A jailbreak or root path. The [toolkit](https://github.com/abbguslof/philips-titanos-tools) owns root, persistence, and recovery. |
 | A custom userspace layer: a chroot, writable data image, and boot hook on the stock kernel. | A DRM bypass. Certified apps keep the TV's own playback and protection path. |
 | A customisable launcher with editable source, CSS, catalog entries, wallpapers, and settings. | A vendor firmware mirror. FreeTitan ships no firmware or vendor files. |
 | A product that keeps the signed boot chain, kernel, tuner, HDMI, and Ambilight stack untouched. | A replacement kernel, bootloader, or full custom OS. |
@@ -77,21 +80,25 @@ behaves, and share a setup with other owners.
   six dock apps.
 - **Apple Home.** Add the TV in the Home app for power, volume, mute, inputs,
   and TV control.
+- **Home Assistant and MQTT.** Enter your broker in setup or the phone remote.
+  Home Assistant discovers the TV automatically, and other MQTT smart homes can
+  use the same state and command topics. See
+  [Smart home integrations](docs/guides/smart-home.md).
 - **Apps in one place.** Netflix, YouTube, Prime Video, Disney+, Spotify, Apple
   TV, Rakuten TV, Crunchyroll, Red Bull TV, Plex, Jellyfin, HBO Max,
   Paramount+, Twitch, Deezer, Tidal, and more. Native TitanOS apps launch
   first, with a web fallback per app. Banner icons are placeholders while
   custom apps and official artwork are in progress.
 - **Setup and reset.** The first-run wizard sets the name, colour, up to six
-  dock apps, sound, access code, privacy, and Home screen. TV Settings can
-  reset the built-in Home or restore the stock Home.
+  dock apps, sound, smart home connections, access code, privacy, and Home
+  screen. TV Settings can reset the built-in Home or restore the stock Home.
 - **A local server.** `:8088` serves the API, `/admin/` for pairing and deeper
   controls, MQTT and Home Assistant, and a NAM browser fallback for web apps.
 
 | | |
 | :---: | :---: |
 | ![Home](design/home.png) | ![First-run setup](design/setup.png) |
-| ![Phone remote](design/remote.png) | ![Settings and Apple Home](design/settings.png) |
+| ![Phone remote](design/remote.png) | ![Settings, Apple Home, and Home Assistant](design/settings.png) |
 
 ## Customise it
 
@@ -209,12 +216,14 @@ TV's `server.json`, access code, pairing data, or device identifiers.
 
 4. **Open the wizard.** `http://<TV_IP>:8088/setup/` on the TV or a phone.
 5. **Follow the wizard.** Choose the name, colour, up to six dock apps, sound,
-   access code, privacy, and Home screen. The TV restarts with FreeTitan as
-   Home.
+   smart home connections, access code, privacy, and Home screen. The TV
+   restarts with FreeTitan as Home.
 6. **Use it.**
    - Home: `http://<TV_IP>:8088/`
    - Phone remote: `http://<TV_IP>:8088/remote/`. Enter the access code once.
    - Apple Home: use the code in Settings.
+   - Home Assistant or another MQTT smart home: set the broker in setup, the
+     phone remote, or `/admin/`. See [Smart home integrations](docs/guides/smart-home.md).
    - Pairing, MQTT, and deep controls: `http://<TV_IP>:8088/admin/`.
 
 The detailed guide is in [Install](docs/guides/install.md). The source tree and
@@ -260,7 +269,8 @@ is still rough, and what needs a check on the TV.
 - Custom app support and correct banner art. The shipped icons are placeholder
   typographic tiles.
 - The on-TV overlay, Wi-Fi setup without the NetTV spinner, HomeKit pairing,
-  AirPlay and Cast, and live web or NAM launch need hardware confirmation.
+  a live MQTT broker connection with Home Assistant, AirPlay and Cast, and live
+  web or NAM launch need hardware confirmation.
 - Phone remote and wizard polish are still changing. Expect layout and API
   changes between previews.
 - Only `55PUS8000/12` (`TPA256E` / `TPN256E`, firmware
@@ -278,6 +288,7 @@ for model scope.
 | [Customise FreeTitan](docs/guides/customize.md) | Home options, source edits, catalog entries, and custom launchers. |
 | [Full custom UI](docs/guides/custom-ui.md) | Replace Home with your own HTML, CSS, and JavaScript. |
 | [Share your setup](docs/guides/share.md) | A sanitised profile format and community posting guide. |
+| [Smart home integrations](docs/guides/smart-home.md) | Apple Home, Home Assistant discovery, and MQTT topics for other platforms. |
 | [Configuration reference](docs/reference/configuration.md) | Config fields, catalog entries, runtime paths, and API routes. |
 | [FreeTitan server](docs/server.md) | The daemon, PHI bridge, NAM fallback, MQTT, and security model. |
 | [Architecture](docs/architecture.md) | Stock layers, the chroot, and the repository map. |
@@ -373,6 +384,7 @@ their owners.
 ## Keywords
 
 FreeTitan, Philips Titan OS, rooted Philips TV, Titan OS custom launcher, local
-home screen, phone remote, Apple Home, HomeKit, debloat, telemetry block,
+home screen, phone remote, Apple Home, HomeKit, Home Assistant, MQTT, smart home,
+debloat, telemetry block,
 Novatek NT72690, TPA256E, TPN256E, 55PUS8000/12, right to repair, custom TV
 launcher, config sharing, community themes.

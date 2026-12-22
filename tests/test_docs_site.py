@@ -36,6 +36,7 @@ class TestDocsSite(unittest.TestCase):
             "examples/custom-ui/app.js",
             "daemon/assets/custom-ui.js",
             "tools/deploy_custom_ui.py",
+            "docs/guides/smart-home.md",
             "docs/guides/faq.md",
             "docs/guides/testing.md",
             "docs/reference/configuration.md",
