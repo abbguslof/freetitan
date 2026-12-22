@@ -50,9 +50,9 @@
 | ![First-run setup, final step](design/setup.png) | ![Phone remote](design/remote.png) |
 | ![Settings and Apple Home](design/settings.png) | ![Built-in dusk wallpaper](design/wallpapers/05.jpg) |
 
-- **A home you own.** A focused app banner with rotating featured info, a
-  translucent pinned dock of six apps, and the full app library below. Search,
-  inputs, and more tools sit in the top-right cluster.
+- **A home you own.** A full-screen app banner with rotating featured info, a
+  translucent pinned dock of six apps at the bottom, and the full app library
+  below with Search, Inputs, and More controls.
 - **Your phone is the remote.** D-pad, volume, power, apps, and a keyboard that
   types into any focused field on the TV.
 - **Pictures and layout.** Upload backgrounds, choose one, shuffle them, or

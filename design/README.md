@@ -2,7 +2,7 @@
 
 | File | Use |
 | :--- | :--- |
-| `home.png` | The current Home: focused app banner with rotating featured info, pinned dock of six apps, full app library, and top-right actions. |
+| `home.png` | The first Home screen: focused app banner with rotating featured info and the translucent pinned dock of six apps at the bottom. The full app library sits below on scroll. |
 | `setup.png` | The final first-run step: summary, access code, privacy, Home screen, and Apple Home. |
 | `remote.png` | The phone remote in a 390 by 844 viewport. |
 | `settings.png` | The TV Settings dialog with colour, clock, background, access, privacy, Home, and Apple Home. |

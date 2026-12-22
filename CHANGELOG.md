@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Make the Home layout closer to tvOS and Hume: the first screen is a
+  full-bleed banner with the focused app's featured title and one meta line
+  at bottom-left, and the six-app glass dock at the bottom with icon-only
+  cards and a 1.12x focus lift. The top bar now carries only the brand,
+  optional weather, and a compact clock and date capsule. Pressing Down
+  scrolls to the app library, where Search, Inputs, and More sit in the
+  library header. Focused library rows scroll with margin so outlines are not
+  clipped.
 - Rework the Home around the Hume Launcher and Apple TV model: a focused app
   banner with rotating featured titles, a translucent pinned dock for the first
   six apps in `profile.apps`, and the full app library below. Add Search,

@@ -65,7 +65,7 @@ customise how it behaves, and share their setup with other owners.
 
 | Benefit | What it means |
 | :--- | :--- |
-| **A home you own** | A focused app banner with rotating featured info, a translucent pinned dock of six apps, and the full app library below. Search, inputs, and more tools sit in the top-right cluster. |
+| **A home you own** | A full-screen app banner with rotating featured info, a translucent pinned dock of six apps at the bottom, and the full app library below with Search, Inputs, and More controls. |
 | **Your phone is the remote** | Open `/remote/` on iPhone, Android, or a laptop. D-pad, volume, power, apps, and a keyboard that types into any focused field on the TV. |
 | **Pictures and layout** | Upload your own backgrounds and show one, shuffle them, or rotate them every 15 seconds to a day. Pick an accent colour, clock format, and pinned apps. |
 | **Apple Home** | Add the TV in the Home app. Power, volume, mute, TV, and HDMI inputs. |

@@ -63,10 +63,9 @@ function onHookMessage(event: MessageEvent): void {
     void refreshConfig();
   } else if (message.type === "home") {
     if (overlayGrid) closeOverlay();
-    homeGrid.row = homeGrid.rows[1]?.length ? 1 : firstNonEmptyRow(homeGrid.rows);
+    homeGrid.row = homeGrid.rows[0]?.length ? 0 : firstNonEmptyRow(homeGrid.rows);
     homeGrid.col = 0;
     paintFocus();
-    window.scrollTo(0, 0);
   } else if (message.type === "key") {
     onKey({
       type: message.ev,
@@ -334,7 +333,7 @@ function appTile(app: AppEntry, cls: string): HTMLElement {
   b.setAttribute("aria-label", app.label + (app.kind === "web" ? ", web app" : ", app"));
   applyAccentTint(b, app);
   b.append(appIcon(app));
-  b.append(el("span", "tile-label", app.label));
+  if (!cls.includes("pinned-tile")) b.append(el("span", "tile-label", app.label));
   b.addEventListener("click", () => void launchApp(app));
   return b;
 }
@@ -375,21 +374,23 @@ function stopFeatureCycle(): void {
 }
 
 function renderFeature(items: NonNullable<AppEntry["featured"]>, app: AppEntry): void {
-  const box = document.getElementById("hero-feature");
-  const dots = document.getElementById("feature-dots");
-  if (!box || !dots) return;
   const item = items[featureIndex % items.length];
-  const kicker = document.getElementById("feature-kicker");
-  const title = document.getElementById("feature-title");
-  const meta = document.getElementById("feature-meta");
-  const summary = document.getElementById("feature-summary");
-  if (kicker) kicker.textContent = "Featured on " + app.label;
-  if (title) title.textContent = item.title || "";
+  const appName = document.getElementById("hero-app-name");
+  const title = document.getElementById("hero-title");
+  const meta = document.getElementById("hero-meta");
+  const summary = document.getElementById("hero-summary");
+  const dots = document.getElementById("feature-dots");
+  if (appName) appName.textContent = app.label;
+  if (title) title.textContent = item.title || app.label;
   if (meta) meta.textContent = item.meta || "";
+  if (meta) meta.hidden = !item.meta;
   if (summary) summary.textContent = item.summary || "";
   if (summary) summary.hidden = !item.summary;
-  dots.replaceChildren();
-  for (let i = 0; i < items.length; i++) dots.append(el("span", "feature-dot" + (i === featureIndex ? " on" : "")));
+  if (dots) {
+    dots.hidden = items.length < 2;
+    dots.replaceChildren();
+    for (let i = 0; i < items.length; i++) dots.append(el("span", "feature-dot" + (i === featureIndex ? " on" : "")));
+  }
 }
 
 function renderDefaultHero(): void {
@@ -414,16 +415,6 @@ function renderHero(app: AppEntry): void {
   appBox.hidden = false;
   heroAppId = app.id;
   featureApp = app;
-  const icon = document.getElementById("hero-icon");
-  if (icon) {
-    icon.replaceChildren(appIcon(app));
-    applyAccentTint(icon, app);
-  }
-  const title = document.getElementById("hero-title");
-  if (title) title.textContent = app.label;
-  const meta = document.getElementById("hero-meta");
-  if (meta) meta.textContent = [app.genre, app.tagline].filter(Boolean).join(" · ") || (app.kind === "web" ? "Web app" : "App");
-  appBox.style.setProperty("--hero-accent", app.accent || "var(--accent)");
   const bgApp = document.querySelector<HTMLElement>(".bg-app");
   if (bgApp) {
     if (app.background) {
@@ -436,8 +427,6 @@ function renderHero(app: AppEntry): void {
   }
   stopFeatureCycle();
   const items = app.featured ?? [];
-  const feature = document.getElementById("hero-feature");
-  if (feature) feature.hidden = items.length === 0;
   if (items.length) {
     featureIndex = 0;
     renderFeature(items, app);
@@ -446,18 +435,33 @@ function renderHero(app: AppEntry): void {
       featureIndex = (featureIndex + 1) % items.length;
       renderFeature(items, app);
     }, 6000);
+  } else {
+    const appName = document.getElementById("hero-app-name");
+    const title = document.getElementById("hero-title");
+    const meta = document.getElementById("hero-meta");
+    const summary = document.getElementById("hero-summary");
+    const dots = document.getElementById("feature-dots");
+    if (appName) appName.textContent = app.genre || (app.kind === "web" ? "Web app" : "App");
+    if (title) title.textContent = app.label;
+    if (meta) {
+      meta.textContent = app.tagline || "";
+      meta.hidden = !app.tagline;
+    }
+    if (summary) summary.hidden = true;
+    if (dots) dots.hidden = true;
   }
 }
 
-function actionButton(label: string, action: string, icon: string, onClick: () => void): HTMLElement {
+function toolButton(label: string, action: string, icon: string, onClick: () => void): HTMLElement {
   const b = document.createElement("button");
   b.type = "button";
-  b.className = "action-btn";
+  b.className = "tool-btn";
   b.dataset.focus = "1";
   b.dataset.action = action;
   b.setAttribute("aria-label", label);
-  b.title = label;
-  b.innerHTML = icon;
+  const iconWrap = el("span", "tool-icon");
+  iconWrap.innerHTML = icon;
+  b.append(iconWrap, el("span", "", label));
   b.addEventListener("click", onClick);
   return b;
 }
@@ -468,33 +472,26 @@ function home(): HTMLElement {
   bg.append(el("div", "bg-image"), el("div", "bg-app"));
   wrap.append(bg);
 
+  const heroScreen = el("section", "hero-screen");
   const top = el("header", "topbar");
+  const brandGroup = el("div", "brand-group");
   const brand = el("div", "brand");
   brand.append(el("span", "brand-mark"), el("span", "wordmark", "FreeTitan"));
-
-  const actions = el("div", "home-actions");
-  actions.id = "home-actions";
-  actions.append(
-    actionButton("Search", "search", ICON_SEARCH, openSearch),
-    actionButton("Inputs", "inputs", ICON_INPUTS, openInputs),
-    actionButton("More", "more", ICON_MORE, openMore),
-  );
-
   const weatherChip = el("div", "weather");
   weatherChip.id = "weather";
   weatherChip.hidden = true;
+  brandGroup.append(brand, weatherChip);
+
+  const capsule = el("div", "clock-capsule");
   const clock = el("div", "clockbox");
   const time = el("div", "time");
   time.id = "time";
   const date = el("div", "date");
   date.id = "date";
   clock.append(time, date);
-  const capsule = el("div", "clock-capsule");
-  capsule.append(weatherChip, clock);
-  const right = el("div", "top-right");
-  right.append(actions, capsule);
-  top.append(brand, right);
-  wrap.append(top);
+  capsule.append(clock);
+  top.append(brandGroup, capsule);
+  heroScreen.append(top);
 
   const hero = el("section", "hero");
   const heroDefault = el("div", "hero-default");
@@ -507,33 +504,19 @@ function home(): HTMLElement {
   const heroApp = el("div", "hero-app");
   heroApp.id = "hero-app";
   heroApp.hidden = true;
-  const heroHead = el("div", "hero-head");
-  const heroIcon = el("span", "hero-icon");
-  heroIcon.id = "hero-icon";
-  const heroText = el("div", "hero-text");
+  const heroAppName = el("p", "hero-app-name");
+  heroAppName.id = "hero-app-name";
   const heroTitle = el("h1", "hero-title");
   heroTitle.id = "hero-title";
   const heroMeta = el("p", "hero-meta");
   heroMeta.id = "hero-meta";
-  heroText.append(heroTitle, heroMeta);
-  heroHead.append(heroIcon, heroText);
-  const heroFeature = el("div", "hero-feature");
-  heroFeature.id = "hero-feature";
-  heroFeature.hidden = true;
-  const kicker = el("p", "feature-kicker");
-  kicker.id = "feature-kicker";
-  const featureTitle = el("h2", "feature-title");
-  featureTitle.id = "feature-title";
-  const featureMeta = el("p", "feature-meta");
-  featureMeta.id = "feature-meta";
-  const featureSummary = el("p", "feature-summary");
-  featureSummary.id = "feature-summary";
+  const heroSummary = el("p", "hero-summary");
+  heroSummary.id = "hero-summary";
   const featureDots = el("div", "feature-dots");
   featureDots.id = "feature-dots";
-  heroFeature.append(kicker, featureTitle, featureMeta, featureSummary, featureDots);
-  heroApp.append(heroHead, heroFeature);
+  heroApp.append(heroAppName, heroTitle, heroMeta, heroSummary, featureDots);
   hero.append(heroDefault, heroApp);
-  wrap.append(hero);
+  heroScreen.append(hero);
 
   const pinned = pinnedApps();
   const pinnedCard = el("section", "pinned");
@@ -546,17 +529,25 @@ function home(): HTMLElement {
     pinnedRow.append(el("p", "empty", "No pinned apps yet. Choose apps in Settings or the first-run wizard."));
   }
   pinnedCard.append(pinnedRow);
-  wrap.append(pinnedCard);
+  heroScreen.append(pinnedCard);
+  wrap.append(heroScreen);
 
   const library = el("section", "library");
   const head = el("div", "library-head");
-  head.append(el("h2", "library-title", "All apps"));
+  const heading = el("div", "library-heading");
+  heading.append(el("h2", "library-title", "All apps"));
   const all = libraryApps();
   const count = el("span", "library-count", all.length + (all.length === 1 ? " app" : " apps"));
   count.id = "library-count";
-  head.append(count);
-  const scroll = el("div", "library-scroll");
-  scroll.id = "library-scroll";
+  heading.append(count);
+  const actions = el("div", "library-actions");
+  actions.id = "library-actions";
+  actions.append(
+    toolButton("Search", "search", ICON_SEARCH, openSearch),
+    toolButton("Inputs", "inputs", ICON_INPUTS, openInputs),
+    toolButton("More", "more", ICON_MORE, openMore),
+  );
+  head.append(heading, actions);
   const grid = el("div", "library-grid");
   grid.id = "all-apps-grid";
   if (all.length) {
@@ -564,8 +555,7 @@ function home(): HTMLElement {
   } else {
     grid.append(el("p", "empty", "No apps yet. Add connections from the phone remote."));
   }
-  scroll.append(grid);
-  library.append(head, scroll);
+  library.append(head, grid);
   wrap.append(library);
   return wrap;
 }
@@ -581,7 +571,11 @@ function paintFocus(): void {
   if (!node) return;
   node.classList.add("focus");
   node.focus({ preventScroll: true });
-  node.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (!overlayGrid) {
+    const homeEl = document.querySelector<HTMLElement>(".home");
+    if (homeEl && node.closest(".hero-screen")) homeEl.scrollTo({ top: 0, behavior: "auto" });
+    else node.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
   const appId = node.dataset.app;
   if (appId) {
     const app = findApp(appId);
@@ -597,13 +591,13 @@ function firstNonEmptyRow(rows: HTMLElement[][]): number {
 }
 
 function buildHomeGrid(): void {
-  const actions = Array.from(document.querySelectorAll<HTMLElement>("#home-actions [data-focus]"));
   const pinned = Array.from(document.querySelectorAll<HTMLElement>("#pinned-row [data-focus]"));
+  const tools = Array.from(document.querySelectorAll<HTMLElement>("#library-actions [data-focus]"));
   const gridTiles = Array.from(document.querySelectorAll<HTMLElement>("#all-apps-grid [data-focus]"));
-  const rows: HTMLElement[][] = [actions, pinned];
+  const rows: HTMLElement[][] = [pinned, tools];
   for (let i = 0; i < gridTiles.length; i += 6) rows.push(gridTiles.slice(i, i + 6));
   if (rows.length === 2 && !pinned.length && !gridTiles.length) rows.push([]);
-  const start = pinned.length ? 1 : firstNonEmptyRow(rows);
+  const start = pinned.length ? 0 : firstNonEmptyRow(rows);
   homeGrid = { rows, row: start, col: 0 };
 }
 

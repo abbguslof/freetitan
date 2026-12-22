@@ -59,20 +59,21 @@ To replace the built-in wallpaper in a custom build, put a new `05.jpg` in
 
 ### Apps, pinned dock, and connections
 
-The Home layout has three layers:
+The Home layout works like a tvOS home and scrolls down like one:
 
-1. **App banner.** The focused app fills the banner with its icon, name,
-   genre, tagline, and rotating `featured` items (a title, a short meta line,
-   and a summary). An app can set `background` to override the Home wallpaper
-   while it is focused.
-2. **Pinned dock.** The first six ids in `profile.apps` appear in the
-   translucent dock. Set the order in the wizard, `/setup/`, or the settings
-   API.
-3. **App library.** Every non-hidden native and web app appears in the grid
-   below. The **Search** button filters the full library by name, genre,
-   tagline, or featured title. The **Inputs** button switches ports right next
-   to Search. The **More** button holds hidden apps (`hidden: true` in the
-   catalog) and TV tools.
+1. **App banner.** The focused app fills the screen with its name and rotating
+   `featured` items (title, short meta line, and one-line summary). An app can
+   set `background` to override the Home wallpaper while it is focused. The
+   top bar keeps only the brand, optional weather, and a small clock and date
+   capsule.
+2. **Pinned dock.** The first six ids in `profile.apps` sit in the translucent
+   glass dock at the bottom of the first screen. Set the order in the wizard,
+   `/setup/`, or the settings API.
+3. **App library.** Press Down from the dock to scroll to the full app grid
+   below. The **Search** button filters the library by name, genre, tagline, or
+   featured title. The **Inputs** button switches ports next to Search. The
+   **More** button holds hidden apps (`hidden: true` in the catalog) and TV
+   tools.
 
 The app tiles come from `/etc/freetitan/catalog.json` plus the four web
 integrations in the settings profile. The seed catalog covers Netflix,

@@ -70,7 +70,8 @@ class TestTVUI(unittest.TestCase):
         self.assertIn('aria-live", "polite"', main)
         self.assertIn(".pinned-tile", style)
         self.assertIn(".library-tile", style)
-        self.assertIn(".action-btn", style)
+        self.assertIn(".tool-btn", style)
+        self.assertIn(".hero-screen", style)
 
 
 if __name__ == "__main__":
