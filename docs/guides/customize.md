@@ -59,7 +59,7 @@ To replace the built-in wallpaper in a custom build, put a new `05.jpg` in
 
 ### Apps, pinned dock, and connections
 
-The Home layout works like a tvOS home and scrolls down like one:
+The Home layout has three layers and scrolls down:
 
 1. **App banner.** The focused app fills the screen with its name and rotating
    `featured` items (title, short meta line, and one-line summary). An app can
@@ -68,7 +68,7 @@ The Home layout works like a tvOS home and scrolls down like one:
    corner with the date beside it.
 2. **Pinned dock.** The first six ids in `profile.apps` sit in the translucent
    glass dock at the bottom of the first screen. Set the order in the wizard,
-   `/setup/`, or the settings API. The **Pick your dock** step in the wizard
+   `/setup/` or the settings API. The **Pick your dock** step in `/setup/`
    lets you choose up to six apps, shows a live dock preview, and marks each
    docked app with its position. The first screen stops just above the app
    library so the header and top of the first row peek in.
@@ -146,6 +146,19 @@ Leave the location empty to hide the badge.
 - **Apple Home.** The setup code appears in TV Settings, the wizard, and the
   phone remote. You can turn the bridge off in `server.json` if you do not use
   HomeKit.
+
+### Reset the default Home
+
+TV Settings and the phone remote under **Default Home** include **Reset Home**.
+It restores the default accent colour, clock format, dock order, built-in
+wallpaper, and clears the weather location. It keeps the TV name, network
+name, audio preference, privacy block, integrations, access code, and HomeKit
+settings.
+
+If `/swdl/freetitan/custom-ui/` exists, the server moves it to
+`/swdl/freetitan/custom-ui.removed-<timestamp>` and serves the built Home
+again. Use `tools/deploy_custom_ui.py --host <TV_IP> --remove` when the TV is
+unreachable or a custom UI overrides the remote page.
 
 ### Admin page
 

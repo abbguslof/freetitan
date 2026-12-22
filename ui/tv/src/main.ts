@@ -11,6 +11,7 @@ import {
   homeHook,
   launch,
   reboot,
+  resetHome,
   setBackground,
   setClock,
   setCloudBlocked,
@@ -918,6 +919,16 @@ function openSettings(): void {
   bgGroup.append(el("p", "hint", "Upload and arrange pictures in the phone remote at /remote/."));
   left.append(bgGroup);
 
+  const resetGroup = el("section", "setting-group");
+  resetGroup.append(el("h3", "group-title", "Default Home"));
+  resetGroup.append(
+    el("p", "hint", "Restore the built-in look, dock order, and wallpaper. A custom UI moves to a backup folder."),
+  );
+  const resetButton = button("Reset Home", "chip", () => void resetDefaultHome());
+  resetButton.style.alignSelf = "flex-start";
+  resetGroup.append(resetButton);
+  left.append(resetGroup);
+
   const panel = el("div", "settings-panel");
   if (data.settings.access_code) {
     const row = el("div", "setting-row");
@@ -948,7 +959,6 @@ function openSettings(): void {
       homeActions,
     ),
   );
-
   if (data.settings.homekit?.enabled && data.settings.homekit.pin) {
     const row = el("div", "setting-row");
     const text = el("div", "setting-body");
@@ -1013,6 +1023,32 @@ async function toggleHome(install: boolean): Promise<void> {
     toast(install ? "Home installed. Restart to apply." : "Stock Home restored. Restart to apply.");
     closeOverlay();
     openSettings();
+  } catch (err) {
+    toast(errText(err), true);
+  }
+}
+
+async function resetDefaultHome(): Promise<void> {
+  if (MOCK) {
+    data.settings.profile.accent = ACCENTS[0];
+    data.settings.profile.time_format = "24h";
+    data.settings.profile.date_format = "long";
+    data.settings.profile.apps = [];
+    data.settings.profile.background = { mode: "builtin", pictures: [], interval: 300 };
+    if (data.settings.launcher) data.settings.launcher.weather = { latitude: null, longitude: null };
+    closeOverlay();
+    render();
+    toast("Preview mode: default Home restored");
+    return;
+  }
+  try {
+    await resetHome();
+    data.settings = await getSettings();
+    data.backgrounds = (await getBackgrounds()).pictures;
+    accentVars(data.settings.profile.accent || ACCENTS[0]);
+    closeOverlay();
+    render();
+    toast("Default Home restored");
   } catch (err) {
     toast(errText(err), true);
   }

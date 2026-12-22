@@ -278,6 +278,7 @@ func (s *Server) Handler() http.Handler {
 	api("POST /api/pair/forget", s.handlePairForget)
 	api("GET /api/settings", s.handleSettingsGet)
 	api("POST /api/settings", s.handleSettingsSet)
+	api("POST /api/home/reset", s.handleHomeReset)
 	api("POST /api/setup/claim", s.handleClaim)
 	api("GET /api/setup/home-hook", s.handleHomeHookStatus)
 	api("POST /api/setup/home-hook", s.handleHomeHook)

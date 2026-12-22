@@ -1,23 +1,21 @@
 # Compatibility
 
-The replacement mainboard is installed, set up, persistently rooted, and has
-FreeTitan 0.4.0 running on `TPN256E_V056.002.236.191`. The verified row records
-the original-board custom rootfs results; the replacement board has verified
-the rootfs, read-write data, server, telemetry block, and HTTP APIs. Setup
-usability fixes and the Home heartbeat are deployed; on-TV overlay and Wi-Fi
-sign-up confirmation are pending. Host tests pass. See
-[State](https://github.com/abbguslof/freetitan/blob/main/STATE.md) for the
-latest hardware record.
+FreeTitan 0.4.0 runs on the tested `55PUS8000/12` (`TPA256E` / `TPN256E`) on
+firmware `TPN256E_V056.002.236.191`. The rootfs, writable data image, server,
+telemetry block, setup, and HTTP APIs have run on the lab TV. On-TV overlay and
+Wi-Fi sign-up checks are still open. Host tests pass. See
+[State](https://github.com/abbguslof/freetitan/blob/main/STATE.md) for what
+works, what is experimental, and what is open.
 
 FreeTitan runs after root. The toolkit's
 [model support](https://github.com/abbguslof/philips-titanos-tools#model-support)
 covers which TVs can be rooted. This page covers the FreeTitan layer.
 
-## Verified on the original mainboard
+## Verified on the lab unit
 
 | Model | Chassis | Firmware | Scope |
 | :--- | :--- | :--- | :--- |
-| `55PUS8000/12` | `TPA256E` / `TPN256E` | `TPA256E_V056.002.236.191` | Custom rootfs, data image, home, persistent writes, boot hook. Lab unit. |
+| `55PUS8000/12` | `TPA256E` / `TPN256E` | `TPA256E_V056.002.236.191` | Custom rootfs, data image, server, telemetry block, setup, Home hook, and persistent writes. |
 
 ## Reported
 

@@ -31,6 +31,19 @@ TV still shows an old page, check the seed step in
 `/var/log/freetitan/boot.log`, confirm `/etc/freetitan/dashboard/index.html`
 matches the image, and cold boot after the deploy.
 
+## A custom UI broke Home or the remote
+
+Open `/remote/`, expand **Default Home**, and choose **Reset Home**. The server
+resets the default Home preferences and moves `/swdl/freetitan/custom-ui/` to
+`custom-ui.removed-<timestamp>`. If the custom UI also overrides `/remote/`,
+run this from a workstation:
+
+```sh
+python3 tools/deploy_custom_ui.py --host <TV_IP> --remove
+```
+
+Reload Home. See [Full custom UI](custom-ui.md).
+
 ## `freetitan-init check` says `listener: not-running`
 
 Check the server log and the seeded files:

@@ -52,11 +52,10 @@ permission to redistribute.
 
 ## Support boundary
 
-The verified unit is `55PUS8000/12` with the replacement board on
-`TPN256E_V056.002.236.191`. Other models are external reports. A report on one
-build does not prove another build. The project can help you read the
-evidence and fix a reproducible bug, and cannot promise a working install on
-an untested model.
+The tested lab unit is `55PUS8000/12` on `TPN256E_V056.002.236.191`. Other
+models are external reports. A report on one build does not prove another
+build. The project can help you read the evidence and fix a reproducible bug,
+and cannot promise a working install on an untested model.
 
 The toolkit owns root, persistence, recovery, and firmware research. Send
 those reports to [philips-titanos-tools](https://github.com/abbguslof/philips-titanos-tools)

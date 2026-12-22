@@ -10,8 +10,8 @@
   state page, contributing guide, setup wizard, issue forms, and community
   docs. They state that custom app support and correct banner artwork are still
   being worked on and that the shipped banner icons are placeholders.
-- Added a documentation site with MkDocs Material, a docs workflow, and a
-  strict build check.
+- Added a documentation site with MkDocs Material, a docs workflow, a strict
+  build check, and a wider content area for tables and long sections.
 - Added community files: YAML issue forms for bugs, hardware reports, and
   feature requests; Discussions templates for Q&A, Show and tell, and Ideas; a
   template chooser that links to the toolkit for root and recovery reports and
@@ -25,6 +25,9 @@
   at six apps, live six-slot dock preview, numbered dock order, banner icons on
   app rows, dock selection saved to `profile.apps`, a finish summary that names
   the dock apps, and an experimental notice.
+- Added **Reset Home** to TV Settings and the phone remote, backed by
+  `POST /api/home/reset`, with tests for restoring defaults and moving a custom
+  UI directory to a backup folder.
 - Added a repository banner, logo, and social preview in `assets/`, refreshed
   to show the current Home, and updated the Home, setup, and Settings
   screenshots.
@@ -67,10 +70,9 @@ GitHub repository settings live outside the repository. Status checked on
 - [x] Confirm **Issues** are enabled. The bug, hardware report, and feature
       request forms live in `.github/ISSUE_TEMPLATE/`, and the template chooser
       links to Discussions, the toolkit, and private advisories.
-- [ ] Confirm **Private vulnerability reporting** is enabled under Security, so
-      the advisory link in `SECURITY.md` and the issue template config works.
-      The API endpoint returns 404 while the repository is private; enable it
-      under Settings, Security once the repository is public.
+- [x] **Private vulnerability reporting** is enabled. The API reports
+      `enabled: true` on the public repository, so the advisory link in
+      `SECURITY.md` and the issue template config work.
 - [x] Set **GitHub Pages** source to **GitHub Actions** so
       `.github/workflows/docs.yml` can deploy the docs site. Verified Pages
       reports `build_type: workflow`.
@@ -96,7 +98,7 @@ GitHub repository settings live outside the repository. Status checked on
 - Run `mkdocs build --strict` in a clean Python 3.12 environment before the
   first Pages deploy; the local checks used the workstation environment.
 - Pair HomeKit, confirm the on-TV overlay, Wi-Fi setup, and web launch on the
-  replacement board, then update `STATE.md`.
+  lab TV, then update `STATE.md`.
 - Add built-in profile export and import when the share format has real use.
 - Add a small set of example community profiles after the first owners share
   theirs.

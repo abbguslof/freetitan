@@ -8,6 +8,7 @@ import {
   launchById,
   pressKey,
   removeBackground,
+  resetHome,
   saveBackground,
   saveIntegrations,
   saveWeather,
@@ -446,6 +447,33 @@ function backgroundCard(): HTMLElement {
   return det;
 }
 
+function defaultHomeCard(): HTMLElement {
+  const det = document.createElement("details");
+  det.className = "card conn";
+  det.append(el("summary", "section", "Default Home"));
+  det.append(
+    el(
+      "p",
+      "hint",
+      "Restore the built-in Home look, dock order, and wallpaper. A custom UI moves to a backup folder.",
+    ),
+  );
+  det.append(
+    button("Reset Home", "key", () => {
+      void (async () => {
+        try {
+          if (!MOCK) await resetHome();
+          ui.background = defaultBackground();
+          render();
+        } catch (err) {
+          fail(err);
+        }
+      })();
+    }),
+  );
+  return det;
+}
+
 function connections(): HTMLElement {
   const det = document.createElement("details");
   det.className = "card conn";
@@ -592,6 +620,7 @@ function remote(): HTMLElement {
   wrap.append(connections());
   wrap.append(weatherCard());
   wrap.append(backgroundCard());
+  wrap.append(defaultHomeCard());
 
   wrap.append(el("h2", "section", "Keyboard"));
   const form = el("form", "typebar");

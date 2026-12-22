@@ -6,7 +6,7 @@ experimental work in progress; see the warning in the
 
 | Page | Use it for |
 | :--- | :--- |
-| [Project state](https://github.com/abbguslof/freetitan/blob/main/STATE.md) | What is verified on hardware, what is open, and the next checks. |
+| [Project state](https://github.com/abbguslof/freetitan/blob/main/STATE.md) | What works, what is experimental, and what is open. |
 | [Changelog](https://github.com/abbguslof/freetitan/blob/main/CHANGELOG.md) | Release history. |
 | [Contributing](https://github.com/abbguslof/freetitan/blob/main/CONTRIBUTING.md) | Development setup, tests, redaction rules, and the PR checklist. |
 | [Security](https://github.com/abbguslof/freetitan/blob/main/SECURITY.md) | Threat model, disclosure, and redaction. |
@@ -31,18 +31,18 @@ experimental work in progress; see the warning in the
 - `assets/` contains the repository banner, logo, and social preview.
 - `docs/` contains this site and the architecture records.
 
-## Sister project
+## FreeTitan and the toolkit
 
 The [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools)
-owns root, persistence, recovery, firmware research, and the WPE and
-`titan-shell` launcher building blocks. FreeTitan owns the product layer:
-local home, setup wizard, phone remote, Apple Home bridge, app catalog, and the
-community setup format.
+and FreeTitan are sister projects from the same maintainer. The toolkit owns
+root, persistence, recovery, firmware research, and the launcher building
+blocks: `titan-shell`, WPE WebKit, `titan-render`, and OpenCDM. FreeTitan owns
+the product layer: the local home, setup wizard, phone remote, Apple Home
+bridge, app catalog, and custom UI.
 
-Each repo stands on its own. FreeTitan links to the toolkit for rooting and
-restoring, and the toolkit links to FreeTitan for a ready-made home. Changes
-to the root path, boot hooks, or recovery belong in the toolkit. Changes to
-the home, apps, server, docs, and community guides belong here.
+FreeTitan uses the toolkit's root path and static BusyBox and stays a separate
+repo. Send FreeTitan Home, server, setup, and app reports here. Send root,
+persistence, recovery, and firmware reports to the toolkit.
 
 The root [README](https://github.com/abbguslof/freetitan#readme) is the GitHub
 front door. This site is the searchable reference.

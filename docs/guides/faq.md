@@ -23,10 +23,10 @@ reports to the toolkit.
 
 ## Which TVs does FreeTitan support?
 
-The lab unit is a `55PUS8000/12` (`TPA256E` / `TPN256E`). The replacement
-board runs `TPN256E_V056.002.236.191`. Other models are untested. A shared
-chassis name does not guarantee the same partition layout, SELinux policy, or
-boot hooks. See [Compatibility](../COMPATIBILITY.md).
+The lab unit is a `55PUS8000/12` (`TPA256E` / `TPN256E`) running
+`TPN256E_V056.002.236.191`. Other models are untested. A shared chassis name
+does not guarantee the same partition layout, SELinux policy, or boot hooks.
+See [Compatibility](../COMPATIBILITY.md).
 
 ## Will it break the tuner, HDMI, DRM, or Ambilight?
 
@@ -66,6 +66,17 @@ hook. For source edits and catalog entries, read
 [Customise FreeTitan](customize.md). For a completely different launcher page,
 put HTML, CSS, and JavaScript in `/swdl/freetitan/custom-ui/` and read
 [Full custom UI](custom-ui.md).
+
+## How do I reset the Home to default?
+
+Open **Settings** on the TV, or **Default Home** in the phone remote, and choose
+**Reset Home**. This restores the default accent colour, clock format, dock
+order, built-in wallpaper, and weather location. It keeps your TV name,
+network name, audio preference, privacy block, integrations, access code, and
+HomeKit settings. If you installed a custom UI, the server moves
+`/swdl/freetitan/custom-ui/` to a backup folder and serves the built Home
+again. From a workstation, `python3 tools/deploy_custom_ui.py --host <TV_IP>
+--remove` also restores the built Home.
 
 ## Can I share my setup or theme?
 

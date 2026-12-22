@@ -12,6 +12,9 @@ exclude_docs: |
   design/README.md
   design/PROVENANCE.md
 
+extra_css:
+  - stylesheets/extra.css
+
 theme:
   name: material
   logo: logo/freetitan.svg

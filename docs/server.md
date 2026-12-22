@@ -1,8 +1,9 @@
 # FreeTitan server
 
-Status: **VERIFIED (runtime and API on the replacement mainboard)**; host and
-unit tests pass. First-run onboarding and Home hook install are done. HomeKit
-pairing and web launch checks remain open.
+Status: **Verified on the lab TV for runtime and API**; host and unit tests
+pass. First-run onboarding and Home hook install are done. HomeKit pairing and
+web launch checks remain open. See
+[State](https://github.com/abbguslof/freetitan/blob/main/STATE.md).
 
 The FreeTitan server is the local daemon in `daemon/`. One static Go binary
 provides JointSpace control, pairing, telemetry, MQTT and Home Assistant, the
@@ -92,10 +93,9 @@ changed. The `generic` window is declared at 1280×720.
 The NAM path is built and host-tested. Prometheus exercised the same shortcut
 on a `TPN258E`/`NT72676` `058.010.032.001` unit, and the extracted
 `TPN256E`/`NT72690` `056.002.236.191` `ap0` contains the matching NAM exports
-and `generic=y` shortcut. FreeTitan is installed on the replacement board and
-the helper is present; a live NAM launch remains an open hardware check. If
-`generic` stays open or the helper is missing, the launch fails with both
-backend errors.
+and `generic=y` shortcut. FreeTitan is installed on the lab TV and the helper is
+present; a live NAM launch remains an open hardware check. If `generic` stays
+open or the helper is missing, the launch fails with both backend errors.
 
 ## Constraints
 

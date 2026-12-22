@@ -162,12 +162,17 @@ code. Do not put tokens, credentials, or pairing data in the files you share.
 Review a custom UI you download from someone else the way you would review
 any code that can control your TV.
 
-To undo:
+To return to the built-in Home and reset its defaults:
 
-1. Run `python3 tools/deploy_custom_ui.py --host <TV_IP> --remove`, or delete
-   `/swdl/freetitan/custom-ui/index.html`.
-2. Reload Home.
-3. Keep the USB autoroot stick and the toolkit restore path as your fallback.
+1. Open `/remote/`, expand **Default Home**, and choose **Reset Home**. From
+   the built Home, the same button is in TV Settings under **Default Home**.
+   Both call `POST /api/home/reset`. The server resets the Home accent, clock,
+   dock order, background, and weather, and moves `/swdl/freetitan/custom-ui/`
+   to `custom-ui.removed-<timestamp>`.
+2. If the custom UI overrides `/remote/` too, run
+   `python3 tools/deploy_custom_ui.py --host <TV_IP> --remove`.
+3. Reload Home. Keep the USB autoroot stick and the toolkit restore path as
+   your fallback.
 
 The built-in `/setup/`, `/remote/`, `/admin/`, and `/api/` stay available
 unless your custom directory overrides the same static path. Even then, the

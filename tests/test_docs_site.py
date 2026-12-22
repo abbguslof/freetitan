@@ -42,6 +42,7 @@ class TestDocsSite(unittest.TestCase):
             "docs/decisions/index.md",
             "docs/robots.txt",
             "docs/logo/freetitan.svg",
+            "docs/stylesheets/extra.css",
         ):
             self.assertTrue((REPO_ROOT / rel).is_file(), rel)
 

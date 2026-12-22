@@ -33,6 +33,21 @@ rm -f /swdl/freetitan/rootfs.sqsh /swdl/freetitan/data.img
 
 Cold boot. The hook finds no image and does nothing.
 
+## Reset the built-in Home
+
+From the phone remote, open **Default Home** and choose **Reset Home**. From
+the built Home, use TV Settings under **Default Home**. Both call
+`POST /api/home/reset`, restore the default Home appearance and dock order, and
+move `/swdl/freetitan/custom-ui/` to `custom-ui.removed-<timestamp>`.
+
+If neither page is reachable, run this from a workstation:
+
+```sh
+python3 tools/deploy_custom_ui.py --host <TV_IP> --remove
+```
+
+Reload Home. The built-in Home returns at `/` and `/launcher`.
+
 ## Remove the Home hook
 
 ```sh

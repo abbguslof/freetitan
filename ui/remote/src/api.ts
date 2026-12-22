@@ -119,6 +119,8 @@ export const saveWeather = (latitude: number, longitude: number) =>
   });
 export const clearWeather = () =>
   request<Settings>("/api/settings", { method: "POST", body: JSON.stringify({ launcher: { weather: { clear: true } } }) });
+export const resetHome = () =>
+  request<{ ok: boolean; custom_ui_removed?: string }>("/api/home/reset", { method: "POST", body: "{}" });
 
 // prepareBackground turns any image the phone can decode into a max-1080p JPEG,
 // so a 12 MP photo or a HEIC camera roll item uploads quickly and the TV never

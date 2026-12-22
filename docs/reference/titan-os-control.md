@@ -78,8 +78,8 @@ and is `0x2038` bytes; the target manifest declares `generic=y` as a shortcut to
 
 The FreeTitan lab firmware `056.002.236.191` extracted `ap0` has
 `libnam.so` reporting `v1.2.22 [20241029]`, the same exported functions, and
-the same `generic` manifest shortcut. FreeTitan is installed on the
-replacement board, but a live NAM launch is still an open hardware check.
+the same `generic` manifest shortcut. FreeTitan is installed on the lab TV,
+but a live NAM launch is still an open hardware check.
 Prometheus released this path under GPL-3.0-or-later;
 FreeTitan's helper is an independent MIT implementation from the observed ABI
 and behavior, not a copy of Prometheus code.

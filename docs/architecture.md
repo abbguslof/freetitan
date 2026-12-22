@@ -45,7 +45,7 @@ stock UI continues
 | `daemon/assets/` | Embedded `/admin/` page, the `phi-hook.js` Home hook, the TV app page, fonts, and the Glasshouse-derived launcher fallback. |
 | `ui/setup/` | Vite and TypeScript first-run wizard, served at `/setup/`. |
 | `ui/remote/` | Vite and TypeScript phone remote, keyboard PWA, and background, weather, and connections editor, served at `/remote/`. |
-| `ui/tv/` | Vite and TypeScript Home with the clock, weather, app logos, inputs, overlays, and backgrounds, served at `/`. |
+| `ui/tv/` | Vite and TypeScript Home with the app banner, dock, app library, clock, weather, inputs, overlays, and backgrounds, served at `/`. |
 | `design/` | Product screenshots, the built-in Home wallpaper, and asset provenance. |
 | `examples/` | Working examples, including `examples/custom-ui/` for the full custom Home. |
 | `assets/` | Repository banner, logo, and social preview. Local firmware and raw captures stay under the gitignored `assets/firmware/` and `assets/` paths. |
@@ -73,7 +73,7 @@ writable data `/etc`.
 
 ## Customisation surfaces
 
-FreeTitan keeps its customisation in four layers:
+FreeTitan keeps its customisation in five layers:
 
 1. **Profile settings.** The first-run wizard, TV Settings, phone remote, and
    `/api/settings` read and write `profile` and `launcher` blocks in

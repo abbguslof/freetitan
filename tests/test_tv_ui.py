@@ -33,6 +33,7 @@ class TestTVUI(unittest.TestCase):
             "/api/ambilight",
             "/api/launcher/weather",
             "/api/backgrounds",
+            "/api/home/reset",
         ):
             self.assertIn(token, source)
 
@@ -73,6 +74,8 @@ class TestTVUI(unittest.TestCase):
         self.assertIn("renderHero", main)
         self.assertIn("openSearch", main)
         self.assertIn("openMore", main)
+        self.assertIn("resetHome", main)
+        self.assertIn("Reset Home", main)
         api = (UI / "src" / "api.ts").read_text(encoding="utf-8")
         for token in ("featured", "web", "tagline", "accent"):
             self.assertIn(token, api)

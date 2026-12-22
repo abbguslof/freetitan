@@ -177,6 +177,7 @@ origin. JSON routes require `Content-Type: application/json`.
 | Route | Auth | Action |
 | :--- | :--- | :--- |
 | `POST /api/settings` | LAN | Patch `name`, `profile`, `launcher`, `integrations`, `mqtt`. |
+| `POST /api/home/reset` | LAN | Reset the Home accent, clock, dock order, background, and weather. Move a custom UI directory to a backup folder. |
 | `POST /api/setup/claim` | LAN | Set the access code and a same-site session cookie. |
 | `POST /api/setup/home-hook` | LAN | `install`, `remove`, or `status`. |
 | `POST /api/backgrounds` | LAN | Upload a JPEG or PNG, maximum 8 MB and 1920 by 1080. |

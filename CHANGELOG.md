@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+- Add **Reset Home** to TV Settings and a **Default Home** card on the phone
+  remote, backed by `POST /api/home/reset`. It restores the default accent,
+  clock, dock order, wallpaper, and weather, and moves a custom UI directory to
+  `custom-ui.removed-<timestamp>` so the built Home returns immediately. It
+  keeps the TV name, network name, audio preference, privacy block,
+  integrations, access code, and HomeKit settings.
+- Rewrite the README and docs front pages for a uniform voice with the
+  toolkit: the benefits are a readable list instead of a cramped table, the
+  phone remote is described as an addition to the TV remote, and both repos
+  use the same sister-project badge, relationship section, and report routing.
+- Rewrite `STATE.md` and the README status around what works, what is
+  experimental, and what is still open. Remove the board-swap history and the
+  stale replacement-board references across the docs.
+- Rewrite the roadmap around five concrete milestones: finish the built-in
+  Home, check the daily flow on the TV, remove the vendor web path, make
+  sharing useful, and harden for release.
+- Widen the docs site content area so tables and long sections read better,
+  and fix stale wording in the architecture, compatibility, server, and
+  troubleshooting pages.
 - Mark the repository as an experimental work in progress in the README, docs
   site, state page, contributing guide, setup wizard, and community docs. Note
   that custom app support and correct banner artwork are still being worked on,

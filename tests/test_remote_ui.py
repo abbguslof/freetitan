@@ -33,6 +33,7 @@ class TestRemoteUI(unittest.TestCase):
             "/api/catalog",
             "/api/settings",
             "/api/backgrounds",
+            "/api/home/reset",
         ):
             self.assertIn(token, source)
         self.assertIn("X-Cactarium-Token", source)
@@ -41,6 +42,8 @@ class TestRemoteUI(unittest.TestCase):
         main = (UI / "src" / "main.ts").read_text(encoding="utf-8")
         self.assertIn("Block TitanOS telemetry and ads", main)
         self.assertIn('aria-label", "Volume down"', main)
+        self.assertIn("resetHome", main)
+        self.assertIn("Reset Home", main)
         style = (UI / "src" / "style.css").read_text(encoding="utf-8")
         self.assertIn("Manrope", style)
         self.assertNotIn("\n.app {", style)

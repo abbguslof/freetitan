@@ -159,4 +159,6 @@ export type HomeHook = {
 export const getHomeHook = () => request<HomeHook>("/api/setup/home-hook");
 export const homeHook = (action: "install" | "remove" | "status") =>
   request<HomeHook>("/api/setup/home-hook", { method: "POST", body: JSON.stringify({ action }) });
+export const resetHome = () =>
+  request<{ ok: boolean; custom_ui_removed?: string }>("/api/home/reset", { method: "POST", body: "{}" });
 export const reboot = () => request<void>("/api/tv/reboot", { method: "POST", body: "{}" });
