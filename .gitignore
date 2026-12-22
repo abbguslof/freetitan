@@ -15,8 +15,12 @@ venv/
 *.crt
 .jointspace_credentials.json
 
-# Raw research assets (large, device-specific, vendor firmware)
-/assets/
+# Raw research assets (large, device-specific, vendor firmware).
+# The repository branding files are tracked.
+/assets/*
+!/assets/banner.svg
+!/assets/freetitan.svg
+!/assets/social-preview.png
 dist/
 *.pkg
 *.zip
@@ -50,3 +54,6 @@ ui/tv/dist/
 
 # The daemon uses modules from the proxy; vendor/ is not committed
 daemon/vendor/
+
+# MkDocs build output
+site/

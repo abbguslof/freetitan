@@ -369,7 +369,7 @@ def ui_dist(name: str, src: str, skip: bool):
                     )
         else:
             print(
-                f"warning: {name} UI not built (run tools/build_ui.sh); "
+                f"warning: {name} UI not built (run sh tools/build_ui.sh); "
                 "it will not be served"
             )
             return None, "missing"

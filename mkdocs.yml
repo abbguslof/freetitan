@@ -1,0 +1,90 @@
+site_name: FreeTitan
+site_description: A local home, phone remote, and Apple Home for a rooted Philips Titan OS TV.
+site_url: https://abbguslof.github.io/freetitan/
+repo_url: https://github.com/abbguslof/freetitan
+repo_name: abbguslof/freetitan
+edit_uri: edit/main/docs/
+
+docs_dir: docs
+site_dir: site
+exclude_docs: |
+  README.md
+  design/README.md
+  design/PROVENANCE.md
+
+theme:
+  name: material
+  logo: logo/freetitan.svg
+  favicon: logo/freetitan.svg
+  language: en
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - navigation.tracking
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+    - toc.follow
+  font:
+    text: Manrope
+    code: JetBrains Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: black
+      accent: blue
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: blue
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.tabbed:
+      alternate_style: true
+
+nav:
+  - Home: index.md
+  - Start here:
+      - Install: guides/install.md
+      - Customise FreeTitan: guides/customize.md
+      - Share your setup: guides/share.md
+      - FAQ: guides/faq.md
+      - Compatibility: COMPATIBILITY.md
+      - Recovery: guides/recovery.md
+      - Troubleshooting: guides/troubleshooting.md
+      - Dev setup: guides/dev-setup.md
+      - Testing: guides/testing.md
+  - Reference:
+      - Configuration: reference/configuration.md
+      - FreeTitan server: server.md
+      - Architecture: architecture.md
+      - Custom rootfs: custom-rootfs.md
+      - Titan OS control surfaces: reference/titan-os-control.md
+  - Project:
+      - Project: project.md
+      - Community: community.md
+      - Roadmap: roadmap.md
+      - Vision: vision.md
+      - Decisions:
+          - Decisions index: decisions/index.md
+          - Decision 0003: decisions/0003-preserve-stock-tv.md
+          - Decision 0007: decisions/0007-runtime-custom-rootfs.md
+          - Decision 0008: decisions/0008-share-sanitised-profiles.md

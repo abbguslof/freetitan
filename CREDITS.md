@@ -71,6 +71,10 @@ blocklists.
 - `design/home.png`, `design/setup.png`, `design/remote.png`, and
   `design/settings.png`: captured from FreeTitan. MIT.
 - `design/wallpapers/05.jpg`: generated for FreeTitan. MIT.
+- `assets/banner.svg`, `assets/freetitan.svg`, `assets/social-preview.png`,
+  and `docs/logo/freetitan.svg`: original FreeTitan branding art. MIT. The
+  social preview renders wording in the Outfit and Manrope fonts and the
+  system bold fallback.
 - `daemon/assets/fonts/`: Outfit and Manrope under the SIL Open Font License
   1.1. Licence texts ship beside the fonts.
 

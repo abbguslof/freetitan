@@ -1,0 +1,52 @@
+title: "[Show and tell] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share a theme, profile, catalog entry, or screenshot. Read [Share your setup](https://github.com/abbguslof/freetitan/blob/main/docs/guides/share.md) first. Never post `server.json`, access codes, pairing data, HomeKit codes, device identifiers, or vendor firmware.
+
+  - type: input
+    id: model
+    attributes:
+      label: TV model, chassis, and firmware
+      placeholder: 55PUS8000/12, TPA256E/TPN256E, TPA256E_V056.002.236.191
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: FreeTitan version
+      placeholder: 0.4.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What you made
+      description: A short description of the look or behaviour.
+    validations:
+      required: true
+
+  - type: textarea
+    id: files
+    attributes:
+      label: Profile, CSS, or catalog entry
+      description: Paste the sanitized JSON or code, or link a file. Include the licence and credit for any third-party work.
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Drag in a screenshot or short clip with no people, addresses, or private data.
+
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Sharing checklist
+      options:
+        - label: I removed secrets, access codes, tokens, device identifiers, and private addresses.
+          required: true
+        - label: I have the right to share the images and code, and I credited their source and licence.
+          required: true

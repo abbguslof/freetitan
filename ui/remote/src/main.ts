@@ -477,7 +477,7 @@ function connections(): HTMLElement {
   const cloud = document.createElement("input");
   cloud.type = "checkbox";
   cloud.checked = ui.privacy;
-  privacyRow.append(cloud, el("span", "", "Block TitanOS telemetry and cloud home"));
+  privacyRow.append(cloud, el("span", "", "Block TitanOS telemetry and ads"));
   det.append(privacyRow);
   if (ui.accessCode) det.append(el("p", "hint", "Access code: " + ui.accessCode));
 

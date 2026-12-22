@@ -48,7 +48,7 @@ type Options struct {
 	// Catalog is the TitanOS app catalog behind /api/launcher/apps; may be nil.
 	Catalog *titancat.Catalog
 	// DashboardDir, when set, is served at "/" and "/launcher" instead of the
-	// embedded Cactarium dashboard. FreeTitan uses this for its Cinema page so
+	// embedded Cactarium dashboard. FreeTitan uses this for its Home page so
 	// the Home hook and a normal browser both show the local design. The
 	// embedded Cactarium dashboard stays available at "/admin/" for pairing,
 	// MQTT and the full remote/telemetry tabs.
@@ -150,7 +150,7 @@ func New(o Options) *Server {
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	if s.dashboard != "" {
-		// FreeTitan: the Cinema page is the visible Home. The served index
+		// FreeTitan: the built home is the visible Home. The served index
 		// is built as a symlink to cinema.html; a source checkout uses the
 		// file directly. The Cactarium dashboard keeps its own /admin/ surface.
 		index := filepath.Join(s.dashboard, "index.html")
@@ -300,7 +300,7 @@ func noCache(h http.Handler) http.Handler {
 }
 
 // withCORS lets a page loaded from the TV's own file:// UI (Origin "null") and
-// loopback pages read the API. The FreeTitan Cinema page is normally served by
+// loopback pages read the API. The FreeTitan Home page is normally served by
 // this server, so it needs nothing; the allowance keeps the offline-launcher
 // fallback working and never opens the API to a non-loopback web origin.
 func withCORS(h http.Handler) http.Handler {

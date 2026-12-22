@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">FreeTitan</title>
+  <desc id="desc">FreeTitan: a local home, phone remote, and Apple Home for a rooted Philips Titan OS TV.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#05060a"/>
+      <stop offset="0.55" stop-color="#080b13"/>
+      <stop offset="1" stop-color="#0b1220"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.82" cy="0.18" r="0.55">
+      <stop offset="0" stop-color="#4f8dff" stop-opacity="0.34"/>
+      <stop offset="0.55" stop-color="#4f8dff" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#4f8dff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.08" cy="0.95" r="0.5">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1627"/>
+      <stop offset="0.6" stop-color="#0a101d"/>
+      <stop offset="1" stop-color="#070b14"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4f8dff"/>
+      <stop offset="1" stop-color="#7dd3fc"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <clipPath id="tvclip">
+      <rect x="724" y="168" width="404" height="232" rx="10"/>
+    </clipPath>
+    <clipPath id="phoneclip">
+      <rect x="1128" y="314" width="88" height="180" rx="10"/>
+    </clipPath>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#glowA)"/>
+  <rect width="1280" height="640" fill="url(#glowB)"/>
+
+  <!-- Brand mark and wordmark -->
+  <rect x="64" y="64" width="64" height="64" rx="17" fill="#0b1220" stroke="#26324a" stroke-width="2"/>
+  <circle cx="96" cy="96" r="17" fill="none" stroke="url(#accent)" stroke-width="5"/>
+  <circle cx="96" cy="96" r="6" fill="#7dd3fc"/>
+  <text x="148" y="109" fill="#f5f7fb" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="50" font-weight="700" letter-spacing="-1">FreeTitan</text>
+
+  <!-- Copy -->
+  <text x="64" y="206" fill="#f5f7fb" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="46" font-weight="700" letter-spacing="-1.2">Your TV, without the ad feed.</text>
+  <text x="64" y="258" fill="#9aa4b5" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="23">A local home, a phone remote, and Apple Home</text>
+  <text x="64" y="290" fill="#9aa4b5" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="23">for a rooted Philips Titan OS TV.</text>
+
+  <!-- Feature pills -->
+  <g font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="600">
+    <rect x="64" y="338" width="132" height="40" rx="20" fill="#0d1422" stroke="#26324a"/>
+    <text x="130" y="364" fill="#cfe0ff" text-anchor="middle">Local home</text>
+    <rect x="208" y="338" width="146" height="40" rx="20" fill="#0d1422" stroke="#26324a"/>
+    <text x="281" y="364" fill="#cfe0ff" text-anchor="middle">Phone remote</text>
+    <rect x="366" y="338" width="132" height="40" rx="20" fill="#0d1422" stroke="#26324a"/>
+    <text x="432" y="364" fill="#cfe0ff" text-anchor="middle">Apple Home</text>
+    <rect x="510" y="338" width="70" height="40" rx="20" fill="#0d1422" stroke="#26324a"/>
+    <text x="545" y="364" fill="#cfe0ff" text-anchor="middle">MIT</text>
+  </g>
+
+  <text x="64" y="584" fill="#6f7b90" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="17">github.com/abbguslof/freetitan</text>
+
+  <!-- TV -->
+  <ellipse cx="926" cy="438" rx="190" ry="20" fill="#000000" opacity="0.45" filter="url(#soft)"/>
+  <rect x="706" y="150" width="440" height="280" rx="18" fill="#0a0f1a" stroke="#2a3650" stroke-width="2"/>
+  <rect x="724" y="168" width="404" height="232" rx="10" fill="url(#screen)"/>
+  <g clip-path="url(#tvclip)">
+    <circle cx="1088" cy="196" r="120" fill="#4f8dff" opacity="0.12"/>
+    <circle cx="1098" cy="220" r="60" fill="#7dd3fc" opacity="0.08"/>
+    <text x="742" y="192" fill="#dfe7f5" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="0.6">FREETITAN</text>
+    <text x="1108" y="190" fill="#f5f7fb" font-family="Outfit, Manrope, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" text-anchor="end">21:04</text>
+    <text x="1108" y="202" fill="#7d8aa0" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="7" text-anchor="end">Sunday, November 29</text>
+
+    <text x="742" y="244" fill="#f5f7fb" font-family="Outfit, Manrope, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="-0.5">Living Room</text>
+    <text x="742" y="259" fill="#9aa4b5" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="8">Good afternoon · HDMI 1 · Volume 18</text>
+
+    <text x="742" y="302" fill="#7d8aa0" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="6.5" font-weight="700" letter-spacing="1.1">APPS</text>
+    <!-- App tiles -->
+    <g font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="600" fill="#e8eefb">
+      <rect x="742" y="310" width="72" height="32" rx="6" fill="#172033" stroke="#4f8dff" stroke-opacity="0.7"/>
+      <rect x="748" y="317" width="18" height="18" rx="4" fill="#e50914"/>
+      <text x="772" y="329">Netflix</text>
+      <rect x="822" y="310" width="72" height="32" rx="6" fill="#141b2b" stroke="#26324a"/>
+      <rect x="828" y="317" width="18" height="18" rx="4" fill="#ff3b30"/>
+      <text x="852" y="329">YouTube</text>
+      <rect x="902" y="310" width="72" height="32" rx="6" fill="#141b2b" stroke="#26324a"/>
+      <rect x="908" y="317" width="18" height="18" rx="4" fill="#00a8e1"/>
+      <text x="932" y="329">Prime</text>
+      <rect x="982" y="310" width="72" height="32" rx="6" fill="#141b2b" stroke="#26324a"/>
+      <rect x="988" y="317" width="18" height="18" rx="4" fill="#1f80e0"/>
+      <text x="1012" y="329">Disney+</text>
+      <rect x="1062" y="310" width="48" height="32" rx="6" fill="#141b2b" stroke="#26324a"/>
+      <rect x="1068" y="317" width="18" height="18" rx="4" fill="#4f8dff"/>
+    </g>
+
+    <text x="742" y="360" fill="#7d8aa0" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="6.5" font-weight="700" letter-spacing="1.1">INPUTS</text>
+    <g font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="600" fill="#e8eefb">
+      <rect x="742" y="368" width="58" height="24" rx="6" fill="#141b2b" stroke="#26324a"/>
+      <text x="771" y="383" text-anchor="middle">TV</text>
+      <rect x="808" y="368" width="58" height="24" rx="6" fill="#141b2b" stroke="#26324a"/>
+      <text x="837" y="383" text-anchor="middle">HDMI 1</text>
+      <rect x="874" y="368" width="58" height="24" rx="6" fill="#141b2b" stroke="#26324a"/>
+      <text x="903" y="383" text-anchor="middle">HDMI 2</text>
+      <rect x="940" y="368" width="58" height="24" rx="6" fill="#141b2b" stroke="#26324a"/>
+      <text x="969" y="383" text-anchor="middle">HDMI 3</text>
+    </g>
+
+    <rect x="862" y="352" width="128" height="0" fill="none"/>
+  </g>
+  <!-- TV stand -->
+  <path d="M880 430 L862 456 M972 430 L990 456" stroke="#2a3650" stroke-width="5" stroke-linecap="round"/>
+  <rect x="850" y="452" width="152" height="4" rx="2" fill="#22304a"/>
+
+  <!-- Phone remote -->
+  <rect x="1112" y="298" width="120" height="212" rx="24" fill="#0b1220" stroke="#2f3d58" stroke-width="2"/>
+  <rect x="1128" y="314" width="88" height="180" rx="10" fill="#070b14"/>
+  <g clip-path="url(#phoneclip)">
+    <text x="1172" y="336" text-anchor="middle" fill="#f5f7fb" font-family="Outfit, Manrope, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600">21:04</text>
+    <circle cx="1172" cy="382" r="24" fill="#111a2b" stroke="#2c3b57"/>
+    <path d="M1172 366 L1177 374 L1167 374 Z M1172 398 L1177 390 L1167 390 Z M1156 382 L1164 377 L1164 387 Z M1188 382 L1180 377 L1180 387 Z" fill="#9fb4d6"/>
+    <circle cx="1172" cy="382" r="6" fill="#4f8dff"/>
+    <rect x="1140" y="418" width="28" height="14" rx="7" fill="#141d2e" stroke="#2c3b57"/>
+    <rect x="1176" y="418" width="28" height="14" rx="7" fill="#141d2e" stroke="#2c3b57"/>
+    <rect x="1140" y="440" width="64" height="14" rx="7" fill="#141d2e" stroke="#2c3b57"/>
+    <rect x="1140" y="462" width="64" height="16" rx="8" fill="#1f3358" stroke="#4f8dff" stroke-opacity="0.7"/>
+    <text x="1172" y="473" text-anchor="middle" fill="#cfe0ff" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="7" font-weight="600">Home</text>
+  </g>
+  <rect x="1160" y="305" width="24" height="4" rx="2" fill="#22304a"/>
+</svg>

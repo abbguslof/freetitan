@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Add a MkDocs Material documentation site, a Pages workflow, and a strict
+  docs build with a new index, community page, FAQ, testing guide,
+  configuration reference, and customisation and sharing guides.
+- Add public-repo readiness files: a funding file, YAML issue forms, a full PR
+  template, a publication audit, an accessibility record, and a Discussions
+  setup guide.
+- Add FreeTitan branding art: a repository banner, logo, and social preview in
+  `assets/`.
+- Make the first-run app selection fill the Home and All apps views in the
+  chosen order. The wizard now lists only launchable apps.
+- Fix stale docs and labels: remove a personal TV name from the state page,
+  align the privacy wording with the telemetry-only block, and remove old
+  references to Cactarium paths, `design/variants`, and the unused `levels/`
+  path.
 - Add an optional NAM browser fallback for web app launches. The server tries
   the PHI hook first; when it cannot answer, the ARMHF `freetitan-nam` helper
   opens the URL through the TV's `libnam` `generic` shortcut. Build it with

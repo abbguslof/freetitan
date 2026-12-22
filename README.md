@@ -1,16 +1,17 @@
-<p align="center">
-  <img src="design/home.png" alt="FreeTitan home: a full-screen scene with the clock, weather, app logos, input row, and a remote-first dock" width="100%">
-</p>
+<div align="center">
+  <img src="assets/banner.svg" alt="FreeTitan: your TV, without the ad feed" width="100%" />
 
-<h1 align="center">FreeTitan</h1>
+  <h1>FreeTitan</h1>
 
-<p align="center"><strong>Your TV, without the ad feed. A local home, a phone remote, and Apple Home for a rooted Philips Titan OS TV.</strong></p>
+  <p><strong>A local home, phone remote, and Apple Home for a rooted Philips Titan OS TV.</strong></p>
 
-<p align="center">
-  <a href="https://github.com/abbguslof/freetitan/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/abbguslof/freetitan/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-yellow.svg"></a>
-  <a href="docs/server.md"><img alt="Server: FreeTitan" src="https://img.shields.io/badge/server-FreeTitan-3a7d44.svg"></a>
-</p>
+  [![CI](https://github.com/abbguslof/freetitan/actions/workflows/ci.yml/badge.svg)](https://github.com/abbguslof/freetitan/actions/workflows/ci.yml)
+  [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://abbguslof.github.io/freetitan/)
+  [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+  [![Release](https://img.shields.io/badge/release-0.4.0-brightgreen.svg)](CHANGELOG.md)
+  [![Tested on](https://img.shields.io/badge/tested%20on-55PUS8000%2F12%20%C2%B7%20TPN256E-orange.svg)](docs/COMPATIBILITY.md)
+  [![Discussions](https://img.shields.io/badge/discussions-open-blue.svg)](https://github.com/abbguslof/freetitan/discussions)
+</div>
 
 > [!WARNING]
 > **Root is required.** FreeTitan starts after the
@@ -22,50 +23,104 @@ picture, sound, Ambilight, DRM, and hardware decoder keep working. You get a
 calm local home, a real keyboard on every phone, Apple Home, and a TV that
 replaces the cloud home and stops sending telemetry and ad requests.
 
+## Start here
+
+| I want to... | Go to |
+| :--- | :--- |
+| Install FreeTitan after rooting the TV | [Install](docs/guides/install.md) |
+| Change the look, apps, backgrounds, and server settings | [Customise FreeTitan](docs/guides/customize.md) |
+| Share a theme, profile, or setup with others | [Share your setup](docs/guides/share.md) |
+| Ask a question or show your TV | [Discussions](https://github.com/abbguslof/freetitan/discussions) |
+| Report a bug or request a feature | [Issues](https://github.com/abbguslof/freetitan/issues/new/choose) |
+| Check whether my model is supported | [Compatibility](docs/COMPATIBILITY.md) |
+| See what works on hardware today | [State](STATE.md) |
+| Undo a change or return to stock | [Recovery](docs/guides/recovery.md) |
+| Read the searchable docs | [GitHub Pages](https://abbguslof.github.io/freetitan/) |
+| See release notes | [CHANGELOG.md](CHANGELOG.md) |
+
+## What this is
+
+FreeTitan is the product layer for a rooted Philips Titan OS TV. It builds a
+small custom rootfs from the stock userland, runs a Go server and three web
+apps on the TV, and connects your phone and Apple Home to the same local home.
+
+It is built for owners who want to control the screen in their living room,
+customise how it behaves, and share their setup with other owners.
+
+| This repo is | This repo is not |
+| :--- | :--- |
+| A local Home, phone remote, first-run wizard, HomeKit bridge, app catalog, and settings API for a rooted Titan OS TV. | A jailbreak or root path. The [toolkit](https://github.com/abbguslof/philips-titanos-tools) owns root, persistence, and recovery. |
+| A custom userspace layer: a chroot, writable data image, and boot hook on the stock kernel. | A DRM bypass. Certified apps keep the TV's own playback and protection path. |
+| A customisable launcher with editable source, CSS, catalog entries, wallpapers, and settings. | A vendor firmware mirror. FreeTitan ships no firmware or vendor files. |
+| A product that keeps the signed boot chain, kernel, tuner, HDMI, and Ambilight stack untouched. | A replacement kernel, bootloader, or full custom OS. |
+
 ## What you get
 
 | Benefit | What it means |
 | :--- | :--- |
-| **A home you own** | The TV opens on your scene, your clock and date, your weather, your apps, and your inputs. No cloud feed, no sponsored rows. |
+| **A home you own** | The TV opens on your scene, clock and date, optional weather, your apps, and your inputs. No cloud feed and no sponsored rows. |
 | **Your phone is the remote** | Open `/remote/` on iPhone, Android, or a laptop. D-pad, volume, power, apps, and a keyboard that types into any focused field on the TV. |
-| **Your pictures** | Upload your own backgrounds and show one, shuffle them, or rotate them every 15 seconds to a day. |
+| **Pictures and layout** | Upload your own backgrounds and show one, shuffle them, or rotate them every 15 seconds to a day. Pick an accent colour, clock format, and app set. |
 | **Apple Home** | Add the TV in the Home app. Power, volume, mute, TV, and HDMI inputs. |
-| **Your apps in one place** | Netflix, YouTube, Prime Video, Disney+, Jellyfin, Plex, Stremio, and Home Assistant, with the TV's own app logos. |
-| **A calm setup** | A short first-run wizard sets the name, colour, apps, sound, access code, privacy, and Home screen. |
+| **Your apps in one place** | Netflix, YouTube, Prime Video, Disney+, Jellyfin, Plex, Stremio, and Home Assistant, with the TV's own app logos and a catalog you can edit. |
+| **A calm setup** | A short first-run wizard sets the name, colour, apps, sound, access code, privacy, and Home screen. Every choice can be changed later. |
+| **A server you can reach** | The FreeTitan server on `:8088` exposes the local API, `/admin/` for pairing and deep controls, MQTT and Home Assistant, and a NAM browser fallback for web apps. |
 
 | | |
 | :---: | :---: |
 | ![Home](design/home.png) | ![First-run setup](design/setup.png) |
 | ![Phone remote](design/remote.png) | ![Settings and Apple Home](design/settings.png) |
 
-## Private, secure, fast, debloated
+## Customise it
+
+Open Settings on the TV or `/remote/` on your phone to change the accent,
+clock, backgrounds, connections, weather location, privacy block, and Home
+hook. The `server.json` profile stores those choices in one place.
+
+For deeper changes, edit the source in this repo:
+
+- `ui/tv`, `ui/remote`, and `ui/setup` hold the Vite and TypeScript web apps.
+- `ui/tv/src/style.css` holds the CSS variables for accent, glass, spacing, and
+  motion.
+- `daemon/lib/config/config.go` defines the config model and defaults.
+- `rootfs-overlay/etc/freetitan/catalog.json` defines the app tiles.
+- `rootfs-overlay/etc/freetitan/bind-mounts` overlays files from the custom
+  root onto stock paths.
+- `design/wallpapers/` holds the built-in home wallpaper.
+
+Read [Customise FreeTitan](docs/guides/customize.md) for every option and
+[Share your setup](docs/guides/share.md) for a safe profile file you can post
+in [Discussions](https://github.com/abbguslof/freetitan/discussions). Share
+screenshots, CSS, catalog entries, or a sanitised profile. Never share your
+TV's `server.json`, access code, pairing data, or device identifiers.
+
+## Private, secure, fast, and quiet
 
 - **Private.** The home runs on the TV. FreeTitan sends no usage data to a
   FreeTitan service. Your streaming logins stay with the apps. The first run
-  blocks TitanOS telemetry, ACR, and the known ad-bidding hosts by default;
+  blocks TitanOS telemetry, ACR, and the known ad-bidding hosts by default.
   `app.titanos.tv` stays reachable so stock NetTV sign-up and Wi-Fi setup keep
   working, and the Home hook keeps the cloud home off screen. The home's only
-  third-party call is the optional weather badge, and it is off until you set a
-  location. The phone remote looks up a city name at Open-Meteo when you ask it
-  to; the TV only receives the coordinates.
+  third-party call is the optional weather badge, and it stays off until you
+  set a location. The phone remote looks up a city name at Open-Meteo when you
+  ask it to; the TV only receives the coordinates.
 - **Secure.** The wizard sets an access code. The TV keeps a same-site session,
   and the phone enters the code once. The API refuses cross-origin writes, and
-  the firewall opens only the home and Apple Home ports.
+  the init opens only the home and Apple Home ports. The runtime config stays
+  at mode `0600`.
 - **Fast.** The home loads from the TV, not the cloud. The daemon is one 9 MB
   binary capped at 48 MiB, and the image is about 24 MB.
 - **Debloated.** FreeTitan replaces the cloud home with a local screen. The
   vendor apps, tuner, DRM, and picture pipeline stay.
 
-## What it is not
+## Limits
 
-- A jailbreak or root path. The toolkit owns that.
-- A DRM bypass. Netflix and other certified apps keep their stock path.
-- A replacement for the TV hardware. The panel, tuner, and decoder stay.
-- Tested on every model. The lab unit is a `55PUS8000/12`.
-- A full Unicode keyboard. The uinput keyboard types ASCII; accented
-  characters and emoji use the TV's own keyboard.
-- A weather service of its own. The optional badge reads Open-Meteo with the
-  location you enter, and nothing else leaves the TV for it.
+- The lab unit is a `55PUS8000/12`. Other models are untested.
+- The uinput keyboard types ASCII; accented characters and emoji use the TV's
+  own keyboard.
+- The optional weather badge reads Open-Meteo with the location you enter, and
+  nothing else leaves the TV for it.
+- Certified apps such as Netflix keep the TV's own playback and DRM path.
 
 ## Requirements
 
@@ -108,9 +163,10 @@ replaces the cloud home and stops sending telemetry and ad requests.
    - Home: `http://<TV_IP>:8088/`
    - Phone remote: `http://<TV_IP>:8088/remote/`. Enter the access code once.
    - Apple Home: use the code in Settings.
-   - Pairing, MQTT, and Home Assistant: `/admin/`.
+   - Pairing, MQTT, and deep controls: `http://<TV_IP>:8088/admin/`.
 
-The detailed guide is in [Install](docs/guides/install.md).
+The detailed guide is in [Install](docs/guides/install.md). The source tree and
+build options are in [Dev setup](docs/guides/dev-setup.md).
 
 ## Undo
 
@@ -128,34 +184,43 @@ The replacement mainboard is installed, set up, persistently rooted, and has
 FreeTitan 0.4.0 running on `TPN256E_V056.002.236.191`; its read-only backup is
 verified and the boot chain is stock. The original board is in the XBoot loop
 after a toolkit A/B test. Before that failure, the unit ran the custom rootfs,
-data image, persistence, and boot hook. Host tests cover the home, wizard,
+data image, persistence, and boot hook.
+
+On the replacement board the custom rootfs, read-write data image, server
+listener, telemetry block rules, and HTTP APIs are verified. First-run
+onboarding and Home hook install are done. The FreeTitan launcher rendered in
+the TV's browser, and its `ready` and `alive` heartbeat keeps `phi-hook.js`
+from bouncing back to TitanOS. Open checks cover the on-TV overlay, Wi-Fi
+setup, HomeKit pairing, and web launch. Host tests cover the Home, wizard,
 remote, access code, Home install, HomeKit bridge, integrations, backgrounds,
-telemetry block rules, keyboard injection selection, and server APIs. On the
-replacement board the custom rootfs, read-write data image, server listener,
-telemetry block rules, and HTTP APIs are verified. First-run onboarding and
-Home hook install are done. The FreeTitan launcher rendered in the TV's
-browser, and its `ready` and `alive` heartbeat now keeps `phi-hook.js` from
-bouncing back to TitanOS. Confirm the overlay on the TV, then check Wi-Fi setup,
-HomeKit pairing, and web launch. See the [roadmap](docs/roadmap.md) for the
-local-first direction and the work after this fix.
+telemetry block rules, keyboard injection selection, and server APIs.
 
 FreeTitan has not tested other models. A shared chassis name does not guarantee
 the same partition layout, policy, or signatures. See
-[Compatibility](docs/COMPATIBILITY.md).
+[Compatibility](docs/COMPATIBILITY.md) and [State](STATE.md) for the detailed
+record.
 
 ## Documentation
 
-- [Install](docs/guides/install.md)
-- [FreeTitan server](docs/server.md)
-- [Architecture](docs/architecture.md)
-- [Custom rootfs](docs/custom-rootfs.md)
-- [Compatibility](docs/COMPATIBILITY.md)
-- [Recovery](docs/guides/recovery.md)
-- [Troubleshooting](docs/guides/troubleshooting.md)
-- [Dev setup](docs/guides/dev-setup.md)
-- [Titan OS control surfaces](docs/reference/titan-os-control.md)
-- [State](docs/STATE.md) and [roadmap](docs/roadmap.md)
-- [Documentation index](docs/README.md)
+| Read this | Why |
+| :--- | :--- |
+| [Documentation index](docs/index.md) | The full map with status labels. |
+| [Install](docs/guides/install.md) | Root with the toolkit, build, deploy, and first boot. |
+| [Customise FreeTitan](docs/guides/customize.md) | Home options, source edits, catalog entries, and custom launchers. |
+| [Share your setup](docs/guides/share.md) | A sanitised profile format and community posting guide. |
+| [Configuration reference](docs/reference/configuration.md) | Config fields, catalog entries, runtime paths, and API routes. |
+| [FreeTitan server](docs/server.md) | The daemon, PHI bridge, NAM fallback, MQTT, and security model. |
+| [Architecture](docs/architecture.md) | Stock layers, the chroot, and the repository map. |
+| [Custom rootfs](docs/custom-rootfs.md) | Image layout, data image, bind mounts, and recovery. |
+| [Compatibility](docs/COMPATIBILITY.md) | Tested models, chassis, firmware, and scope. |
+| [Recovery](docs/guides/recovery.md) | Kill switch, hook backups, and return to stock. |
+| [Troubleshooting](docs/guides/troubleshooting.md) | Page, server, hook, and deploy failures. |
+| [Dev setup](docs/guides/dev-setup.md) | Building and testing on a workstation. |
+| [Testing](docs/guides/testing.md) | Host checks and the hardware matrix. |
+| [Titan OS control surfaces](docs/reference/titan-os-control.md) | Reported JointSpace, MQTT, DIAL, Ambilight, and NAM limits. |
+| [State](STATE.md), [roadmap](docs/roadmap.md), and [vision](docs/vision.md) | What works today and what comes next. |
+| [Community](docs/community.md) | Discussions, issues, show and tell, and support boundaries. |
+| [Decisions](docs/decisions/index.md) | The architecture records behind the design. |
 
 ## Tests
 
@@ -163,12 +228,26 @@ the same partition layout, policy, or signatures. See
 python3 -m unittest discover tests
 (cd daemon && go test ./...)
 (cd ui/tv && npm ci && npm run typecheck && npm run build)
+python3 tests/check_docs_links.py
+python3 -m pip install -r requirements-docs.txt
+mkdocs build --strict
 ```
 
 The suite covers the rootfs build, USB bundle, boot hook, web apps, server
-contract, access code, Home install, integrations, path safety, and the TV
-shell client. Hardware steps live in [State](docs/STATE.md); the host tests do
+contract, access code, Home install, integrations, path safety, docs, and the
+TV shell client. Hardware steps live in [State](STATE.md); the host tests do
 not emulate the TV.
+
+## Contributing and security
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) for dev setup, tests, redaction rules, and the PR checklist.
+- [Discussions](https://github.com/abbguslof/freetitan/discussions) for questions, show and tell, and ideas.
+- [Issues](https://github.com/abbguslof/freetitan/issues/new/choose) for reproducible bugs, hardware reports, and feature requests.
+- [SECURITY.md](SECURITY.md) for the threat model, disclosure, and what not to report publicly.
+- [ACCESSIBILITY.md](ACCESSIBILITY.md) for the UI and docs scope, known gaps, and reporting.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for the community rules.
+- [docs/decisions](docs/decisions/index.md) for the architecture decisions behind the repo.
+- [PUBLICATION_AUDIT.md](PUBLICATION_AUDIT.md) for the public-release checks and owner settings checklist.
 
 ## Credits
 
@@ -193,14 +272,18 @@ not emulate the TV.
 
 See [CREDITS.md](CREDITS.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-## Security
-
-FreeTitan runs as root on the TV, serves the LAN, and changes the boot hook.
-The first-run wizard sets an access code. Set a stronger code in Settings if the
-LAN is not trusted, and do not port-forward the server. See
-[SECURITY.md](SECURITY.md).
-
 ## License
 
 MIT. Cactarium, Glasshouse, and brutella/hap keep their own licences. Vendor
 firmware stays out of this repository.
+
+This project is independent work and is not affiliated with or endorsed by
+Philips, TP Vision, Novatek, or WhaleTV. Trademarks remain the property of
+their owners.
+
+## Keywords
+
+FreeTitan, Philips Titan OS, rooted Philips TV, Titan OS custom launcher, local
+home screen, phone remote, Apple Home, HomeKit, debloat, telemetry block,
+Novatek NT72690, TPA256E, TPN256E, 55PUS8000/12, right to repair, custom TV
+launcher, config sharing, community themes.

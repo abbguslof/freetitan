@@ -35,7 +35,9 @@ Prerequisites on the workstation:
 
 - Python 3.9+
 - Go 1.22+ to build the FreeTitan daemon
+- Node 20+ with npm to build the web apps
 - `mksquashfs`, `mkfs.ext4`, `gzip`
+- Optional: `arm-linux-gnueabihf-gcc` for the NAM browser fallback
 
 ```sh
 python3 tools/build_custom_rootfs.py --check
@@ -44,8 +46,11 @@ python3 tools/build_usb_deploy.py
 ```
 
 The build outputs `dist/custom-rootfs/` and
-`dist/freetitan-usb/freetitan-deploy/`. Use `--skip-server` for the static
-fallback, or `--server-binary` for a prebuilt ARM binary.
+`dist/freetitan-usb/freetitan-deploy/`. The build runs `npm ci` and
+`npm run build` for a web app when its `dist/` directory is missing. Use
+`--skip-server` for the static fallback, `--server-binary` for a prebuilt ARM
+binary, `--skip-ui` to omit the web apps, or `--tv-ui <path>` to build a
+different home source. See [Dev setup](dev-setup.md) for all options.
 
 ## 4. Install from USB
 
@@ -78,8 +83,8 @@ cat /mtd_rwarea/apdat/freetitan-dashboard-url
 
 `check` reports `listener: listening` and `server: present`. Open
 `http://<TV_IP>:8088/` for the home, `/setup/` for the wizard, `/remote/` for
-the phone remote, and `/admin/` for
-pairing and settings.
+the phone remote, and `/admin/` for pairing and deep controls. To change the
+look or edit the source, read [Customise FreeTitan](customize.md).
 
 The setup wizard can install the Home hook and restart the TV. To do it from a
 workstation instead:

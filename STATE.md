@@ -1,6 +1,6 @@
 # State
 
-Updated: 2026-12-15. Lab unit: `55PUS8000/12`, chassis `TPA256E`/`TPN256E`,
+Updated: 2026-12-22 for docs. Last hardware run: 2026-12-15. Lab unit: `55PUS8000/12`, chassis `TPA256E`/`TPN256E`,
 original firmware `TPA256E_V056.002.236.191`.
 
 The original board is in the XBoot loop after a toolkit A/B test; recovery
@@ -33,7 +33,7 @@ This page records the FreeTitan layer.
   OUTPUT rules are installed; the old whole-`titanos.tv` rules are removed.
   `app.titanos.tv` resolves so stock NetTV sign-on can work.
 - Firewall: IPv4 INPUT accepts 8088, 51826, 2222, and 2323. The first-run
-  wizard is complete (`gurrastv`, access code set) and the Home hook is
+  wizard is complete (TV name and access code set) and the Home hook is
   installed and mounted over the native PHI page.
 - Fixes from the first setup run: setup buttons and checkboxes activate from
   the TV remote; the TV's own browser is trusted over loopback (so the Home
@@ -48,8 +48,8 @@ This page records the FreeTitan layer.
   `ready` and 2 second `alive` heartbeat that `phi-hook.js` needs; a TV-browser
   iframe test received `ready` and two `alive` messages. This fixes the 3.5
   second timeout that bounced Home back to the TitanOS dashboard.
-- Local direction and the next phases are in [roadmap](roadmap.md) and
-  [vision](vision.md).
+- Local direction and the next phases are in [roadmap](docs/roadmap.md) and
+  [vision](docs/vision.md).
 - Hardware fixes verified here:
   - the hook uses the toolkit's BusyBox `losetup` so `data.img` is writable;
   - the stock `iptables`/`ip6tables` binaries are copied into the data bin so
@@ -64,11 +64,11 @@ This page records the FreeTitan layer.
 
 | Area | State | Evidence |
 | :--- | :--- | :--- |
-| Custom rootfs | Chroot runs as `uid=0` from `/tmp/freetitan-root`. | [Custom rootfs](custom-rootfs.md) |
-| Writable data | 64 MiB ext4 image over `/etc`, `/var`, `/home`, `/root`, `/opt`, `/usr/local`; writes survive a reboot. | [Custom rootfs](custom-rootfs.md) |
-| Custom init | `freetitan-init check` reports the listener and server state. | [Custom rootfs](custom-rootfs.md) |
-| Stock UI | The stock `com.tpv.opera` app continues to run. | [Custom rootfs](custom-rootfs.md) |
-| Boot chain | No writes to eMMC boot areas, XBoot, ATF, kernel, or NFSB images. | [Architecture](architecture.md) |
+| Custom rootfs | Chroot runs as `uid=0` from `/tmp/freetitan-root`. | [Custom rootfs](docs/custom-rootfs.md) |
+| Writable data | 64 MiB ext4 image over `/etc`, `/var`, `/home`, `/root`, `/opt`, `/usr/local`; writes survive a reboot. | [Custom rootfs](docs/custom-rootfs.md) |
+| Custom init | `freetitan-init check` reports the listener and server state. | [Custom rootfs](docs/custom-rootfs.md) |
+| Stock UI | The stock `com.tpv.opera` app continues to run. | [Custom rootfs](docs/custom-rootfs.md) |
+| Boot chain | No writes to eMMC boot areas, XBoot, ATF, kernel, or NFSB images. | [Architecture](docs/architecture.md) |
 
 ## Built and host-tested
 
@@ -105,7 +105,7 @@ This page records the FreeTitan layer.
 
 External control-surface reports cover `55PML9019/12` (`TPN248E`) and
 `77OLED759/12`. They are not root reports and were not reproduced here. See
-[Titan OS control surfaces](reference/titan-os-control.md) and the toolkit
+[Titan OS control surfaces](docs/reference/titan-os-control.md) and the toolkit
 research note.
 
 ## Recovery
@@ -114,4 +114,4 @@ research note.
 - Hook backups: `customer_env.sh.bak-before-custom-rootfs-*`.
 - The toolkit's USB autoroot stick remains the first-class recovery path.
 
-See [recovery](guides/recovery.md).
+See [recovery](docs/guides/recovery.md).

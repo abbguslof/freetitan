@@ -36,6 +36,7 @@ class TestSetupUI(unittest.TestCase):
         main = (UI / "src" / "main.ts").read_text(encoding="utf-8")
         self.assertIn('focusables[focusIndex]?.click()', main)
         self.assertIn('input.dataset.nav = "1"', main)
+        self.assertIn("appChoices", main)
 
 
 if __name__ == "__main__":

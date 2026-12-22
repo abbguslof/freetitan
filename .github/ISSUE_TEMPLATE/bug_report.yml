@@ -1,0 +1,105 @@
+name: Bug report
+description: Report a reproducible problem in FreeTitan.
+title: "[bug] <area>: <symptom>"
+labels: bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read the [contributing rules](https://github.com/abbguslof/freetitan/blob/main/CONTRIBUTING.md) and the [security policy](https://github.com/abbguslof/freetitan/blob/main/SECURITY.md) before you post.
+
+        Use this form for a reproducible bug in the Home, phone remote, wizard, server, install, or docs. For setup questions or theme sharing, use Discussions. For a security issue, use the private advisory link.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - TV Home
+        - Phone remote
+        - Setup wizard
+        - Server or API
+        - Admin page
+        - Install, build, or deploy
+        - Home hook or app launch
+        - Integrations, MQTT, or HomeKit
+        - Docs or community files
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: FreeTitan version or commit
+      description: The version from TV Settings, or `git rev-parse --short HEAD`.
+      placeholder: 0.4.0
+    validations:
+      required: true
+
+  - type: input
+    id: model
+    attributes:
+      label: TV model, chassis, and firmware
+      description: Use the full strings. Write "unknown" if you cannot confirm one.
+      placeholder: 55PUS8000/12, TPA256E/TPN256E, TPA256E_V056.002.236.191
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: Install path
+      options:
+        - USB
+        - Network deploy
+        - Upgraded from an earlier FreeTitan
+        - Custom build from source
+        - Not installed yet
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact steps or commands that trigger the problem.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include the error, visible result, and relevant log lines.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Paste relevant lines from `freetitan-init check`, `server.log`, `boot.log`, or the installer. Remove secrets and identifiers before posting.
+
+  - type: textarea
+    id: recovery
+    attributes:
+      label: Recovery and rollback
+      description: Did the kill switch, hook backup, or stock Home restore work?
+
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Redaction and safety
+      options:
+        - label: I removed serials, MACs, SSIDs, IPs, access codes, tokens, pairing credentials, HomeKit codes, and vendor firmware.
+          required: true
+        - label: I did not attach a raw capture, full device dump, or `server.json`.
+          required: true

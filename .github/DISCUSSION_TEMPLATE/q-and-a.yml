@@ -1,0 +1,35 @@
+title: "[Q&A] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ask a setup or usage question. Read the [FAQ](https://github.com/abbguslof/freetitan/blob/main/docs/guides/faq.md) and [Troubleshooting](https://github.com/abbguslof/freetitan/blob/main/docs/guides/troubleshooting.md) first. Remove secrets, device identifiers, and vendor firmware before posting logs.
+
+  - type: input
+    id: model
+    attributes:
+      label: TV model, chassis, firmware, and FreeTitan version
+      placeholder: 55PUS8000/12, TPA256E/TPN256E, V056.002.236.191, 0.4.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations:
+      required: true
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: What you tried
+      description: Settings, commands, logs, or docs you checked.
+
+  - type: checkboxes
+    id: redaction
+    attributes:
+      label: Redaction
+      options:
+        - label: I removed access codes, tokens, pairing data, serials, MACs, SSIDs, and private addresses.
+          required: true

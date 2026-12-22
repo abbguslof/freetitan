@@ -41,10 +41,16 @@ The macOS project is MIT licensed. The UC integration has no license file.
 FreeTitan records their findings and does not copy their code, credentials,
 certificates, or blocklists.
 
-## Fonts
+## Fonts and branding
 
-The server's admin dashboard bundles Outfit and Manrope under the SIL Open Font
-License 1.1. The licence texts are in `daemon/assets/fonts/`.
+The server's admin dashboard and the web apps bundle Outfit and Manrope under
+the SIL Open Font License 1.1. The licence texts are in `daemon/assets/fonts/`.
+The repository banner and social preview use those fonts as rendered artwork;
+the social preview also uses a system bold fallback for its headline. The
+FreeTitan logo, banner, and social preview are original work under the repo's
+MIT licence. The product screenshots show the TV's stock app logos, which are
+read from the owner's firmware at build time and are trademarks of their
+owners.
 
 ## Vendor firmware
 

@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 
-// The catalog-driven Cinema v2 preview, served under /tv/ by the daemon.
+// The catalog-driven FreeTitan Home, built into the dashboard root at /.
 export default defineConfig({
   base: "/",
   build: {

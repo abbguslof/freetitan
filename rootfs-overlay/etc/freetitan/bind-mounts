@@ -5,5 +5,5 @@
 # The stock boot hook applies these after mounting the custom root and the
 # writable data image, but before starting the custom init.
 #
-# Example (uncomment and adjust after confirming the stock target):
-# /etc/freetitan/dashboard/cinema.html:/mtd_apexe/board/com.tpv.opera/browser_dir/pages/offlinelauncher/index.html
+# Example (uncomment and adjust after confirming the stock target and backup):
+# /etc/freetitan/dashboard/index.html:/mtd_apexe/board/com.tpv.opera/browser_dir/pages/offlinelauncher/index.html

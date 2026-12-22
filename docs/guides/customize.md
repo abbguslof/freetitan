@@ -1,0 +1,288 @@
+# Customise FreeTitan
+
+FreeTitan keeps the look and behaviour in a small settings profile and the
+source of the web apps, server, and overlay in this repository. You can change
+the daily experience on the TV or phone, edit a file, or rebuild with your own
+markup and styles.
+
+## Where each surface lives
+
+| Surface | Address or path | Edit it with |
+| :--- | :--- | :--- |
+| TV Home | `http://<TV_IP>:8088/` | TV Settings overlay, phone remote, or `ui/tv` |
+| Phone remote | `http://<TV_IP>:8088/remote/` | `ui/remote` |
+| First-run wizard | `http://<TV_IP>:8088/setup/` | `ui/setup`; reopen to change the profile |
+| Admin page | `http://<TV_IP>:8088/admin/` | Embedded page in `daemon/assets/` |
+| Settings API | `/api/settings` | Web apps or `curl` |
+| App catalog | `/etc/freetitan/catalog.json` | Seed in `rootfs-overlay/etc/freetitan/catalog.json` |
+| Runtime config | `/var/lib/freetitan/server.json` | First run, settings API, or a deliberate hand edit |
+| Wallpapers | `/var/lib/freetitan/var/home-backgrounds/` | Phone remote upload or the build |
+| Home hook | `/swdl/UI/page/` | TV Settings or `tools/install_home_hook.py` |
+
+## Change the daily experience
+
+Open **Settings** on the TV home, or open `/remote/` on a phone.
+
+### Colour and clock
+
+The accent colour tints the focus ring, highlights, and the glow behind Home.
+The TV and wizard offer eight presets: blue, coral, amber, teal, violet, pink,
+lime, and white. The settings API accepts any `#rrggbb` value.
+
+The clock supports 24-hour and 12-hour formats. The date supports `long`,
+`short`, `iso`, `dd/mm/yyyy`, and `mm/dd/yyyy`. Change both in TV Settings,
+under **Clock**.
+
+### Backgrounds
+
+The Home background has four modes:
+
+| Mode | Behaviour |
+| :--- | :--- |
+| `builtin` | The built-in wallpaper at `design/wallpapers/05.jpg`. |
+| `static` | One uploaded picture. |
+| `random` | A random uploaded picture on each interval. |
+| `order` | Uploaded pictures in the order you set on the phone remote. |
+
+Rotation intervals are 15 seconds, 30 seconds, 1 minute, 3 minutes, 5 minutes,
+30 minutes, and 1 day. Upload pictures on the phone remote under
+**Background**. The browser resizes a picture to fit 1920 by 1080 and sends a
+JPEG or PNG up to 8 MB. The server checks the dimensions again and stores the
+file under `/var/lib/freetitan/var/home-backgrounds/` with a content-hash name.
+
+To replace the built-in wallpaper in a custom build, put a new `05.jpg` in
+`design/wallpapers/` and rebuild the rootfs. The build stages only the
+`wallpapers/` directory from `design/`.
+
+### Apps and connections
+
+The app tiles come from `/etc/freetitan/catalog.json` plus the four web
+integrations in the settings profile. In the wizard, use **Choose your apps**
+to pick the launchable apps for the Home and All apps views. Open `/setup/`
+again later to change the selection.
+
+On the phone remote, open **Connections** to set URLs for Jellyfin, Plex,
+Stremio, and Home Assistant. A connection needs an `http://` or `https://`
+URL with a host to become active. The server adds one web tile per active
+connection to `/api/catalog`.
+
+Native apps such as Netflix, YouTube, Prime Video, and Disney+ launch through
+the PHI bridge and keep the TV's own playback path. The build copies their
+logos from the TV firmware when it finds the offline-launcher directory. If
+the logos are missing, the home falls back to letter marks.
+
+### Weather
+
+The weather badge is optional. Search for a city in the phone remote under
+**Weather**, or enter decimal coordinates. The phone browser calls the
+Open-Meteo geocoder, then the TV fetches the forecast for those coordinates.
+Leave the location empty to hide the badge.
+
+### Privacy, Home hook, and Apple Home
+
+- **Privacy.** The first-run wizard enables the telemetry, ACR, and ad-host
+  block. TV Settings and the phone remote can turn the block on or off. The
+  block keeps `app.titanos.tv` reachable so NetTV sign-up and Wi-Fi setup work.
+- **Home screen.** The wizard can install the Home hook in one click. TV
+  Settings can restore the stock Home or install the hook again. A restart
+  applies the change.
+- **Apple Home.** The setup code appears in TV Settings, the wizard, and the
+  phone remote. You can turn the bridge off in `server.json` if you do not use
+  HomeKit.
+
+### Admin page
+
+The `/admin/` page is the server dashboard derived from Cactarium and
+Glasshouse. It carries the deeper controls that do not fit the TV overlay:
+
+| Tab | Use it for |
+| :--- | :--- |
+| Control | Remote keys, panel power, input switching, volume, playback, and picture presets. |
+| Metrics | CPU, memory, process, and network telemetry from the TV. |
+| Apps | Launch entries from the TitanOS catalog and the app row configuration. |
+| Home | Home hook switch, telemetry block, weather coordinates, and the embedded launcher settings. |
+| Picture, Audio, Game, Ambilight | TV controls exposed through the PHI bridge and JointSpace. |
+| System | TV name, timers, HDMI-CEC, and system information. |
+| MQTT | Broker connection and Home Assistant discovery. |
+| Server | JointSpace pairing, device id, and the access token. |
+
+The FreeTitan Home at `/` reads the profile settings described above. The
+Home tab on `/admin/` belongs to the Glasshouse-derived embedded launcher; use
+TV Settings or the phone remote to change the FreeTitan Home.
+
+## Edit the source
+
+### Web apps
+
+The three apps are plain Vite and TypeScript projects. Each has `npm run
+typecheck` and `npm run build`.
+
+| App | Entry point | Notes |
+| :--- | :--- | :--- |
+| `ui/tv` | `src/main.ts` | Renders Home, the overlays, the idle screen, and the remote key grid. |
+| `ui/remote` | `src/main.ts` | Renders the remote, keyboard, connections, weather, and backgrounds. |
+| `ui/setup` | `src/main.ts` | Renders the five-step first-run wizard. |
+
+`ui/tv/src/style.css` defines the visual tokens at the top of the file:
+
+```css
+:root {
+  --accent: #4f8dff;
+  --accent-soft: rgba(79, 141, 255, 0.2);
+  --accent-glow: rgba(79, 141, 255, 0.4);
+  --bg: #05060a;
+  --ink: #f5f7fb;
+  --muted: #9aa4b5;
+  --glass: rgba(255, 255, 255, 0.06);
+  --line: rgba(255, 255, 255, 0.1);
+}
+```
+
+Change the radii, spacing, type scale, or background gradients there. Keep
+the `data-focus` attributes and the focus grid in `main.ts` if you want the TV
+remote to keep working.
+
+The server serves the built `dist/` directories from `/`, `/setup/`, and
+`/remote/`. Build them with `sh tools/build_ui.sh` or let
+`tools/build_custom_rootfs.py` run `npm ci` and `npm run build` when a `dist/`
+directory is missing.
+
+### Server config model
+
+`daemon/lib/config/config.go` defines every setting and default. The profile
+block holds the daily customisation:
+
+```json
+{
+  "profile": {
+    "onboarded": true,
+    "hostname": "living-room",
+    "accent": "#4f8dff",
+    "theme": "cinema",
+    "audio": "auto",
+    "apps": ["netflix", "youtube"],
+    "time_format": "24h",
+    "date_format": "long",
+    "background": {
+      "mode": "order",
+      "pictures": [],
+      "interval": 300
+    }
+  }
+}
+```
+
+The full field list is in the
+[configuration reference](../reference/configuration.md). The runtime copy
+lives at `/var/lib/freetitan/server.json` with mode `0600`. The image seeds it
+once and never overwrites it, so a rebuild keeps your settings.
+
+### App catalog
+
+`rootfs-overlay/etc/freetitan/catalog.json` is the seed catalog. Each entry
+names a tile:
+
+```json
+{
+  "id": "netflix",
+  "label": "Netflix",
+  "kind": "native",
+  "target": "Netflix",
+  "rows": ["apps"],
+  "order": 30,
+  "icon": "/icons/netflix.png"
+}
+```
+
+- `kind: native` launches an installed TV app by its TitanOS target name.
+- `kind: web` opens a URL in the TV browser.
+- `kind: action` runs a UI or server action such as `inputs`, `settings`, or
+  `ambilight`.
+- `order` sets the tile position; ties sort by `id`.
+- `hidden` keeps an entry in the catalog but out of normal rows.
+
+The seed file is copied to `/etc/freetitan/catalog.json` on first boot. To
+change a catalog on a running TV, edit the file inside the chroot and restart
+the server:
+
+```sh
+chroot /tmp/freetitan-root /bin/sh
+vi /etc/freetitan/catalog.json
+/etc/freetitan/freetitan-init stop
+/etc/freetitan/freetitan-init start
+```
+
+A malformed catalog is logged and ignored, so the TV keeps its controls. Check
+the result in `/var/log/freetitan/server.log`.
+
+### Bind mounts
+
+`rootfs-overlay/etc/freetitan/bind-mounts` maps a file from the custom root
+onto a path in the stock root:
+
+```text
+<source-inside-custom-root>:<target-in-stock-root>
+```
+
+Blank lines and `#` comments are ignored. The hook checks that both paths
+exist and skips a line otherwise. Use this to replace a stock page or config
+without touching the signed NFSB image. Back up the stock target and keep the
+USB recovery stick before you enable a line.
+
+### Fonts and art
+
+The web apps load Outfit and Manrope from `daemon/assets/fonts/`. Both ship
+under the SIL Open Font License with their licence files beside them. The
+screenshots and built-in wallpaper live in `design/`. The repository banner,
+logo, and social preview live in `assets/`. See
+[design/PROVENANCE.md](https://github.com/abbguslof/freetitan/blob/main/design/PROVENANCE.md).
+
+## Build and deploy a variant
+
+1. Edit the files you want to change.
+2. Run the checks:
+
+   ```sh
+   sh tools/build_ui.sh
+   python3 -m unittest discover tests
+   python3 tests/check_docs_links.py
+   ```
+
+3. Build and deploy:
+
+   ```sh
+   python3 tools/build_custom_rootfs.py --check
+   python3 tools/build_custom_rootfs.py
+   python3 tools/build_usb_deploy.py
+   ```
+
+The build writes a new `dashboard.version` with the build timestamp. The boot
+hook reseeds the dashboard from the image when that value changes, while the
+data image keeps `/var/lib/freetitan/server.json` and your uploads.
+
+To use a different home source without editing this repo, pass `--tv-ui
+<path>` to `tools/build_custom_rootfs.py`. The path needs a Vite project or a
+prebuilt `dist/index.html`.
+
+## Replace the home with your own launcher
+
+FreeTitan is one launcher on Titan OS. If you want to write a different one,
+you have two paths:
+
+- **Fork the FreeTitan home.** Keep the server, Home hook, and API, then
+  replace `ui/tv` with your own markup and styling. The PHI hook contract and
+  the ready/alive heartbeat are in `ui/tv/src/main.ts` and
+  `daemon/assets/phi-hook.js`.
+- **Use the toolkit's WPE path.** The
+  [Make your own launcher](https://github.com/abbguslof/philips-titanos-tools/blob/main/docs/guides/custom-launcher.md)
+  guide in the toolkit covers `titan-render`, its page messages, background
+  video, and TV settings. That path uses a full WPE WebKit runtime instead of
+  the stock browser.
+
+Both paths keep the stock tuner, HDMI, DRM, and media stack. Test a new page
+in a desktop browser first and keep the USB autoroot stick nearby.
+
+## Share what you make
+
+To share a theme, profile, or catalog entry, follow
+[Share your setup](share.md). Keep secrets out of any file you post.

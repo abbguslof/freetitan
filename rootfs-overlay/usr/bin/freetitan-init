@@ -6,7 +6,7 @@
 # custom root and calls `freetitan-init boot`.
 #
 # The local server is the Cactarium engine (Cactarium-derived, first-party daemon) with
-# FreeTitan's Cinema page served at / and the Cactarium dashboard at /admin/.
+# FreeTitan Home served at / and the Cactarium dashboard at /admin/.
 # If the server binary is missing it falls back to the static BusyBox httpd, so
 # the page still appears without the API.
 

@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 
-// Served under /setup/ by the FreeTitan daemon, alongside the Cinema page.
+// Served under /setup/ by the FreeTitan daemon, alongside Home at /.
 export default defineConfig({
   base: "/setup/",
   build: {

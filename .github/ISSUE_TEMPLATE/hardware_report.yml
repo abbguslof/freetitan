@@ -1,0 +1,91 @@
+name: Hardware report
+description: Report what worked and what failed on another TV, firmware, or board.
+title: "[hardware] <model> / <firmware>"
+labels: hardware
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read the [contributing rules](https://github.com/abbguslof/freetitan/blob/main/CONTRIBUTING.md) and the [security policy](https://github.com/abbguslof/freetitan/blob/main/SECURITY.md) before you post.
+
+        Report FreeTitan results here. Send root, persistence, recovery, and firmware findings to the [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools). Use read-only probes on a unit you do not own or cannot restore. Remove serials, MACs, SSIDs, IPs, access codes, tokens, pairing data, and vendor firmware.
+
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      description: The full model string.
+      placeholder: 55PUS8000/12
+    validations:
+      required: true
+
+  - type: input
+    id: chassis
+    attributes:
+      label: Chassis and mainboard
+      description: Use the service menu, firmware string, or label. Write "unknown" if you cannot confirm it.
+      placeholder: TPA256E / TPN256E, 715GD542
+    validations:
+      required: true
+
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware
+      description: The full version string.
+      placeholder: TPA256E_V056.002.236.191
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: FreeTitan version or commit
+      placeholder: 0.4.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: worked
+    attributes:
+      label: What worked
+      description: Paths and commands that produced the expected result. Include the exact output where it matters.
+      placeholder: |
+        - Custom rootfs and data image: ...
+        - Home hook: ...
+        - HomeKit pairing: ...
+        - App launch: ...
+
+  - type: textarea
+    id: failed
+    attributes:
+      label: What failed or stayed untested
+      description: The exact failure or the checks you did not run. Mark untested paths as untested.
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Redacted logs, command output, or links. Keep it small.
+
+  - type: textarea
+    id: recovery
+    attributes:
+      label: Recovery path
+      description: How did you recover? Include the kill switch, hook backup, or USB path.
+
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety and redaction
+      options:
+        - label: I own this TV or have the owner's permission.
+          required: true
+        - label: I used read-only probes, or I had a recovery path for any write.
+          required: true
+        - label: I removed serials, MACs, SSIDs, IPs, access codes, tokens, pairing credentials, and vendor firmware.
+          required: true
+        - label: I did not attach a raw packet capture, full device dump, or vendor firmware.
+          required: true

@@ -23,6 +23,14 @@ touch /mtd_rwarea/apdat/no_custom_rootfs
 
 The custom rootfs stays off until you remove the file.
 
+## Home shows my old customisation after a rebuild
+
+The boot hook replaces the dashboard copy only when `dashboard.version`
+changes. A new build writes a fresh version with the build timestamp. If the
+TV still shows an old page, check the seed step in
+`/var/log/freetitan/boot.log`, confirm `/etc/freetitan/dashboard/index.html`
+matches the image, and cold boot after the deploy.
+
 ## `freetitan-init check` says `listener: not-running`
 
 Check the server log and the seeded files:
@@ -49,14 +57,14 @@ server after upgrading, and check that `app.titanos.tv` resolves on the TV.
 
 `phi-hook.js` expects the launcher iframe to send `ready` and an `alive`
 message every 2 seconds. The FreeTitan dashboard now sends both. Rebuild the UI
-with `tools/build_ui.sh` and deploy the updated rootfs. Check the browser
+with `sh tools/build_ui.sh` and deploy the updated rootfs. Check the browser
 console if the overlay still drops; a missing heartbeat makes the hook fall
 back after 3.5 seconds.
 
 ## Setup buttons do nothing with the TV remote
 
 The setup wizard binds the remote's arrow keys, Enter/OK, and Back to the
-focused button and checkbox. Rebuild the UI with `tools/build_ui.sh` and deploy
+focused button and checkbox. Rebuild the UI with `sh tools/build_ui.sh` and deploy
 the updated rootfs. The TV server trusts loopback API requests, so finishing
 setup on a phone leaves the TV Home iframe signed in; return to the TV Home
 screen once after restarting.
@@ -119,6 +127,15 @@ On some firmware, `POST /6/ambilight/power {"power":"Off"}` and
 `styleName: "OFF"` return success but leave the lights on. Set the settings
 tree instead: menu node 300 to child 310. The payload and node map are in the
 [Titan OS control reference](../reference/titan-os-control.md).
+
+## A shared profile is rejected
+
+`POST /api/settings` returns a 400 error when a field is invalid. Check the
+colour is `#rrggbb`, the time and date formats are from the allowed lists, the
+app ids exist in `/api/catalog`, and the interval is one of 15, 30, 60, 180,
+300, 1800, or 86400. See
+[Configuration reference](../reference/configuration.md) and
+[Share your setup](share.md).
 
 ## App launch or input switching fails
 

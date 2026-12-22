@@ -10,8 +10,10 @@ unauthorized access, harassment, or attacks on other people's devices.
 - Be direct and technical. Disagreement about a design, a finding, or a test is
   welcome; personal attacks are not.
 - Respect hardware ownership and local law. Do not post another person's
-  serials, MACs, SSIDs, IPs, tokens, or captures.
+  serials, MACs, SSIDs, IPs, access codes, tokens, pairing data, or captures.
 - Do not post vendor firmware, keys, or extracted vendor filesystems.
+- Credit other people's code, themes, and artwork, and state the licence when
+  you share it.
 - Report security issues through the private channel in [SECURITY.md](SECURITY.md).
 
 ## Enforcement

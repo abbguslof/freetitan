@@ -1,8 +1,8 @@
 # FreeTitan server
 
 Status: **VERIFIED (runtime and API on the replacement mainboard)**; host and
-unit tests pass. First-run onboarding, Home hook install, HomeKit pairing, and
-web launch checks remain open.
+unit tests pass. First-run onboarding and Home hook install are done. HomeKit
+pairing and web launch checks remain open.
 
 The FreeTitan server is the local daemon in `daemon/`. One static Go binary
 provides JointSpace control, pairing, telemetry, MQTT and Home Assistant, the
@@ -38,8 +38,13 @@ use them.
 | Capability contract | `lib/caps`: the level and flags the jailbreak layer reports |
 | Integrations | `lib/integrations`: Jellyfin, Plex, Stremio, Home Assistant tiles |
 | HomeKit | `homekit.go`: HAP Television with power, volume, mute, and inputs |
-| Admin page | `/admin/`: the server admin page, based on the upstream Cactarium UI, for pairing, MQTT, and advanced settings |
-| New home and clients | `ui/tv` at `/`, `ui/setup` at `/setup/`, `ui/remote` at `/remote/` |
+| Admin page | `/admin/`: the embedded Cactarium and Glasshouse-derived admin page for control, metrics, apps, picture, audio, game, Ambilight, system, MQTT, and server pairing |
+| Home and clients | `ui/tv` at `/`, `ui/setup` at `/setup/`, `ui/remote` at `/remote/` |
+
+The admin page also carries the Home tab from the Glasshouse-derived embedded
+launcher. FreeTitan Home at `/` reads the `profile` block that TV Settings,
+the wizard, and the phone remote write. The
+[customisation guide](guides/customize.md) maps each surface to its settings.
 
 ## Runtime paths
 
@@ -156,6 +161,8 @@ apps into the writable data image.
 
 - Home: `http://<TV_IP>:8088/`.
 - Setup: `/setup/`. Phone remote: `/remote/`. Admin: `/admin/`.
+- Customisation: [Customise FreeTitan](guides/customize.md). Shareable
+  profiles: [Share your setup](guides/share.md).
 - Access code: the wizard sets it. The phone enters it once; the TV keeps a
   same-site session.
 - Privacy: the first run blocks TitanOS telemetry, ACR, and the known
@@ -205,24 +212,36 @@ apps into the writable data image.
   custom rootfs. The stock UI and the root shell remain.
 - Stop the server or rename `freetitan-server` to make Home stock at the hook's
   next check.
+- Create `/mtd_rwarea/apdat/no_custom_rootfs` and cold boot to disable the whole
+  custom rootfs.
 
 ## Security
 
-The server has no access token by default. It listens on the LAN, and the init
-opens the port. Set a token in `/var/lib/freetitan/server.json` before you
-expose it beyond a trusted network. Do not port-forward it.
+The first-run wizard sets an access code through `/api/setup/claim`. LAN
+clients send it in `X-Cactarium-Token`, a `token` query parameter, or the
+same-site `freetitan_session` cookie that the TV browser keeps. Requests from
+loopback are trusted so the TV's own browser can load Home inside the `file://`
+PHI page. Set a stronger code in Settings if the LAN is not trusted, and do
+not port-forward the server.
 
-The runtime config holds the JointSpace app secret, pairing credentials, and
-MQTT password at mode 0600.
+The runtime config holds the access code, JointSpace app secret and pairing
+credentials, MQTT password, and HomeKit setup code at mode `0600`. Treat
+`/var/lib/freetitan/server.json` as private and never share it.
 
 Uploaded Home background pictures are served at
 `/backgrounds/<sha256-prefix>.<ext>` without the access token, because an
 `<img>` cannot send one. The name is a content hash, and the list, upload, and
 remove routes stay authenticated. Anyone on the LAN who knows a picture URL can
-view that picture.
+view that picture. The Glasshouse-derived wallpaper sets use the same pattern
+at `/launcher/wallpaper`.
 
 The daemon refuses cross-origin control writes. A write must come from the same
 origin, a loopback origin, or a file origin, and a body write must be
 `application/json`. Exempt routes: the hook's `text/plain` PHI result and
 diagnostics, the loopback/secret debug channel, the no-body restart and forget
 routes, and the JPEG/PNG uploads for wallpapers and Home backgrounds.
+
+Home and remote keys stay on the trusted LAN. The root shell on `:2323` has no
+authentication while it runs; keep the USB stick and use the root shell on a
+trusted network. See [SECURITY.md](https://github.com/abbguslof/freetitan/blob/main/SECURITY.md)
+for the full exposure list.

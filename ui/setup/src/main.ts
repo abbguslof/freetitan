@@ -189,17 +189,22 @@ function renderApps(): void {
   }
 }
 
+function appChoices(): AppEntry[] {
+  return state.apps.filter((a) => a.id !== "tv" && !a.hidden && (a.kind === "native" || a.kind === "web"));
+}
+
 function stepApps(): HTMLElement {
   const sec = el("section", "step");
   sec.append(el("p", "eyebrow", "Step 3 of 5"));
   sec.append(el("h1", "title", "Choose your apps"));
   sec.append(el("p", "lede", "These fill the Home and All apps rows. Streaming apps still open in their own players."));
+  const choices = appChoices();
   const tools = el("div", "row");
   tools.append(
     button(
       "Select all",
       () => {
-        for (const app of state.apps) state.selected.add(app.id);
+        for (const app of choices) state.selected.add(app.id);
         renderApps();
       },
       "small",
@@ -216,7 +221,7 @@ function stepApps(): HTMLElement {
   sec.append(tools);
   const grid = el("div", "chips");
   grid.id = "app-chips";
-  for (const app of state.apps) {
+  for (const app of choices) {
     const chip = document.createElement("button");
     chip.type = "button";
     chip.className = "chip" + (state.selected.has(app.id) ? " is-on" : "");
@@ -230,7 +235,7 @@ function stepApps(): HTMLElement {
     });
     grid.append(chip);
   }
-  if (state.apps.length === 0) grid.append(el("p", "hint", "No catalog apps yet. You can add them later."));
+  if (choices.length === 0) grid.append(el("p", "hint", "No catalog apps yet. You can add them later."));
   sec.append(grid);
   return sec;
 }

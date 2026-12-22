@@ -1,0 +1,60 @@
+name: Feature request
+description: Propose a customisation, integration, or community feature.
+title: "[feature] <area>: <idea>"
+labels: enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share screenshots or a shared profile in [Discussions](https://github.com/abbguslof/freetitan/discussions). Use this form for a concrete feature request that needs a code or docs change.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - TV Home customisation
+        - Phone remote
+        - Setup wizard
+        - Admin page
+        - Server or API
+        - App catalog or integrations
+        - Profile sharing or community flow
+        - Docs or accessibility
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What you want to do today, and what stops you.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: The behaviour or surface you want. Include a mockup or profile snippet if it helps.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing settings, source edits, the toolkit, or another approach you tried.
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: This keeps root, persistence, and recovery in the toolkit.
+          required: false
+        - label: This does not add a hosted account, telemetry, or a required cloud service.
+          required: false
+        - label: I removed secrets and real device identifiers from any example.
+          required: true

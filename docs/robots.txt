@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://abbguslof.github.io/freetitan/sitemap.xml

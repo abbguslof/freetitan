@@ -54,6 +54,8 @@ class TestTVUI(unittest.TestCase):
         self.assertIn("postHook", main)
         self.assertIn('type: "ready"', main)
         self.assertIn('type: "alive"', main)
+        self.assertIn("orderedApps", main)
+        self.assertIn("profile.apps", main)
 
 
 if __name__ == "__main__":

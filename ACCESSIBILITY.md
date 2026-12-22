@@ -1,0 +1,122 @@
+# Accessibility
+
+This repository ships user-facing pages on the TV, a phone remote, a first-run
+wizard, a server admin page, and the Markdown docs. Nobody has audited the
+pages against WCAG 2.2. This page records what works, what is known to be
+incomplete, and how to report a problem.
+
+## Docs site and repository docs
+
+- Pages use headings, link text, tables, and code blocks. The MkDocs Material
+  site builds with search and a light and dark palette.
+- Product screenshots and the repository banner have alt text on the pages
+  that use them.
+- Code blocks use plain text and copy buttons in the docs site.
+- The docs assume a browser or a Markdown reader. The CLI tools print plain
+  terminal text and have no screen-reader mode.
+
+## TV Home
+
+The home at `/` is built from native buttons and supports the TV remote and a
+keyboard.
+
+### What works
+
+- The home declares `lang="en"` in `ui/tv/index.html`.
+- Tiles, dock items, chips, swatches, and overlay controls are native
+  `<button>` or `<a>` elements.
+- The UI draws a visible focus ring for remote navigation and
+  `:focus-visible`.
+- Arrow keys move focus, Enter activates the focused tile, and Back or Escape
+  closes an overlay.
+- The idle clock drifts and can run without user input.
+
+### Known gaps
+
+- Swatch buttons on the TV Settings overlay use colour alone. They need an
+  `aria-label` with the colour value, as the wizard already provides.
+- The settings overlay does not declare a dialog role or trap focus.
+- The toast has no `role="status"` or `aria-live` region.
+- `ui/tv/src/style.css` does not honor `prefers-reduced-motion`. The
+  background drift and idle motion keep running for owners who ask for reduced
+  motion.
+- Contrast of the muted text and the glass tiles varies with the uploaded
+  background picture. Nobody has measured it across pictures.
+- A screen reader on the TV browser has not been tested.
+
+## First-run wizard
+
+The wizard at `/setup/` renders one step at a time.
+
+### What works
+
+- Native buttons, text inputs, checkboxes, and a form for the access code.
+- Arrow keys move a visible focus ring, Enter or OK activates the focused
+  control, and Back or Escape returns to the previous step.
+- Colour swatches carry `aria-label="Use #rrggbb"` and a text preview.
+- The step dots have `title` text for each step name.
+
+### Known gaps
+
+- The step dots are plain spans and do not expose the current step to a screen
+  reader as text.
+- Error text is not tied to the field with `aria-describedby` or a live region.
+- Contrast and zoom at 200% have not been checked.
+- `prefers-reduced-motion` is not handled in the wizard styles.
+
+## Phone remote
+
+The phone remote at `/remote/` is a PWA for iPhone, Android, and desktop.
+
+### What works
+
+- The page declares `lang="en"` and a viewport meta tag.
+- The D-pad buttons have `aria-label` values for the four directions and OK.
+- Most actions use visible text labels.
+- The remote shows an access-code screen with a native password input and
+  submit button.
+- The background, weather, and connections cards use native form controls and
+  `<details>` sections.
+
+### Known gaps
+
+- The token input and the keyboard text input rely on placeholders. They need
+  visible labels or `aria-label` values.
+- Symbol-only media buttons (rewind, play, forward, stop) have no accessible
+  name beyond the glyph.
+- The D-pad is a visual grid; its reading order does not follow the physical
+  layout for every screen reader.
+- Focus styles are not consistent across every button and input.
+- Nobody has measured contrast for the muted text.
+
+## Admin page
+
+The embedded page at `/admin/` is derived from Cactarium and Glasshouse.
+
+### What works
+
+- It declares `lang="en"` and starts with a skip link to the main panels.
+- Tabs use `role="tablist"`, `role="tab"`, and `role="tabpanel"` with
+  `aria-controls` and `aria-labelledby`.
+- Many icon buttons carry `aria-label`, switches expose `aria-checked`, and
+  toggles expose `aria-pressed`.
+- The page supports a light, dark, and auto theme.
+- The stylesheet honors `prefers-reduced-motion` by disabling transitions.
+
+### Known gaps
+
+- Focus order in the collapsible sections and on the Home wallpaper strip has
+  not been tested with a screen reader.
+- Several labels use small type at 11 to 13 px.
+- The colour pickers and wallpaper previews rely on visual appearance.
+- Nobody has measured contrast across the light and dark themes.
+
+## Reporting
+
+Open an issue with the page, browser or TV firmware, assistive technology,
+and the steps to reproduce. Remove device identifiers and credentials. If the
+problem exposes a security boundary, use [SECURITY.md](SECURITY.md) instead.
+
+When changing a page, test it with the keyboard, at 200% zoom, and with at
+least one screen reader. Add an accessible name when you add an icon-only
+button. Do not claim WCAG conformance unless you tested it.

@@ -38,6 +38,8 @@ class TestRemoteUI(unittest.TestCase):
         self.assertIn("X-Cactarium-Token", source)
         self.assertIn("uploadBackground", source)
         self.assertIn("saveWeather", source)
+        main = (UI / "src" / "main.ts").read_text(encoding="utf-8")
+        self.assertIn("Block TitanOS telemetry and ads", main)
 
     def test_build_stages_both_apps(self):
         build = (REPO_ROOT / "tools" / "build_custom_rootfs.py").read_text(encoding="utf-8")

@@ -5,7 +5,9 @@ FreeTitan 0.4.0 running on `TPN256E_V056.002.236.191`. The verified row records
 the original-board custom rootfs results; the replacement board has verified
 the rootfs, read-write data, server, telemetry block, and HTTP APIs. Setup
 usability fixes and the Home heartbeat are deployed; on-TV overlay and Wi-Fi
-sign-up confirmation are pending. Host tests pass.
+sign-up confirmation are pending. Host tests pass. See
+[State](https://github.com/abbguslof/freetitan/blob/main/STATE.md) for the
+latest hardware record.
 
 FreeTitan runs after root. The toolkit's
 [model support](https://github.com/abbguslof/philips-titanos-tools#model-support)
@@ -38,5 +40,6 @@ boot-area or kernel change from one model to another.
 
 Open a hardware report with the model, chassis, firmware, FreeTitan revision,
 commands, observed result, and recovery path. Follow
-[CONTRIBUTING.md](../CONTRIBUTING.md). Do not include serials, MACs, SSIDs, IPs,
-tokens, pairing data, or vendor firmware.
+[CONTRIBUTING.md](https://github.com/abbguslof/freetitan/blob/main/CONTRIBUTING.md).
+Do not include serials, MACs, SSIDs, IPs, tokens, pairing data, or vendor
+firmware.

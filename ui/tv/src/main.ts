@@ -294,10 +294,19 @@ function homeRow(label: string, content: HTMLElement): HTMLElement {
   return sec;
 }
 
+function orderedApps(includeTV: boolean): AppEntry[] {
+  const all = data.apps.filter((a) => !a.hidden && a.kind !== "action" && (includeTV || a.id !== "tv"));
+  const chosen = data.settings.profile.apps ?? [];
+  if (!chosen.length) return all;
+  const byId = new Map(all.map((a) => [a.id, a]));
+  const picked = chosen.map((id) => byId.get(id)).filter((a): a is AppEntry => a !== undefined);
+  return picked.length ? picked : all;
+}
+
 function appsStrip(): HTMLElement {
   const strip = el("div", "strip");
   strip.id = "apps-row";
-  const apps = data.apps.filter((a) => !a.hidden && a.kind !== "action" && a.id !== "tv").slice(0, 6);
+  const apps = orderedApps(false).slice(0, 6);
   if (apps.length === 0) {
     strip.append(el("p", "empty", "No apps yet. Add connections from the phone remote."));
   } else {
@@ -450,7 +459,7 @@ function openOverlay(title: string, body: HTMLElement, perRow: number, subtitle?
 
 function openApps(): void {
   const grid = el("div", "app-grid");
-  for (const app of data.apps.filter((a) => !a.hidden && a.kind !== "action")) {
+  for (const app of orderedApps(true)) {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "app-card";
