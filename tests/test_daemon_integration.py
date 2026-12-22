@@ -97,10 +97,37 @@ class TestDaemonIntegration(unittest.TestCase):
             "youtube",
             "prime",
             "disney",
+            "spotify",
+            "appletv",
+            "rakuten",
+            "crunchyroll",
+            "redbull",
+            "plex_tv",
+            "jellyfin_tv",
+            "hbomax",
+            "paramount",
+            "twitch",
+            "deezer",
+            "tidal",
+            "youtube_music",
             "settings",
             "server",
         ):
             self.assertIn(want, ids)
+
+    def test_catalog_entries_carry_hero_metadata(self):
+        catalog = json.loads(
+            (OVERLAY / "etc" / "freetitan" / "catalog.json").read_text(encoding="utf-8")
+        )
+        by_id = {app["id"]: app for app in catalog["apps"]}
+        netflix = by_id["netflix"]
+        self.assertIn("featured", netflix)
+        self.assertTrue(netflix["featured"][0]["title"])
+        self.assertTrue(netflix["featured"][0]["meta"])
+        spotify = by_id["spotify"]
+        self.assertEqual(spotify["web"], "https://open.spotify.com/")
+        self.assertTrue(spotify["tagline"])
+        self.assertTrue(spotify["accent"])
 
     def test_hook_installer_contract(self):
         text = (TOOLS / "install_home_hook.py").read_text(encoding="utf-8")

@@ -57,22 +57,66 @@ To replace the built-in wallpaper in a custom build, put a new `05.jpg` in
 `design/wallpapers/` and rebuild the rootfs. The build stages only the
 `wallpapers/` directory from `design/`.
 
-### Apps and connections
+### Apps, pinned dock, and connections
+
+The Home layout has three layers:
+
+1. **App banner.** The focused app fills the banner with its icon, name,
+   genre, tagline, and rotating `featured` items (a title, a short meta line,
+   and a summary). An app can set `background` to override the Home wallpaper
+   while it is focused.
+2. **Pinned dock.** The first six ids in `profile.apps` appear in the
+   translucent dock. Set the order in the wizard, `/setup/`, or the settings
+   API.
+3. **App library.** Every non-hidden native and web app appears in the grid
+   below. The **Search** button filters the full library by name, genre,
+   tagline, or featured title. The **Inputs** button switches ports right next
+   to Search. The **More** button holds hidden apps (`hidden: true` in the
+   catalog) and TV tools.
 
 The app tiles come from `/etc/freetitan/catalog.json` plus the four web
-integrations in the settings profile. In the wizard, use **Choose your apps**
-to pick the launchable apps for the Home and All apps views. Open `/setup/`
-again later to change the selection.
+integrations in the settings profile. The seed catalog covers Netflix,
+YouTube, Prime Video, Disney+, Spotify, Apple TV, Rakuten TV, Crunchyroll, Red
+Bull TV, Plex, Jellyfin, HBO Max, Paramount+, Twitch, Deezer, Tidal, YouTube
+Music, Kodi, and the TV tools.
+
+Native apps launch through the PHI bridge first and keep the TV's own playback
+path. Each native entry can set `"web": "https://..."` as a fallback: when the
+native launch fails, the server opens that URL through the NAM browser helper.
+The fallback needs the optional `freetitan-nam` helper or a working PHI web
+launch path. Add your own entry to the catalog to add another app:
+
+```json
+{
+  "id": "myapp",
+  "label": "My app",
+  "kind": "native",
+  "target": "My App Name",
+  "web": "https://example.com/",
+  "tagline": "Short line for the banner.",
+  "genre": "Streaming",
+  "accent": "#4f8dff",
+  "background": "/backgrounds/optional-picture.jpg",
+  "featured": [
+    { "title": "Featured title", "meta": "Series · Drama", "summary": "One line." }
+  ],
+  "order": 60
+}
+```
+
+Set `"hidden": true` to keep an app out of the library and show it in More.
+Use `"kind": "web"` with an `http(s)` or local path `target` for a pure web
+app. The banner metadata is local catalog content, not a live feed from the
+streaming app; edit it in the catalog file.
 
 On the phone remote, open **Connections** to set URLs for Jellyfin, Plex,
 Stremio, and Home Assistant. A connection needs an `http://` or `https://`
 URL with a host to become active. The server adds one web tile per active
 connection to `/api/catalog`.
 
-Native apps such as Netflix, YouTube, Prime Video, and Disney+ launch through
-the PHI bridge and keep the TV's own playback path. The build copies their
-logos from the TV firmware when it finds the offline-launcher directory. If
-the logos are missing, the home falls back to letter marks.
+The build copies the four stock app logos from the TV firmware when it finds
+the offline-launcher directory. Other apps use their accent-tinted letter
+mark; the real build uses logos from firmware when present.
 
 ### Weather
 

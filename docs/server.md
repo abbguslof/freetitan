@@ -72,9 +72,10 @@ built Home without a restart. See [Full custom UI](guides/custom-ui.md).
 
 ## NAM browser fallback
 
-Web app launches go through the PHI hook first. If the hook cannot answer or
-refuses the launch, the server tries the optional ARMHF helper
-`/etc/freetitan/bin/freetitan-nam`. The helper registers a temporary client
+Web app launches go through the PHI hook first. Native catalog apps can set a
+`web` fallback URL; when the native launch fails, they use the same browser
+path. If the hook cannot answer or refuses the launch, the server tries the
+optional ARMHF helper `/etc/freetitan/bin/freetitan-nam`. The helper registers a temporary client
 with the TV's `libnam.so`, probes the AppManager `generic` shortcut, closes it
 when it is already active, and asks it to open the URL. The request is the
 `0x106` shortcut command with operation `2` and the 8 KiB argument field.

@@ -43,20 +43,24 @@
 
 ## What you get
 
-![FreeTitan Home: a full-screen dusk scene with the clock, weather, app shelf, inputs, and dock](design/home.png)
+![FreeTitan Home: a focused app banner, a pinned app dock, and the full app library over a dusk scene](design/home.png)
 
 | | |
 | :---: | :---: |
 | ![First-run setup, final step](design/setup.png) | ![Phone remote](design/remote.png) |
 | ![Settings and Apple Home](design/settings.png) | ![Built-in dusk wallpaper](design/wallpapers/05.jpg) |
 
-- **A home you own.** The TV opens on a full-screen scene with the clock,
-  optional weather, a glass shelf for apps and inputs, and a quiet dock.
+- **A home you own.** A focused app banner with rotating featured info, a
+  translucent pinned dock of six apps, and the full app library below. Search,
+  inputs, and more tools sit in the top-right cluster.
 - **Your phone is the remote.** D-pad, volume, power, apps, and a keyboard that
   types into any focused field on the TV.
 - **Pictures and layout.** Upload backgrounds, choose one, shuffle them, or
   rotate them every 15 seconds to a day. Pick an accent colour, clock format,
-  and app set.
+  and pinned apps.
+- **Your apps in one place.** Native TitanOS apps launch first, with optional
+  web fallbacks per app. The seed catalog covers the major streaming, music,
+  and media services, and you can edit it.
 - **Apple Home.** Add the TV in the Home app. Power, volume, mute, TV, and HDMI
   inputs.
 - **A calm setup.** The first-run wizard sets the name, colour, apps, sound,

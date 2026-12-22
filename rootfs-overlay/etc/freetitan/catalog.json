@@ -40,7 +40,27 @@
         "apps"
       ],
       "order": 30,
-      "icon": "/icons/netflix.png"
+      "icon": "/icons/netflix.png",
+      "accent": "#e50914",
+      "tagline": "Series, films, and originals.",
+      "genre": "Streaming",
+      "featured": [
+        {
+          "title": "Stranger Things",
+          "meta": "Series \u00b7 Sci-fi \u00b7 Horror",
+          "summary": "A group of friends uncover dark secrets in Hawkins, Indiana."
+        },
+        {
+          "title": "Wednesday",
+          "meta": "Series \u00b7 Comedy \u00b7 Mystery",
+          "summary": "Wednesday Addams studies at Nevermore Academy and investigates a mystery."
+        },
+        {
+          "title": "Squid Game",
+          "meta": "Series \u00b7 Thriller \u00b7 Drama",
+          "summary": "Cash-strapped players compete in deadly children's games."
+        }
+      ]
     },
     {
       "id": "youtube",
@@ -51,7 +71,23 @@
         "apps"
       ],
       "order": 31,
-      "icon": "/icons/youtube.png"
+      "icon": "/icons/youtube.png",
+      "web": "https://www.youtube.com/tv",
+      "accent": "#ff0033",
+      "tagline": "Videos, music, and live streams.",
+      "genre": "Video",
+      "featured": [
+        {
+          "title": "Trending",
+          "meta": "Videos \u00b7 Music \u00b7 Live",
+          "summary": "Popular videos and live streams from around the world."
+        },
+        {
+          "title": "Live now",
+          "meta": "Live \u00b7 News \u00b7 Sports",
+          "summary": "Live coverage and events from channels you follow."
+        }
+      ]
     },
     {
       "id": "prime",
@@ -62,7 +98,23 @@
         "apps"
       ],
       "order": 32,
-      "icon": "/icons/prime.png"
+      "icon": "/icons/prime.png",
+      "web": "https://www.primevideo.com/",
+      "accent": "#00a8e1",
+      "tagline": "Films, series, and originals.",
+      "genre": "Streaming",
+      "featured": [
+        {
+          "title": "The Boys",
+          "meta": "Series \u00b7 Action \u00b7 Drama",
+          "summary": "Superheroes abuse their powers and a team of vigilantes takes them on."
+        },
+        {
+          "title": "The Rings of Power",
+          "meta": "Series \u00b7 Fantasy \u00b7 Adventure",
+          "summary": "The history of Middle-earth returns to the Second Age."
+        }
+      ]
     },
     {
       "id": "disney",
@@ -73,7 +125,355 @@
         "apps"
       ],
       "order": 33,
-      "icon": "/icons/disney.png"
+      "icon": "/icons/disney.png",
+      "web": "https://www.disneyplus.com/",
+      "accent": "#1f80e0",
+      "tagline": "Disney, Pixar, Marvel, Star Wars, and National Geographic.",
+      "genre": "Streaming",
+      "featured": [
+        {
+          "title": "The Mandalorian",
+          "meta": "Series \u00b7 Sci-fi \u00b7 Western",
+          "summary": "A lone bounty hunter travels the galaxy with a mysterious child."
+        },
+        {
+          "title": "Loki",
+          "meta": "Series \u00b7 Sci-fi \u00b7 Adventure",
+          "summary": "The God of Mischief steps out of his brother's shadow and into a new timeline."
+        }
+      ]
+    },
+    {
+      "id": "spotify",
+      "label": "Spotify",
+      "kind": "native",
+      "target": "Spotify",
+      "rows": [
+        "apps"
+      ],
+      "order": 34,
+      "web": "https://open.spotify.com/",
+      "accent": "#1db954",
+      "tagline": "Music, podcasts, and playlists.",
+      "genre": "Music",
+      "featured": [
+        {
+          "title": "Discover Weekly",
+          "meta": "Playlist \u00b7 Music",
+          "summary": "A personal playlist built from the music you listen to."
+        },
+        {
+          "title": "Today's Top Hits",
+          "meta": "Playlist \u00b7 Music",
+          "summary": "The biggest songs on Spotify right now."
+        }
+      ]
+    },
+    {
+      "id": "appletv",
+      "label": "Apple TV",
+      "kind": "native",
+      "target": "Apple TV",
+      "rows": [
+        "apps"
+      ],
+      "order": 35,
+      "web": "https://tv.apple.com/",
+      "accent": "#e5e7eb",
+      "tagline": "Apple originals and films.",
+      "genre": "Streaming",
+      "featured": [
+        {
+          "title": "Foundation",
+          "meta": "Series \u00b7 Sci-fi \u00b7 Drama",
+          "summary": "A band of exiles fights to save humanity and rebuild civilization."
+        },
+        {
+          "title": "Severance",
+          "meta": "Series \u00b7 Drama \u00b7 Mystery",
+          "summary": "Employees at Lumon Industries undergo a procedure that separates work memories from personal life."
+        }
+      ]
+    },
+    {
+      "id": "rakuten",
+      "label": "Rakuten TV",
+      "kind": "native",
+      "target": "Rakuten TV",
+      "rows": [
+        "apps"
+      ],
+      "order": 36,
+      "web": "https://rakuten.tv/",
+      "accent": "#bf0000",
+      "tagline": "Films, series, and rentals.",
+      "genre": "Streaming",
+      "featured": [
+        {
+          "title": "New releases",
+          "meta": "Films \u00b7 Rent or buy",
+          "summary": "Recent films and series to rent or buy from the store."
+        },
+        {
+          "title": "Free channels",
+          "meta": "Live \u00b7 Television",
+          "summary": "Free ad-supported channels and on-demand titles."
+        }
+      ]
+    },
+    {
+      "id": "crunchyroll",
+      "label": "Crunchyroll",
+      "kind": "native",
+      "target": "Crunchyroll",
+      "rows": [
+        "apps"
+      ],
+      "order": 37,
+      "web": "https://www.crunchyroll.com/",
+      "accent": "#f47521",
+      "tagline": "Anime series, films, and simulcasts.",
+      "genre": "Anime",
+      "featured": [
+        {
+          "title": "One Piece",
+          "meta": "Anime \u00b7 Adventure \u00b7 Fantasy",
+          "summary": "Monkey D. Luffy and his crew search for the ultimate treasure."
+        },
+        {
+          "title": "Seasonal simulcasts",
+          "meta": "Anime \u00b7 New episodes",
+          "summary": "New episodes from the current season, added as they air."
+        }
+      ]
+    },
+    {
+      "id": "redbull",
+      "label": "Red Bull TV",
+      "kind": "native",
+      "target": "Red Bull TV",
+      "rows": [
+        "apps"
+      ],
+      "order": 38,
+      "web": "https://www.redbull.com/int-en/tv/",
+      "accent": "#ffd400",
+      "tagline": "Action sports, adventure, and live events.",
+      "genre": "Sports",
+      "featured": [
+        {
+          "title": "Red Bull Rampage",
+          "meta": "Event \u00b7 Mountain biking",
+          "summary": "Riders take on a steep desert course built for big lines."
+        },
+        {
+          "title": "Live events",
+          "meta": "Sports \u00b7 Adventure",
+          "summary": "Races, competitions, and documentaries from around the world."
+        }
+      ]
+    },
+    {
+      "id": "plex_tv",
+      "label": "Plex",
+      "kind": "native",
+      "target": "Plex",
+      "rows": [
+        "apps"
+      ],
+      "order": 39,
+      "web": "https://app.plex.tv/",
+      "accent": "#e5a00d",
+      "tagline": "Your media library and free channels.",
+      "genre": "Media",
+      "featured": [
+        {
+          "title": "Your library",
+          "meta": "Films \u00b7 Series \u00b7 Music",
+          "summary": "Play media from your own Plex server on the TV."
+        },
+        {
+          "title": "Live TV and channels",
+          "meta": "Live \u00b7 Television",
+          "summary": "Free channels and live television from Plex."
+        }
+      ]
+    },
+    {
+      "id": "jellyfin_tv",
+      "label": "Jellyfin",
+      "kind": "native",
+      "target": "Jellyfin",
+      "rows": [
+        "apps"
+      ],
+      "order": 40,
+      "accent": "#00a4dc",
+      "tagline": "Your open-source media server.",
+      "genre": "Media",
+      "featured": [
+        {
+          "title": "Your library",
+          "meta": "Films \u00b7 Series \u00b7 Music",
+          "summary": "Play media from your own Jellyfin server on the TV."
+        }
+      ]
+    },
+    {
+      "id": "hbomax",
+      "label": "HBO Max",
+      "kind": "native",
+      "target": "HBO Max",
+      "rows": [
+        "apps"
+      ],
+      "order": 41,
+      "web": "https://play.hbomax.com/",
+      "accent": "#6f3ff5",
+      "tagline": "HBO originals, films, and series.",
+      "genre": "Streaming",
+      "featured": [
+        {
+          "title": "House of the Dragon",
+          "meta": "Series \u00b7 Fantasy \u00b7 Drama",
+          "summary": "The Targaryen civil war begins two centuries before Game of Thrones."
+        },
+        {
+          "title": "The Last of Us",
+          "meta": "Series \u00b7 Drama \u00b7 Adventure",
+          "summary": "A smuggler and a teenager cross a changed America."
+        }
+      ]
+    },
+    {
+      "id": "paramount",
+      "label": "Paramount+",
+      "kind": "native",
+      "target": "Paramount+",
+      "rows": [
+        "apps"
+      ],
+      "order": 42,
+      "web": "https://www.paramountplus.com/",
+      "accent": "#0064ff",
+      "tagline": "Paramount originals, films, and live TV.",
+      "genre": "Streaming",
+      "featured": [
+        {
+          "title": "Star Trek",
+          "meta": "Series \u00b7 Sci-fi \u00b7 Adventure",
+          "summary": "Stories from the Star Trek universe."
+        },
+        {
+          "title": "Yellowstone",
+          "meta": "Series \u00b7 Drama \u00b7 Western",
+          "summary": "A ranching family defends its land against outside interests."
+        }
+      ]
+    },
+    {
+      "id": "twitch",
+      "label": "Twitch",
+      "kind": "native",
+      "target": "Twitch",
+      "rows": [
+        "apps"
+      ],
+      "order": 43,
+      "web": "https://www.twitch.tv/",
+      "accent": "#9146ff",
+      "tagline": "Live streams, gaming, and chat.",
+      "genre": "Live",
+      "featured": [
+        {
+          "title": "Live channels",
+          "meta": "Live \u00b7 Gaming \u00b7 Chat",
+          "summary": "Watch live streams and follow channels you like."
+        }
+      ]
+    },
+    {
+      "id": "deezer",
+      "label": "Deezer",
+      "kind": "native",
+      "target": "Deezer",
+      "rows": [
+        "apps"
+      ],
+      "order": 44,
+      "web": "https://www.deezer.com/",
+      "accent": "#a238ff",
+      "tagline": "Music, podcasts, and playlists.",
+      "genre": "Music",
+      "featured": [
+        {
+          "title": "Flow",
+          "meta": "Playlist \u00b7 Music",
+          "summary": "A personal mix of songs and new discoveries."
+        }
+      ]
+    },
+    {
+      "id": "tidal",
+      "label": "Tidal",
+      "kind": "native",
+      "target": "Tidal",
+      "rows": [
+        "apps"
+      ],
+      "order": 45,
+      "web": "https://listen.tidal.com/",
+      "accent": "#00d2d3",
+      "tagline": "High-fidelity music and videos.",
+      "genre": "Music",
+      "featured": [
+        {
+          "title": "New and recommended",
+          "meta": "Music \u00b7 Albums",
+          "summary": "New releases and recommendations in high fidelity."
+        }
+      ]
+    },
+    {
+      "id": "youtube_music",
+      "label": "YouTube Music",
+      "kind": "native",
+      "target": "YouTube Music",
+      "rows": [
+        "apps"
+      ],
+      "order": 46,
+      "web": "https://music.youtube.com/",
+      "accent": "#ff0033",
+      "tagline": "Songs, videos, and live sets.",
+      "genre": "Music",
+      "featured": [
+        {
+          "title": "Quick picks",
+          "meta": "Playlist \u00b7 Music",
+          "summary": "A mix of songs chosen for you."
+        }
+      ]
+    },
+    {
+      "id": "kodi",
+      "label": "Kodi",
+      "kind": "native",
+      "target": "Kodi",
+      "rows": [
+        "apps"
+      ],
+      "order": 47,
+      "accent": "#17b2e5",
+      "tagline": "Your local media player.",
+      "genre": "Media",
+      "featured": [
+        {
+          "title": "Your media",
+          "meta": "Films \u00b7 Series \u00b7 Music",
+          "summary": "Open Kodi to play local and network media."
+        }
+      ]
     },
     {
       "id": "settings",

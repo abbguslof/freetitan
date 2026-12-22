@@ -122,11 +122,23 @@ FreeTitan does not ship that secret.
 | `kind` | yes | `native`, `web`, or `action`. |
 | `target` | yes | App name, URL, or action name. |
 | `icon` | no | Path such as `/icons/netflix.png`. |
+| `web` | no | Optional `http(s)` fallback URL for a native app. The server tries the native launch first, then opens this URL through the browser helper. |
+| `tagline` | no | Short banner line under the app name. |
+| `genre` | no | Short category shown in the banner and searched by Search. |
+| `accent` | no | `#rrggbb` colour used to tint the app monogram and hero icon. |
+| `background` | no | Optional image path or URL shown behind Home while the app is focused. |
+| `featured` | no | Array of `{ "title", "meta", "summary" }` items shown in the banner. The Home cycles through them every 6 seconds. |
 | `rows` | no | Row names, for example `home` or `apps`. |
 | `order` | no | Sort position. Ties sort by `id`. |
-| `hidden` | no | Keep in catalog but hide from normal rows. |
+| `hidden` | no | Keep in catalog but hide from the app library. Hidden apps appear in the More sheet. |
 | `caps` | no | Capability flags a tile needs. |
 | `args` | no | Extra arguments stored with the tile. |
+
+The seed catalog in `rootfs-overlay/etc/freetitan/catalog.json` carries the
+pinned order through `profile.apps`, hero metadata, optional web fallbacks,
+and several streaming, music, and media services. A malformed entry or a bad
+`web`, `accent`, or `featured` field fails catalog validation and the server
+logs the error while keeping controls available.
 
 ## API routes
 

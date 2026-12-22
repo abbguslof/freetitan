@@ -50,12 +50,16 @@ func TestLoadSortsAndLooksUp(t *testing.T) {
 
 func TestValidateRejects(t *testing.T) {
 	for name, body := range map[string]string{
-		"duplicate id":   `{"apps":[{"id":"x","label":"X","kind":"native","target":"y"},{"id":"x","label":"X","kind":"native","target":"y"}]}`,
-		"bad id":         `{"apps":[{"id":"Has Space","label":"X","kind":"native","target":"y"}]}`,
-		"bad kind":       `{"apps":[{"id":"x","label":"X","kind":"bogus","target":"y"}]}`,
-		"empty label":    `{"apps":[{"id":"x","label":"","kind":"native","target":"y"}]}`,
-		"empty target":   `{"apps":[{"id":"x","label":"X","kind":"native","target":""}]}`,
-		"malformed json": `{"apps":`,
+		"duplicate id":     `{"apps":[{"id":"x","label":"X","kind":"native","target":"y"},{"id":"x","label":"X","kind":"native","target":"y"}]}`,
+		"bad id":           `{"apps":[{"id":"Has Space","label":"X","kind":"native","target":"y"}]}`,
+		"bad kind":         `{"apps":[{"id":"x","label":"X","kind":"bogus","target":"y"}]}`,
+		"empty label":      `{"apps":[{"id":"x","label":"","kind":"native","target":"y"}]}`,
+		"empty target":     `{"apps":[{"id":"x","label":"X","kind":"native","target":""}]}`,
+		"bad web target":   `{"apps":[{"id":"x","label":"X","kind":"web","target":"file:///etc/passwd"}]}`,
+		"bad web fallback": `{"apps":[{"id":"x","label":"X","kind":"native","target":"X","web":"javascript:alert(1)"}]}`,
+		"bad accent":       `{"apps":[{"id":"x","label":"X","kind":"native","target":"X","accent":"red"}]}`,
+		"empty featured":   `{"apps":[{"id":"x","label":"X","kind":"native","target":"X","featured":[{"title":""}]}]}`,
+		"malformed json":   `{"apps":`,
 	} {
 		if _, err := Load(write(t, body)); err == nil {
 			t.Errorf("%s: expected an error", name)

@@ -65,11 +65,11 @@ customise how it behaves, and share their setup with other owners.
 
 | Benefit | What it means |
 | :--- | :--- |
-| **A home you own** | The TV opens on a full-screen scene with the clock, optional weather, a glass shelf for apps and inputs, and a quiet dock. No cloud feed and no sponsored rows. |
+| **A home you own** | A focused app banner with rotating featured info, a translucent pinned dock of six apps, and the full app library below. Search, inputs, and more tools sit in the top-right cluster. |
 | **Your phone is the remote** | Open `/remote/` on iPhone, Android, or a laptop. D-pad, volume, power, apps, and a keyboard that types into any focused field on the TV. |
-| **Pictures and layout** | Upload your own backgrounds and show one, shuffle them, or rotate them every 15 seconds to a day. Pick an accent colour, clock format, and app set. |
+| **Pictures and layout** | Upload your own backgrounds and show one, shuffle them, or rotate them every 15 seconds to a day. Pick an accent colour, clock format, and pinned apps. |
 | **Apple Home** | Add the TV in the Home app. Power, volume, mute, TV, and HDMI inputs. |
-| **Your apps in one place** | Netflix, YouTube, Prime Video, Disney+, Jellyfin, Plex, Stremio, and Home Assistant, with the TV's own app logos and a catalog you can edit. |
+| **Your apps in one place** | Netflix, YouTube, Prime Video, Disney+, Spotify, Apple TV, Rakuten TV, Crunchyroll, Red Bull TV, Plex, Jellyfin, HBO Max, Paramount+, Twitch, Deezer, Tidal, and more. Native TitanOS apps launch first, with an optional web fallback per app. |
 | **A calm setup** | A short first-run wizard sets the name, colour, apps, sound, access code, privacy, and Home screen. Every choice can be changed later. |
 | **A server you can reach** | The FreeTitan server on `:8088` exposes the local API, `/admin/` for pairing and deep controls, MQTT and Home Assistant, and a NAM browser fallback for web apps. |
 
@@ -87,10 +87,12 @@ hook. The `server.json` profile stores those choices in one place.
 For deeper changes, edit the source in this repo:
 
 - `ui/tv`, `ui/remote`, and `ui/setup` hold the Vite and TypeScript web apps.
-- `ui/tv/src/style.css` holds the CSS variables for accent, glass, spacing, and
-  motion.
+- `ui/tv/src/style.css` holds the colour, glass, type, spacing, and motion
+  variables.
 - `daemon/lib/config/config.go` defines the config model and defaults.
-- `rootfs-overlay/etc/freetitan/catalog.json` defines the app tiles.
+- `rootfs-overlay/etc/freetitan/catalog.json` defines the app tiles, hero
+  metadata, featured items, and optional web fallbacks. The first six ids in
+  `profile.apps` are pinned; hidden apps appear in More.
 - `rootfs-overlay/etc/freetitan/bind-mounts` overlays files from the custom
   root onto stock paths.
 - `design/wallpapers/` holds the built-in home wallpaper.

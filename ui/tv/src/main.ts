@@ -63,7 +63,7 @@ function onHookMessage(event: MessageEvent): void {
     void refreshConfig();
   } else if (message.type === "home") {
     if (overlayGrid) closeOverlay();
-    homeGrid.row = 0;
+    homeGrid.row = homeGrid.rows[1]?.length ? 1 : firstNonEmptyRow(homeGrid.rows);
     homeGrid.col = 0;
     paintFocus();
     window.scrollTo(0, 0);
@@ -118,7 +118,8 @@ function mockData(): Data {
     settings: {
       name: "Living Room",
       profile: {
-        onboarded: true, hostname: "living-room", accent: ACCENTS[0], theme: "cinema", audio: "auto", apps: [],
+        onboarded: true, hostname: "living-room", accent: ACCENTS[0], theme: "cinema", audio: "auto",
+        apps: ["netflix", "youtube", "prime", "disney", "spotify", "appletv"],
         time_format: "24h", date_format: "long", background: { mode: "builtin", pictures: [], interval: 300 },
       },
       options: {
@@ -138,14 +139,55 @@ function mockData(): Data {
       },
     },
     apps: [
-      { id: "netflix", label: "Netflix", kind: "native" },
-      { id: "youtube", label: "YouTube", kind: "native" },
-      { id: "prime", label: "Prime Video", kind: "native" },
-      { id: "disney", label: "Disney+", kind: "native" },
-      { id: "jellyfin", label: "Jellyfin", kind: "web" },
-      { id: "plex", label: "Plex", kind: "web" },
-      { id: "stremio", label: "Stremio", kind: "web" },
-      { id: "homeassistant", label: "Home Assistant", kind: "web" },
+      { id: "netflix", label: "Netflix", kind: "native", accent: "#e50914", tagline: "Series, films, and originals.", genre: "Streaming", featured: [
+        { title: "Stranger Things", meta: "Series · Sci-fi · Horror", summary: "A group of friends uncover dark secrets in Hawkins, Indiana." },
+        { title: "Wednesday", meta: "Series · Comedy · Mystery", summary: "Wednesday Addams studies at Nevermore Academy and investigates a mystery." },
+        { title: "Squid Game", meta: "Series · Thriller · Drama", summary: "Cash-strapped players compete in deadly children's games." },
+      ] },
+      { id: "youtube", label: "YouTube", kind: "native", accent: "#ff0033", tagline: "Videos, music, and live streams.", genre: "Video", featured: [
+        { title: "Trending", meta: "Videos · Music · Live", summary: "Popular videos and live streams from around the world." },
+        { title: "Live now", meta: "Live · News · Sports", summary: "Live coverage and events from channels you follow." },
+      ] },
+      { id: "prime", label: "Prime Video", kind: "native", accent: "#00a8e1", tagline: "Films, series, and originals.", genre: "Streaming", featured: [
+        { title: "The Boys", meta: "Series · Action · Drama", summary: "Superheroes abuse their powers and a team of vigilantes takes them on." },
+        { title: "The Rings of Power", meta: "Series · Fantasy · Adventure", summary: "The history of Middle-earth returns to the Second Age." },
+      ] },
+      { id: "disney", label: "Disney+", kind: "native", accent: "#1f80e0", tagline: "Disney, Pixar, Marvel, Star Wars, and National Geographic.", genre: "Streaming", featured: [
+        { title: "The Mandalorian", meta: "Series · Sci-fi · Western", summary: "A lone bounty hunter travels the galaxy with a mysterious child." },
+        { title: "Loki", meta: "Series · Sci-fi · Adventure", summary: "The God of Mischief steps into a new timeline." },
+      ] },
+      { id: "spotify", label: "Spotify", kind: "native", accent: "#1db954", tagline: "Music, podcasts, and playlists.", genre: "Music", featured: [
+        { title: "Discover Weekly", meta: "Playlist · Music", summary: "A personal playlist built from the music you listen to." },
+        { title: "Today's Top Hits", meta: "Playlist · Music", summary: "The biggest songs on Spotify right now." },
+      ] },
+      { id: "appletv", label: "Apple TV", kind: "native", accent: "#e5e7eb", tagline: "Apple originals and films.", genre: "Streaming", featured: [
+        { title: "Foundation", meta: "Series · Sci-fi · Drama", summary: "A band of exiles fights to save humanity and rebuild civilization." },
+        { title: "Severance", meta: "Series · Drama · Mystery", summary: "Employees at Lumon Industries separate work memories from personal life." },
+      ] },
+      { id: "rakuten", label: "Rakuten TV", kind: "native", accent: "#bf0000", tagline: "Films, series, and rentals.", genre: "Streaming", featured: [
+        { title: "New releases", meta: "Films · Rent or buy", summary: "Recent films and series to rent or buy from the store." },
+      ] },
+      { id: "crunchyroll", label: "Crunchyroll", kind: "native", accent: "#f47521", tagline: "Anime series, films, and simulcasts.", genre: "Anime", featured: [
+        { title: "One Piece", meta: "Anime · Adventure · Fantasy", summary: "Monkey D. Luffy and his crew search for the ultimate treasure." },
+      ] },
+      { id: "redbull", label: "Red Bull TV", kind: "native", accent: "#ffd400", tagline: "Action sports, adventure, and live events.", genre: "Sports", featured: [
+        { title: "Red Bull Rampage", meta: "Event · Mountain biking", summary: "Riders take on a steep desert course built for big lines." },
+      ] },
+      { id: "plex_tv", label: "Plex", kind: "native", accent: "#e5a00d", tagline: "Your media library and free channels.", genre: "Media", featured: [
+        { title: "Your library", meta: "Films · Series · Music", summary: "Play media from your own Plex server on the TV." },
+      ] },
+      { id: "jellyfin_tv", label: "Jellyfin", kind: "native", accent: "#00a4dc", tagline: "Your open-source media server.", genre: "Media" },
+      { id: "hbomax", label: "HBO Max", kind: "native", accent: "#6f3ff5", tagline: "HBO originals, films, and series.", genre: "Streaming", featured: [
+        { title: "House of the Dragon", meta: "Series · Fantasy · Drama", summary: "The Targaryen civil war begins two centuries before Game of Thrones." },
+      ] },
+      { id: "paramount", label: "Paramount+", kind: "native", accent: "#0064ff", tagline: "Paramount originals, films, and live TV.", genre: "Streaming" },
+      { id: "twitch", label: "Twitch", kind: "native", accent: "#9146ff", tagline: "Live streams, gaming, and chat.", genre: "Live" },
+      { id: "deezer", label: "Deezer", kind: "native", accent: "#a238ff", tagline: "Music, podcasts, and playlists.", genre: "Music" },
+      { id: "tidal", label: "Tidal", kind: "native", accent: "#00d2d3", tagline: "High-fidelity music and videos.", genre: "Music" },
+      { id: "youtube_music", label: "YouTube Music", kind: "native", accent: "#ff0033", tagline: "Songs, videos, and live sets.", genre: "Music" },
+      { id: "kodi", label: "Kodi", kind: "native", accent: "#17b2e5", tagline: "Your local media player.", genre: "Media", hidden: true },
+      { id: "stremio", label: "Stremio", kind: "web", accent: "#7b5cff", tagline: "Streaming add-ons in the browser.", genre: "Media" },
+      { id: "homeassistant", label: "Home Assistant", kind: "web", accent: "#41bdf5", tagline: "Your smart home dashboard.", genre: "Home" },
     ],
     backgrounds: [],
     caps: { level: 3.5, safe: true, flags: { custom_nfsb_mount: true } },
@@ -259,35 +301,46 @@ function appIcon(app: AppEntry): HTMLElement {
   return img;
 }
 
-function tile(app: AppEntry): HTMLElement {
+const ICON_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>';
+const ICON_INPUTS = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12h10M14 9l3 3-3 3"/></svg>';
+const ICON_MORE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>';
+
+let featureTimer: number | undefined;
+let featureIndex = 0;
+let featureApp: AppEntry | null = null;
+let heroAppId = "";
+
+function accentInk(hex: string): string {
+  const h = hex.replace("#", "");
+  const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
+  const n = parseInt(full, 16);
+  if (!Number.isFinite(n)) return "#fff";
+  const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.62 ? "#05060a" : "#fff";
+}
+
+function applyAccentTint(node: HTMLElement, app: AppEntry): void {
+  if (!app.accent) return;
+  node.style.setProperty("--tile-accent-bg", rgba(app.accent, 0.3));
+  node.style.setProperty("--tile-accent-fg", accentInk(app.accent));
+}
+
+function appTile(app: AppEntry, cls: string): HTMLElement {
   const b = document.createElement("button");
   b.type = "button";
-  b.className = "tile";
+  b.className = cls;
   b.dataset.focus = "1";
+  b.dataset.app = app.id;
   b.setAttribute("aria-label", app.label + (app.kind === "web" ? ", web app" : ", app"));
+  applyAccentTint(b, app);
   b.append(appIcon(app));
   b.append(el("span", "tile-label", app.label));
   b.addEventListener("click", () => void launchApp(app));
   return b;
 }
 
-function inputTile(input: InputState): HTMLElement {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "tile input-tile" + (input.current ? " current" : "");
-  b.dataset.focus = "1";
-  b.setAttribute("aria-label", (input.name || input.label || "Input") + (input.current ? ", current" : ""));
-  b.append(monogram(input.name || "Input"));
-  b.append(el("span", "tile-label", input.name || input.label || "Input"));
-  b.addEventListener("click", () => void switchSource(input));
-  return b;
-}
-
-function homeRow(label: string, content: HTMLElement): HTMLElement {
-  const sec = el("section", "row");
-  sec.append(el("h2", "row-label", label));
-  sec.append(content);
-  return sec;
+function launchableApps(): AppEntry[] {
+  return data.apps.filter((a) => !a.hidden && a.kind !== "action" && a.id !== "tv");
 }
 
 function orderedApps(includeTV: boolean): AppEntry[] {
@@ -299,52 +352,134 @@ function orderedApps(includeTV: boolean): AppEntry[] {
   return picked.length ? picked : all;
 }
 
-function appsStrip(): HTMLElement {
-  const strip = el("div", "strip");
-  strip.id = "apps-row";
-  const apps = orderedApps(false).slice(0, 6);
-  if (apps.length === 0) {
-    strip.append(el("p", "empty", "No apps yet. Add connections from the phone remote."));
-  } else {
-    for (const app of apps) strip.append(tile(app));
-  }
-  return strip;
+function pinnedApps(): AppEntry[] {
+  return orderedApps(false).slice(0, 6);
 }
 
-function inputsStrip(): HTMLElement {
-  const strip = el("div", "strip");
-  strip.id = "inputs-row";
-  const inputs = data.state.tv.inputs?.length ? data.state.tv.inputs : STATIC_INPUTS;
-  for (const input of inputs.slice(0, 5)) {
-    const current = Boolean(input.current) || data.state.tv.source?.type_id === input.type_id;
-    strip.append(inputTile({ ...input, current }));
-  }
-  return strip;
+function libraryApps(): AppEntry[] {
+  const preferred = orderedApps(false);
+  const chosen = new Set(preferred.map((a) => a.id));
+  const rest = launchableApps().filter((a) => !chosen.has(a.id));
+  return [...preferred, ...rest];
 }
 
-function dock(): HTMLElement {
-  const nav = el("nav", "dock");
-  nav.id = "dock";
-  const items: Array<[string, string]> = [
-    ["Home", "home"],
-    ["Apps", "apps"],
-    ["Inputs", "inputs"],
-    ["Ambilight", "ambilight"],
-    ["Settings", "settings"],
-  ];
-  for (const [label, action] of items) nav.append(button(label, "dock-item", () => onDock(action)));
-  return nav;
+function findApp(id: string): AppEntry | undefined {
+  return data.apps.find((a) => a.id === id);
+}
+
+function stopFeatureCycle(): void {
+  if (featureTimer !== undefined) {
+    window.clearInterval(featureTimer);
+    featureTimer = undefined;
+  }
+}
+
+function renderFeature(items: NonNullable<AppEntry["featured"]>, app: AppEntry): void {
+  const box = document.getElementById("hero-feature");
+  const dots = document.getElementById("feature-dots");
+  if (!box || !dots) return;
+  const item = items[featureIndex % items.length];
+  const kicker = document.getElementById("feature-kicker");
+  const title = document.getElementById("feature-title");
+  const meta = document.getElementById("feature-meta");
+  const summary = document.getElementById("feature-summary");
+  if (kicker) kicker.textContent = "Featured on " + app.label;
+  if (title) title.textContent = item.title || "";
+  if (meta) meta.textContent = item.meta || "";
+  if (summary) summary.textContent = item.summary || "";
+  if (summary) summary.hidden = !item.summary;
+  dots.replaceChildren();
+  for (let i = 0; i < items.length; i++) dots.append(el("span", "feature-dot" + (i === featureIndex ? " on" : "")));
+}
+
+function renderDefaultHero(): void {
+  stopFeatureCycle();
+  heroAppId = "";
+  featureApp = null;
+  const def = document.getElementById("hero-default");
+  const appBox = document.getElementById("hero-app");
+  if (def) def.hidden = false;
+  if (appBox) appBox.hidden = true;
+  const bgApp = document.querySelector<HTMLElement>(".bg-app");
+  if (bgApp) bgApp.classList.remove("on");
+  const name = document.getElementById("tv-name");
+  if (name) name.textContent = data.settings.name || "FreeTitan";
+}
+
+function renderHero(app: AppEntry): void {
+  const def = document.getElementById("hero-default");
+  const appBox = document.getElementById("hero-app");
+  if (!def || !appBox) return;
+  def.hidden = true;
+  appBox.hidden = false;
+  heroAppId = app.id;
+  featureApp = app;
+  const icon = document.getElementById("hero-icon");
+  if (icon) {
+    icon.replaceChildren(appIcon(app));
+    applyAccentTint(icon, app);
+  }
+  const title = document.getElementById("hero-title");
+  if (title) title.textContent = app.label;
+  const meta = document.getElementById("hero-meta");
+  if (meta) meta.textContent = [app.genre, app.tagline].filter(Boolean).join(" · ") || (app.kind === "web" ? "Web app" : "App");
+  appBox.style.setProperty("--hero-accent", app.accent || "var(--accent)");
+  const bgApp = document.querySelector<HTMLElement>(".bg-app");
+  if (bgApp) {
+    if (app.background) {
+      bgApp.style.backgroundImage = `url("${app.background}")`;
+      bgApp.classList.add("on");
+    } else {
+      bgApp.classList.remove("on");
+      bgApp.style.backgroundImage = "";
+    }
+  }
+  stopFeatureCycle();
+  const items = app.featured ?? [];
+  const feature = document.getElementById("hero-feature");
+  if (feature) feature.hidden = items.length === 0;
+  if (items.length) {
+    featureIndex = 0;
+    renderFeature(items, app);
+    featureTimer = window.setInterval(() => {
+      if (!featureApp || featureApp.id !== app.id) return;
+      featureIndex = (featureIndex + 1) % items.length;
+      renderFeature(items, app);
+    }, 6000);
+  }
+}
+
+function actionButton(label: string, action: string, icon: string, onClick: () => void): HTMLElement {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "action-btn";
+  b.dataset.focus = "1";
+  b.dataset.action = action;
+  b.setAttribute("aria-label", label);
+  b.title = label;
+  b.innerHTML = icon;
+  b.addEventListener("click", onClick);
+  return b;
 }
 
 function home(): HTMLElement {
   const wrap = el("div", "home");
   const bg = el("div", "bg");
-  bg.append(el("div", "bg-image"));
+  bg.append(el("div", "bg-image"), el("div", "bg-app"));
   wrap.append(bg);
 
   const top = el("header", "topbar");
   const brand = el("div", "brand");
   brand.append(el("span", "brand-mark"), el("span", "wordmark", "FreeTitan"));
+
+  const actions = el("div", "home-actions");
+  actions.id = "home-actions";
+  actions.append(
+    actionButton("Search", "search", ICON_SEARCH, openSearch),
+    actionButton("Inputs", "inputs", ICON_INPUTS, openInputs),
+    actionButton("More", "more", ICON_MORE, openMore),
+  );
+
   const weatherChip = el("div", "weather");
   weatherChip.id = "weather";
   weatherChip.hidden = true;
@@ -354,22 +489,84 @@ function home(): HTMLElement {
   const date = el("div", "date");
   date.id = "date";
   clock.append(time, date);
+  const capsule = el("div", "clock-capsule");
+  capsule.append(weatherChip, clock);
   const right = el("div", "top-right");
-  right.append(weatherChip, clock);
+  right.append(actions, capsule);
   top.append(brand, right);
   wrap.append(top);
 
   const hero = el("section", "hero");
-  hero.append(el("h1", "tv-name", data.settings.name || "FreeTitan"));
+  const heroDefault = el("div", "hero-default");
+  heroDefault.id = "hero-default";
+  heroDefault.append(el("h1", "tv-name", data.settings.name || "FreeTitan"));
   const sub = el("p", "sub");
   sub.id = "sub";
-  hero.append(sub);
+  heroDefault.append(sub);
+
+  const heroApp = el("div", "hero-app");
+  heroApp.id = "hero-app";
+  heroApp.hidden = true;
+  const heroHead = el("div", "hero-head");
+  const heroIcon = el("span", "hero-icon");
+  heroIcon.id = "hero-icon";
+  const heroText = el("div", "hero-text");
+  const heroTitle = el("h1", "hero-title");
+  heroTitle.id = "hero-title";
+  const heroMeta = el("p", "hero-meta");
+  heroMeta.id = "hero-meta";
+  heroText.append(heroTitle, heroMeta);
+  heroHead.append(heroIcon, heroText);
+  const heroFeature = el("div", "hero-feature");
+  heroFeature.id = "hero-feature";
+  heroFeature.hidden = true;
+  const kicker = el("p", "feature-kicker");
+  kicker.id = "feature-kicker";
+  const featureTitle = el("h2", "feature-title");
+  featureTitle.id = "feature-title";
+  const featureMeta = el("p", "feature-meta");
+  featureMeta.id = "feature-meta";
+  const featureSummary = el("p", "feature-summary");
+  featureSummary.id = "feature-summary";
+  const featureDots = el("div", "feature-dots");
+  featureDots.id = "feature-dots";
+  heroFeature.append(kicker, featureTitle, featureMeta, featureSummary, featureDots);
+  heroApp.append(heroHead, heroFeature);
+  hero.append(heroDefault, heroApp);
   wrap.append(hero);
 
-  const rows = el("div", "rows");
-  rows.append(homeRow("Apps", appsStrip()), homeRow("Inputs", inputsStrip()));
-  wrap.append(rows);
-  wrap.append(dock());
+  const pinned = pinnedApps();
+  const pinnedCard = el("section", "pinned");
+  pinnedCard.setAttribute("aria-label", "Pinned apps");
+  const pinnedRow = el("div", "pinned-grid");
+  pinnedRow.id = "pinned-row";
+  if (pinned.length) {
+    for (const app of pinned) pinnedRow.append(appTile(app, "pinned-tile"));
+  } else {
+    pinnedRow.append(el("p", "empty", "No pinned apps yet. Choose apps in Settings or the first-run wizard."));
+  }
+  pinnedCard.append(pinnedRow);
+  wrap.append(pinnedCard);
+
+  const library = el("section", "library");
+  const head = el("div", "library-head");
+  head.append(el("h2", "library-title", "All apps"));
+  const all = libraryApps();
+  const count = el("span", "library-count", all.length + (all.length === 1 ? " app" : " apps"));
+  count.id = "library-count";
+  head.append(count);
+  const scroll = el("div", "library-scroll");
+  scroll.id = "library-scroll";
+  const grid = el("div", "library-grid");
+  grid.id = "all-apps-grid";
+  if (all.length) {
+    for (const app of all) grid.append(appTile(app, "library-tile"));
+  } else {
+    grid.append(el("p", "empty", "No apps yet. Add connections from the phone remote."));
+  }
+  scroll.append(grid);
+  library.append(head, scroll);
+  wrap.append(library);
   return wrap;
 }
 
@@ -385,6 +582,13 @@ function paintFocus(): void {
   node.classList.add("focus");
   node.focus({ preventScroll: true });
   node.scrollIntoView({ block: "nearest", inline: "nearest" });
+  const appId = node.dataset.app;
+  if (appId) {
+    const app = findApp(appId);
+    if (app) renderHero(app);
+  } else if (!overlayGrid) {
+    renderDefaultHero();
+  }
 }
 
 function firstNonEmptyRow(rows: HTMLElement[][]): number {
@@ -393,11 +597,14 @@ function firstNonEmptyRow(rows: HTMLElement[][]): number {
 }
 
 function buildHomeGrid(): void {
-  const rows: HTMLElement[][] = [];
-  for (const id of ["apps-row", "inputs-row", "dock"]) {
-    rows.push(Array.from(document.querySelectorAll<HTMLElement>(`#${id} [data-focus]`)));
-  }
-  homeGrid = { rows, row: rows[0].length ? 0 : firstNonEmptyRow(rows), col: 0 };
+  const actions = Array.from(document.querySelectorAll<HTMLElement>("#home-actions [data-focus]"));
+  const pinned = Array.from(document.querySelectorAll<HTMLElement>("#pinned-row [data-focus]"));
+  const gridTiles = Array.from(document.querySelectorAll<HTMLElement>("#all-apps-grid [data-focus]"));
+  const rows: HTMLElement[][] = [actions, pinned];
+  for (let i = 0; i < gridTiles.length; i += 6) rows.push(gridTiles.slice(i, i + 6));
+  if (rows.length === 2 && !pinned.length && !gridTiles.length) rows.push([]);
+  const start = pinned.length ? 1 : firstNonEmptyRow(rows);
+  homeGrid = { rows, row: start, col: 0 };
 }
 
 function moveFocus(dx: number, dy: number): void {
@@ -456,23 +663,136 @@ function openOverlay(title: string, body: HTMLElement, perRow: number, subtitle?
   paintFocus();
 }
 
-function openApps(): void {
-  const grid = el("div", "app-grid");
-  for (const app of orderedApps(true)) {
+function openSearch(): void {
+  const body = el("div", "search-body");
+  const input = document.createElement("input");
+  input.type = "search";
+  input.className = "search-input";
+  input.placeholder = "Search apps, genres, or shows";
+  input.autocomplete = "off";
+  input.spellcheck = false;
+  input.dataset.focus = "1";
+  input.setAttribute("aria-label", "Search apps");
+  const list = el("div", "search-list");
+  body.append(input, list);
+  let results: AppEntry[] = [];
+
+  const syncGrid = () => {
+    if (!overlayEl) return;
+    const nodes = Array.from(overlayEl.querySelectorAll<HTMLElement>("[data-focus]"));
+    overlayGrid = { rows: nodes.map((n) => [n]), row: 0, col: 0 };
+  };
+
+  const renderResults = () => {
+    const q = input.value.trim().toLowerCase();
+    const apps = libraryApps();
+    results = q
+      ? apps.filter((a) => {
+          const text = [a.label, a.genre || "", a.tagline || "", ...(a.featured || []).map((f) => f.title)].join(" ").toLowerCase();
+          return text.includes(q);
+        })
+      : apps;
+    list.replaceChildren();
+    for (const app of results.slice(0, 40)) {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "search-result";
+      row.dataset.focus = "1";
+      row.append(appIcon(app));
+      const text = el("span", "result-text");
+      text.append(el("span", "result-label", app.label));
+      text.append(el("span", "result-meta", [app.genre, app.tagline].filter(Boolean).join(" · ") || (app.kind === "web" ? "Web app" : "App")));
+      row.append(text);
+      row.addEventListener("click", () => {
+        closeOverlay();
+        void launchApp(app);
+      });
+      list.append(row);
+    }
+    if (!results.length) list.append(el("p", "search-empty", "No apps match that search."));
+    syncGrid();
+  };
+
+  input.addEventListener("input", () => {
+    renderResults();
+    input.focus();
+  });
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (results[0]) {
+        closeOverlay();
+        void launchApp(results[0]);
+      }
+    } else if (event.key === "ArrowDown") {
+      event.preventDefault();
+      event.stopPropagation();
+      const first = overlayEl?.querySelector<HTMLElement>(".search-result");
+      if (first && overlayGrid) {
+        overlayGrid.row = 1;
+        overlayGrid.col = 0;
+        paintFocus();
+      }
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      closeOverlay();
+    }
+  });
+
+  openOverlay("Search", body, 1, "Search the full app library.");
+  renderResults();
+  input.focus();
+}
+
+function openMore(): void {
+  const body = el("div", "more-body");
+  const hiddenApps = data.apps.filter((a) => a.hidden && a.kind !== "action" && a.id !== "tv");
+  if (hiddenApps.length) {
+    body.append(el("h3", "more-title", "Hidden apps"));
+    const grid = el("div", "app-grid");
+    for (const app of hiddenApps) {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "app-card";
+      card.dataset.focus = "1";
+      card.append(appIcon(app));
+      card.append(el("span", "app-name", app.label));
+      card.addEventListener("click", () => {
+        closeOverlay();
+        void launchApp(app);
+      });
+      grid.append(card);
+    }
+    body.append(grid);
+  }
+  body.append(el("h3", "more-title", "TV tools"));
+  const tools = el("div", "app-grid");
+  const addTool = (label: string, onClick: () => void) => {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "app-card";
     card.dataset.focus = "1";
-    card.append(appIcon(app));
-    card.append(el("span", "app-name", app.label));
-    card.addEventListener("click", () => {
-      closeOverlay();
-      void launchApp(app);
-    });
-    grid.append(card);
+    card.append(el("span", "mono", label.slice(0, 1).toUpperCase()));
+    card.append(el("span", "app-name", label));
+    card.addEventListener("click", onClick);
+    tools.append(card);
+  };
+  addTool("Inputs", () => { closeOverlay(); openInputs(); });
+  addTool("Ambilight", () => { closeOverlay(); openAmbilight(); });
+  addTool("Settings", () => { closeOverlay(); openSettings(); });
+  for (const [label, href] of [["Server settings", "/admin/"], ["Phone remote", "/remote/"]]) {
+    const a = document.createElement("a");
+    a.className = "app-card";
+    a.href = href;
+    a.dataset.focus = "1";
+    a.append(el("span", "mono", label.slice(0, 1).toUpperCase()));
+    a.append(el("span", "app-name", label));
+    tools.append(a);
   }
-  if (!grid.childElementCount) grid.append(el("p", "empty", "No apps yet."));
-  openOverlay("All apps", grid, 5);
+  body.append(tools);
+  openOverlay("More", body, 4, hiddenApps.length ? "Hidden apps and TV tools." : "TV tools. Set hidden in catalog.json to keep an app here.");
 }
 
 function openInputs(): void {
@@ -711,27 +1031,6 @@ async function restartTV(): Promise<void> {
   }
 }
 
-function onDock(action: string): void {
-  switch (action) {
-    case "apps":
-      openApps();
-      break;
-    case "inputs":
-      openInputs();
-      break;
-    case "ambilight":
-      openAmbilight();
-      break;
-    case "settings":
-      openSettings();
-      break;
-    default:
-      homeGrid.row = homeGrid.rows[0]?.length ? 0 : firstNonEmptyRow(homeGrid.rows);
-      homeGrid.col = 0;
-      paintFocus();
-  }
-}
-
 async function launchApp(app: AppEntry): Promise<void> {
   if (MOCK) {
     toast("Preview mode: " + app.label);
@@ -887,6 +1186,10 @@ function tick(): void {
   if (idleDate) idleDate.textContent = dateLabel;
 
   const tv = data.state.tv;
+  if (heroAppId === "") {
+    const name = document.getElementById("tv-name");
+    if (name) name.textContent = data.settings.name || "FreeTitan";
+  }
   const sub = document.getElementById("sub");
   if (sub) {
     const bits = [greeting()];
@@ -1016,6 +1319,14 @@ function onKey(event: KeyboardEvent): void {
     postHook({ type: "key", ev: event.type, keyCode: rawCode, key: event.key || null, repeat: !!event.repeat });
     return;
   }
+  const target = event.target as HTMLElement | null;
+  if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
+    if (key === "Escape" && overlayGrid) {
+      event.preventDefault();
+      closeOverlay();
+    }
+    return;
+  }
   const back = key === "Escape" || key === "Backspace" || key === "BrowserBack" || key === "GoBack" || code === 27 || code === 8;
   if (back) {
     if (overlayGrid) {
@@ -1041,6 +1352,8 @@ function onKey(event: KeyboardEvent): void {
 function render(): void {
   const root = document.getElementById("app");
   if (!root) return;
+  stopFeatureCycle();
+  heroAppId = "";
   if (overlayEl) {
     overlayEl.remove();
     overlayEl = null;
@@ -1094,7 +1407,8 @@ function startUi(): void {
   });
   const overlay = new URLSearchParams(location.search).get("overlay");
   if (overlay === "settings") openSettings();
-  else if (overlay === "apps") openApps();
+  else if (overlay === "apps") openMore();
+  else if (overlay === "search") openSearch();
 }
 
 function fatal(err: unknown): void {

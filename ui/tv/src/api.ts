@@ -48,11 +48,19 @@ export type State = {
   };
 };
 
+export type FeaturedItem = { title: string; meta?: string; summary?: string };
+
 export type AppEntry = {
   id: string;
   label: string;
   kind: string;
   target?: string;
+  web?: string;
+  tagline?: string;
+  genre?: string;
+  accent?: string;
+  background?: string;
+  featured?: FeaturedItem[];
   rows?: string[];
   hidden?: boolean;
   icon?: string;

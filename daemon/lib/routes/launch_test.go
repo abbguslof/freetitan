@@ -90,6 +90,22 @@ func TestLaunchReportsBothBackendFailures(t *testing.T) {
 	}
 }
 
+func TestNativeLaunchUsesWebFallback(t *testing.T) {
+	srv, _, _ := setup(t, "", true)
+	srv.phi.answer = 20 * time.Millisecond
+	nam := &fakeWebLauncher{}
+	srv.webLauncher = nam
+	srv.appCatalog = &catalog.Catalog{Apps: []catalog.App{
+		{ID: "spotify", Label: "Spotify", Kind: catalog.Native, Target: "Spotify", Web: "https://open.spotify.com/"},
+	}}
+	if err := srv.Launch("spotify"); err != nil {
+		t.Fatal(err)
+	}
+	if len(nam.got) != 1 || nam.got[0] != "https://open.spotify.com/" {
+		t.Fatalf("urls=%v", nam.got)
+	}
+}
+
 func TestNativeLaunchDoesNotUseNAM(t *testing.T) {
 	srv, _, _ := setup(t, "", true)
 	srv.phi.answer = 20 * time.Millisecond

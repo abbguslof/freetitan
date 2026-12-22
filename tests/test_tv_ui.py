@@ -56,12 +56,21 @@ class TestTVUI(unittest.TestCase):
         self.assertIn('type: "alive"', main)
         self.assertIn("orderedApps", main)
         self.assertIn("profile.apps", main)
+        self.assertIn("pinnedApps", main)
+        self.assertIn("libraryApps", main)
+        self.assertIn("renderHero", main)
+        self.assertIn("openSearch", main)
+        self.assertIn("openMore", main)
+        api = (UI / "src" / "api.ts").read_text(encoding="utf-8")
+        for token in ("featured", "web", "tagline", "accent"):
+            self.assertIn(token, api)
         self.assertIn("Manrope", style)
         self.assertIn("prefers-reduced-motion", style)
         self.assertIn('role", "dialog"', main)
         self.assertIn('aria-live", "polite"', main)
-        self.assertIn("scale(1.2)", style)
-        self.assertIn("padding: 26px 30px 22px", style)
+        self.assertIn(".pinned-tile", style)
+        self.assertIn(".library-tile", style)
+        self.assertIn(".action-btn", style)
 
 
 if __name__ == "__main__":

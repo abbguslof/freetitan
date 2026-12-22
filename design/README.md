@@ -2,7 +2,7 @@
 
 | File | Use |
 | :--- | :--- |
-| `home.png` | The current Home, used in the README and docs: full-screen dusk scene, clock, weather, app shelf, inputs, and dock. |
+| `home.png` | The current Home: focused app banner with rotating featured info, pinned dock of six apps, full app library, and top-right actions. |
 | `setup.png` | The final first-run step: summary, access code, privacy, Home screen, and Apple Home. |
 | `remote.png` | The phone remote in a 390 by 844 viewport. |
 | `settings.png` | The TV Settings dialog with colour, clock, background, access, privacy, Home, and Apple Home. |
@@ -23,6 +23,8 @@ The three web apps render mock data with `?mock`:
 ```text
 http://127.0.0.1:8765/?mock
 http://127.0.0.1:8765/?mock&overlay=settings
+http://127.0.0.1:8765/?mock&overlay=search
+http://127.0.0.1:8765/?mock&overlay=apps
 http://127.0.0.1:8765/setup/?mock&step=4
 http://127.0.0.1:8765/remote/?mock
 ```
@@ -32,4 +34,5 @@ Build the apps with `sh tools/build_ui.sh`, serve `ui/tv/dist` at `/` with
 `daemon/assets/fonts` at `/fonts` and `design/wallpapers` at `/wallpapers`.
 Capture Home and Settings at 1920 by 1080, setup at 1440 by 1000, and the
 remote at 390 by 844. The mock data has no vendor app logos, so the tiles use
-letter marks; a TV build uses the stock logos from the firmware.
+accent-tinted letter marks; a TV build uses the stock logos from the firmware
+when they are present.

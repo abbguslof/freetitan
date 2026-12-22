@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Rework the Home around the Hume Launcher and Apple TV model: a focused app
+  banner with rotating featured titles, a translucent pinned dock for the first
+  six apps in `profile.apps`, and the full app library below. Add Search,
+  Inputs, and More action buttons to the top-right cluster. Search filters the
+  library by name, genre, tagline, and featured title. More holds hidden apps
+  and TV tools. Inputs opens the TV input picker next to Search.
+- Extend the app catalog with hero metadata and more services: `tagline`,
+  `genre`, `accent`, `background`, `featured`, and an optional `web` fallback
+  for native apps. Seed Netflix, YouTube, Prime Video, Disney+, Spotify, Apple
+  TV, Rakuten TV, Crunchyroll, Red Bull TV, Plex, Jellyfin, HBO Max,
+  Paramount+, Twitch, Deezer, Tidal, YouTube Music, and Kodi, and let
+  `launch.go` open the web fallback through the NAM browser helper when the
+  native launch fails.
 - Polish the Home layout toward the Hume Launcher reference: the title sits
   above the glass dock, six large 5:3 app cards fill the dock with a 1.2x
   focus lift, the clock and weather share one small status capsule, the dock

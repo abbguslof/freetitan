@@ -62,10 +62,18 @@ func (s *Server) Launch(id string) error {
 			phiErr = errors.New(outcome.Error)
 		}
 	}
-	if app.Kind != catalog.Web || s.webLauncher == nil {
+	// Web apps launch through the browser helper. A native app can name a web
+	// fallback so one tile works on models where the native app is missing.
+	fallback := ""
+	if app.Kind == catalog.Web {
+		fallback = app.Target
+	} else if app.Kind == catalog.Native {
+		fallback = app.Web
+	}
+	if fallback == "" || s.webLauncher == nil {
 		return phiErr
 	}
-	target, err := s.webLaunchURL(app.Target)
+	target, err := s.webLaunchURL(fallback)
 	if err != nil {
 		return fmt.Errorf("PHI launch failed: %v; %w", phiErr, err)
 	}

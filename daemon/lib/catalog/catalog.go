@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"regexp"
 	"sort"
@@ -34,14 +35,31 @@ var Kinds = []Kind{Native, Web, Action}
 // settings store use, so keep it URL- and JSON-safe.
 var appIDRE = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
 
+// Featured is one hero item shown while an app tile is focused. The catalog
+// is local metadata, not a live feed from the app.
+type Featured struct {
+	Title   string `json:"title"`
+	Meta    string `json:"meta,omitempty"`
+	Summary string `json:"summary,omitempty"`
+}
+
 // App is one catalog entry.
 type App struct {
-	ID     string   `json:"id"`
-	Label  string   `json:"label"`
-	Icon   string   `json:"icon,omitempty"`
-	Kind   Kind     `json:"kind"`
-	Target string   `json:"target,omitempty"`
-	Args   []string `json:"args,omitempty"`
+	ID         string   `json:"id"`
+	Label      string   `json:"label"`
+	Icon       string   `json:"icon,omitempty"`
+	Kind       Kind     `json:"kind"`
+	Target     string   `json:"target,omitempty"`
+	Args       []string `json:"args,omitempty"`
+	Tagline    string   `json:"tagline,omitempty"`
+	Genre      string   `json:"genre,omitempty"`
+	Accent     string   `json:"accent,omitempty"`
+	Background string   `json:"background,omitempty"`
+	// Web is an optional http(s) fallback URL for a native app. The server
+	// tries the native launch first and opens Web through the browser helper
+	// when the native launch fails.
+	Web      string     `json:"web,omitempty"`
+	Featured []Featured `json:"featured,omitempty"`
 	// Rows names the rows a tile belongs to (for example "home" or "apps").
 	Rows []string `json:"rows,omitempty"`
 	// Caps lists capability flags the tile needs; empty means always available.
@@ -50,6 +68,11 @@ type App struct {
 	Order int `json:"order,omitempty"`
 	// Hidden keeps an entry in the catalog but out of normal rows.
 	Hidden bool `json:"hidden,omitempty"`
+}
+
+func validHTTPURL(s string) bool {
+	u, err := url.Parse(s)
+	return err == nil && u.Host != "" && (u.Scheme == "http" || u.Scheme == "https")
 }
 
 // ValidID reports whether s can be an app id. The settings layer uses it to
@@ -70,7 +93,33 @@ func (a App) Validate() error {
 	if strings.TrimSpace(a.Target) == "" {
 		return fmt.Errorf("app %q: target required for kind %s", a.ID, a.Kind)
 	}
+	if a.Kind == Web && !validHTTPURL(a.Target) && !strings.HasPrefix(a.Target, "/") {
+		return fmt.Errorf("app %q: web target must be http(s) or a local path", a.ID)
+	}
+	if a.Web != "" && !validHTTPURL(a.Web) {
+		return fmt.Errorf("app %q: web fallback must be http(s)", a.ID)
+	}
+	if a.Accent != "" && !validHexColour(a.Accent) {
+		return fmt.Errorf("app %q: accent must be #rrggbb", a.ID)
+	}
+	for i, f := range a.Featured {
+		if strings.TrimSpace(f.Title) == "" {
+			return fmt.Errorf("app %q: featured[%d] title required", a.ID, i)
+		}
+	}
 	return nil
+}
+
+func validHexColour(s string) bool {
+	if len(s) != 7 || s[0] != '#' {
+		return false
+	}
+	for _, c := range s[1:] {
+		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F') {
+			return false
+		}
+	}
+	return true
 }
 
 func validKind(k Kind) bool {

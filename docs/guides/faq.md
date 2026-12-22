@@ -76,6 +76,21 @@ local home, setup wizard, phone remote, server, and Apple Home bridge, and
 keeps the same root and recovery path. You can also fork FreeTitan's home or
 replace its UI.
 
+## Can I add more apps?
+
+Yes. Edit `/etc/freetitan/catalog.json` inside the chroot or the seed in
+`rootfs-overlay/etc/freetitan/catalog.json`. Each entry can name a native
+TitanOS app, a web URL, or an action. A native entry can also carry a `web`
+fallback URL that the server opens through the NAM browser helper when the
+native launch fails. See [Customise FreeTitan](customize.md) and the
+[configuration reference](../reference/configuration.md).
+
+## Where do the banner recommendations come from?
+
+They come from the local `featured` list in the catalog, not from the
+streaming app or a cloud service. FreeTitan cycles through the configured
+titles while an app is focused. Edit the catalog to change them.
+
 ## Why does the first run ask for an access code?
 
 The server listens on the LAN and can control the TV. The wizard sets a code,
