@@ -57,7 +57,8 @@ These parts pass the host suite and still need a full check on the TV.
 
 ## Open checks
 
-- Confirm the TV Home key keeps FreeTitan on screen after the heartbeat fix.
+- Confirm the TV Home key keeps FreeTitan on screen after the heartbeat fix and
+  double Home opens the built-in default Home.
 - Confirm Wi-Fi setup finishes without the "signing up" spinner.
 - Confirm the phone remote on iPhone and Android, including the access code,
   keyboard, and restart flow.
@@ -65,8 +66,8 @@ These parts pass the host suite and still need a full check on the TV.
 - Confirm AirPlay and Cast on the lab TV.
 - Check web integration launch (`loadApp`) and the NAM helper
   (`freetitan-nam`) on the lab TV. PHI launch remains the first path.
-- Verify **Reset Home** on the TV with a broken custom UI, and confirm the
-  custom directory moves to a backup folder.
+- Verify **Go to default Home** on the TV with a broken custom UI, and confirm
+  the custom directory moves to a backup folder.
 - Re-run native app, media, and Ambilight checks when firmware or panel changes.
 - Keep the boot chain stock. Do not write boot areas or NFSB images.
 
@@ -81,7 +82,7 @@ research note.
 
 - Kill switch: `touch /mtd_rwarea/apdat/no_custom_rootfs` and cold boot.
 - Hook backups: `customer_env.sh.bak-before-custom-rootfs-*`.
-- A custom UI is moved to `custom-ui.removed-<timestamp>` by **Reset Home** or
+- A custom UI is moved to `custom-ui.removed-<timestamp>` by **Go to default Home** or
   `tools/deploy_custom_ui.py --remove`.
 - The toolkit's USB autoroot stick remains the first-class recovery path.
 

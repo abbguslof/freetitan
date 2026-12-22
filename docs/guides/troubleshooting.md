@@ -33,10 +33,11 @@ matches the image, and cold boot after the deploy.
 
 ## A custom UI broke Home or the remote
 
-Open `/remote/`, expand **Default Home**, and choose **Reset Home**. The server
-resets the default Home preferences and moves `/swdl/freetitan/custom-ui/` to
-`custom-ui.removed-<timestamp>`. If the custom UI also overrides `/remote/`,
-run this from a workstation:
+Press Home twice on the TV remote to load the built-in default Home. To reset
+the Home preferences and move the custom UI aside, open `/remote/`, expand
+**Default Home**, and choose **Go to default Home**. The server moves
+`/swdl/freetitan/custom-ui/` to `custom-ui.removed-<timestamp>`. If the custom
+UI also overrides `/remote/`, run this from a workstation:
 
 ```sh
 python3 tools/deploy_custom_ui.py --host <TV_IP> --remove

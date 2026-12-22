@@ -43,7 +43,7 @@ class TestRemoteUI(unittest.TestCase):
         self.assertIn("Block TitanOS telemetry and ads", main)
         self.assertIn('aria-label", "Volume down"', main)
         self.assertIn("resetHome", main)
-        self.assertIn("Reset Home", main)
+        self.assertIn("Go to default Home", main)
         style = (UI / "src" / "style.css").read_text(encoding="utf-8")
         self.assertIn("Manrope", style)
         self.assertNotIn("\n.app {", style)

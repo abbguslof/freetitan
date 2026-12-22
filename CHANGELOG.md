@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-- Add **Reset Home** to TV Settings and a **Default Home** card on the phone
+- Load the built-in default Home on a double Home press at
+  `/launcher?default=1`, even when a custom UI is installed. This bypasses a
+  custom UI without resetting settings or moving it away.
+- Add **Go to default Home** to TV Settings and a **Default Home** card on the phone
   remote, backed by `POST /api/home/reset`. It restores the default accent,
   clock, dock order, wallpaper, and weather, and moves a custom UI directory to
   `custom-ui.removed-<timestamp>` so the built Home returns immediately. It

@@ -93,7 +93,8 @@ workstation instead:
 python3 tools/install_home_hook.py --host <TV_IP> --install
 ```
 
-Cold boot after the install. Home twice opens the stock TitanOS home.
+Cold boot after the install. Press Home twice to open the built-in default
+FreeTitan Home. Use Settings to restore the stock Home.
 
 ## 6. Keep a way back
 

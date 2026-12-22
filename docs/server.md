@@ -52,7 +52,9 @@ The server accepts `-custom-ui <dir>`; `freetitan-init` passes
 serves it at `/` and `/launcher` and serves custom files before same-path
 files in the built dashboard. Server routes keep their own handlers. The
 directory is checked on each request, so removing `index.html` restores the
-built Home without a restart. See [Full custom UI](guides/custom-ui.md).
+built Home without a restart. `GET /` and `GET /launcher` with `?default=1`
+always serve the built Home, which is how the Home hook handles a double Home
+press. See [Full custom UI](guides/custom-ui.md).
 
 ## Runtime paths
 

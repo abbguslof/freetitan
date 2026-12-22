@@ -18,6 +18,7 @@ rootfs rebuild or data-image update leaves it alone.
 | Request | Served from |
 | :--- | :--- |
 | `GET /` and `GET /launcher` | `custom-ui/index.html` when it exists, else the built Home. |
+| `GET /?default=1` and `GET /launcher?default=1` | Always the built Home, even when a custom UI exists. |
 | Any other `GET` path | The matching file in `custom-ui/` when it exists, else the same path in the built dashboard. |
 | Server routes | Always the server: `/api/`, `/admin/`, `/ui/`, `/fonts/`, `/backgrounds/`, `/phi-hook.js`, `/custom-ui.js`, `/tvapp`, `/api/tvapp`, `/launcher/icon`, `/launcher/titan-icon`, and `/launcher/wallpaper`. |
 
@@ -111,9 +112,10 @@ window.addEventListener("keydown", function (event) {
 });
 ```
 
-The hook handles a single Home press (shows or focuses Home) and a double
-Home press (opens the stock TitanOS Home). Keep a clear focus state for every
-remote-reachable control.
+A single Home press shows or focuses Home. A double Home press loads the
+built-in default Home at `/launcher?default=1`, even when a custom UI is
+installed. It does not reset settings or move the custom UI away. Keep a clear
+focus state for every remote-reachable control.
 
 ## Use the API
 
@@ -162,16 +164,19 @@ code. Do not put tokens, credentials, or pairing data in the files you share.
 Review a custom UI you download from someone else the way you would review
 any code that can control your TV.
 
-To return to the built-in Home and reset its defaults:
+To return to the built-in Home:
 
-1. Open `/remote/`, expand **Default Home**, and choose **Reset Home**. From
-   the built Home, the same button is in TV Settings under **Default Home**.
-   Both call `POST /api/home/reset`. The server resets the Home accent, clock,
-   dock order, background, and weather, and moves `/swdl/freetitan/custom-ui/`
-   to `custom-ui.removed-<timestamp>`.
-2. If the custom UI overrides `/remote/` too, run
+1. Press Home twice on the TV remote. The hook loads the built-in default Home
+   without resetting settings or moving the custom UI.
+2. To reset the Home defaults and disable the custom UI, open `/remote/`, expand
+   **Default Home**, and choose **Go to default Home**. From the built Home,
+   the same button is in TV Settings under **Default Home**. Both call
+   `POST /api/home/reset`. The server resets the Home accent, clock, dock order,
+   background, and weather, and moves `/swdl/freetitan/custom-ui/` to
+   `custom-ui.removed-<timestamp>`.
+3. If the custom UI overrides `/remote/` too, run
    `python3 tools/deploy_custom_ui.py --host <TV_IP> --remove`.
-3. Reload Home. Keep the USB autoroot stick and the toolkit restore path as
+4. Reload Home. Keep the USB autoroot stick and the toolkit restore path as
    your fallback.
 
 The built-in `/setup/`, `/remote/`, `/admin/`, and `/api/` stay available

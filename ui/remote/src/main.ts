@@ -459,7 +459,7 @@ function defaultHomeCard(): HTMLElement {
     ),
   );
   det.append(
-    button("Reset Home", "key", () => {
+    button("Go to default Home", "key", () => {
       void (async () => {
         try {
           if (!MOCK) await resetHome();

@@ -147,13 +147,16 @@ Leave the location empty to hide the badge.
   phone remote. You can turn the bridge off in `server.json` if you do not use
   HomeKit.
 
-### Reset the default Home
+### Default Home and reset
 
-TV Settings and the phone remote under **Default Home** include **Reset Home**.
-It restores the default accent colour, clock format, dock order, built-in
-wallpaper, and clears the weather location. It keeps the TV name, network
-name, audio preference, privacy block, integrations, access code, and HomeKit
-settings.
+Press Home twice on the TV remote to open the built-in default Home. This
+bypasses a custom UI without resetting settings or moving the custom UI away.
+
+TV Settings and the phone remote under **Default Home** include **Go to default
+Home**. It restores the default accent colour, clock format, dock order,
+built-in wallpaper, and clears the weather location. It keeps the TV name,
+network name, audio preference, privacy block, integrations, access code, and
+HomeKit settings.
 
 If `/swdl/freetitan/custom-ui/` exists, the server moves it to
 `/swdl/freetitan/custom-ui.removed-<timestamp>` and serves the built Home

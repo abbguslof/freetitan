@@ -34,8 +34,8 @@ this repo owns the product layer.
 
 ## Acceptance
 
-- Pressing Home keeps FreeTitan on screen. Double Home opens the stock UI on
-  purpose.
+- Pressing Home keeps FreeTitan on screen. Double Home opens the built-in
+  default FreeTitan Home, even when a custom UI is installed.
 - The TV boots, tunes, plays DRM content, and switches HDMI through the stock
   media stack.
 - Setup, Wi-Fi, apps, inputs, and settings work from the TV and the phone
@@ -47,6 +47,6 @@ this repo owns the product layer.
   device identifiers.
 - The custom rootfs and data image survive a cold boot.
 - HomeKit shows the TV after pairing.
-- **Reset Home** restores the built-in Home and moves a custom UI to a backup
+- **Go to default Home** restores the built-in Home and moves a custom UI to a backup
   folder.
 - The kill switch and hook backup restore the stock UI.

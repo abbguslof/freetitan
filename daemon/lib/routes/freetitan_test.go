@@ -123,6 +123,12 @@ func TestCustomUIOverrideAndFallback(t *testing.T) {
 	if code, body := get("/custom-ui.js"); code != http.StatusOK || !strings.Contains(body, "FreeTitan") {
 		t.Fatalf("helper: code=%d len=%d", code, len(body))
 	}
+	// Double Home loads the built-in default Home even with a custom UI.
+	for _, path := range []string{"/launcher?default=1", "/?default=1"} {
+		if code, body := get(path); code != http.StatusOK || body != "built-home" {
+			t.Fatalf("%s default fallback: code=%d body=%q", path, code, body)
+		}
+	}
 
 	if err := os.Remove(filepath.Join(custom, "index.html")); err != nil {
 		t.Fatal(err)

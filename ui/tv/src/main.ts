@@ -924,7 +924,7 @@ function openSettings(): void {
   resetGroup.append(
     el("p", "hint", "Restore the built-in look, dock order, and wallpaper. A custom UI moves to a backup folder."),
   );
-  const resetButton = button("Reset Home", "chip", () => void resetDefaultHome());
+  const resetButton = button("Go to default Home", "chip", () => void resetDefaultHome());
   resetButton.style.alignSelf = "flex-start";
   resetGroup.append(resetButton);
   left.append(resetGroup);

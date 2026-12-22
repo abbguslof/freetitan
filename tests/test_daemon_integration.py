@@ -138,12 +138,21 @@ class TestDaemonIntegration(unittest.TestCase):
             "index.html.orig",
             "chcon -R -t default_t",
             "cold boot",
+            "built-in default Home",
         ):
             self.assertIn(token, text)
         self.assertEqual(
             install_home_hook.shquote("a'b"),
             "'a'\"'\"'b'",
         )
+
+    def test_hook_double_home_opens_builtin_default(self):
+        hook = (DAEMON / "assets" / "phi-hook.js").read_text(encoding="utf-8")
+        self.assertIn("function defaultHome", hook)
+        self.assertIn("&default=1", hook)
+        self.assertIn("defaultHome('double-home')", hook)
+        self.assertIn("defaultHome('double-home-iframe')", hook)
+        self.assertNotIn("if (r === 'stock')", hook)
 
     @unittest.skipUnless(shutil.which("go"), "go not installed")
     def test_daemon_tests(self):

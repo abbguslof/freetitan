@@ -197,9 +197,11 @@ func (s *Server) Handler() http.Handler {
 				return
 			}
 			w.Header().Set("Cache-Control", "no-store")
-			if custom := s.customIndex(); custom != "" {
-				http.ServeFile(w, r, custom)
-				return
+			if r.URL.Query().Get("default") != "1" {
+				if custom := s.customIndex(); custom != "" {
+					http.ServeFile(w, r, custom)
+					return
+				}
 			}
 			http.ServeFile(w, r, index)
 		}

@@ -162,6 +162,7 @@ origin. JSON routes require `Content-Type: application/json`.
 | `/backgrounds/<hash>.<ext>` | none | One uploaded picture. The content hash is the address. |
 | `/custom-ui.js` | none | Optional helper for a custom UI: handshake, events, and API auth. |
 | `/setup/`, `/remote/`, static dashboard files | LAN | Built dashboard files; a custom UI file at the same path wins. |
+| `/?default=1`, `/launcher?default=1` | LAN | The built Home, even when a custom UI exists. |
 | `/api/launcher/enabled` | none | Home hook kill switch and layer for the PHI page. |
 | `/api/launcher/background` | none | Embedded launcher background view. |
 | `/api/launcher/wallpaper?slot=<name>` | none | One time-of-day wallpaper picture. |

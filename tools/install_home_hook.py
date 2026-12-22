@@ -7,7 +7,8 @@ tool copies that page, relabels it, adds a one-line loader, and leaves the
 stock page as `index.html.orig` inside the copy.
 
 The hook makes Home open the FreeTitan home immediately (Home twice opens the
-stock TitanOS home) and bridges the native functions the home needs. It is the
+built-in default Home, bypassing a custom UI) and bridges the native functions
+the home needs. It is the
 Cactarium solution to the same problem the older offline-launcher trigger
 solved, without the ARM hard-float preload object.
 

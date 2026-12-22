@@ -11,7 +11,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = 'phi-hook/0.38';
+  var VERSION = 'phi-hook/0.39';
   try {
     if (window.__cactariumPhiHook) return;      // double include (ui/page + PHI/page)
     if (window.top !== window) return;          // only the top PHI document
@@ -24,7 +24,7 @@
       if (cs && cs.src) { var m = /^(https?:\/\/[^\/]+)/.exec(cs.src); if (m) BASE = m[1]; }
     } catch (e) { /* keep default */ }
     var ALLOWED_ORIGINS = [BASE, 'http://localhost:8088', 'http://127.0.0.1:8088', 'http://localhost:8090', 'http://127.0.0.1:8090'];
-    // Double-Home escape. The IR remote can deliver repeated keydowns (170-320 ms
+    // Double-Home detection. The IR remote can deliver repeated keydowns (170-320 ms
     // apart, e.repeat unset) while the key is held, so a second keydown alone is
     // not a second press. A real double press is: keydown, keyup, NEW keydown,
     // all within DOUBLE_HOME_MS of the first keydown. A keydown closer than
@@ -261,7 +261,12 @@
     // fresh iframe took ~1 s to draw, which left the TitanOS launcher on
     // screen after a wake-up (seen on the TV). A frame that stopped sending
     // "alive" is thrown away and loaded again.
-    function ensureFrame() {
+    function launcherURL(useDefault) {
+      return BASE + '/launcher?hook=' + encodeURIComponent(VERSION) + '&_=' + now() +
+        (useDefault ? '&default=1' : '');
+    }
+
+    function ensureFrame(useDefault) {
       var body = document.body;
       if (!body) throw new Error('no body');
       if (st.box && st.box.parentNode && st.ready && now() - st.lastAlive > ALIVE_TIMEOUT_MS && now() - st.lastTick < 1500) {
@@ -269,7 +274,18 @@
         try { st.box.parentNode.removeChild(st.box); } catch (e) { /* ignore */ }
         st.box = st.frame = null; st.ready = false;
       }
-      if (st.box && st.box.parentNode) return;
+      if (st.box && st.box.parentNode) {
+        if (useDefault && st.frame) {
+          st.ready = false;
+          st.lastAlive = now();
+          st.defaultFrame = true;
+          try {
+            st.frame.src = launcherURL(true);
+            diag('frame-default', {});
+          } catch (e) { diag('frame-default-error', { err: errStr(e) }); }
+        }
+        return;
+      }
       var box = document.createElement('div');
       box.id = 'cactarium-launcher';
       box.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%;z-index:' + Z +
@@ -280,21 +296,22 @@
       fr.style.cssText = 'border:0;margin:0;padding:0;width:100%;height:100%;display:block;background:#000;';
       fr.setAttribute('tabindex', '0');
       fr.setAttribute('allowtransparency', 'false');
-      fr.onload = function () { diag('frame-load', {}); if (st.visible) focusFrame(); };
-      fr.src = BASE + '/launcher?hook=' + encodeURIComponent(VERSION) + '&_=' + now();
+      fr.onload = function () { diag('frame-load', { defaultFrame: !!st.defaultFrame }); if (st.visible) focusFrame(); };
+      st.defaultFrame = !!useDefault;
+      fr.src = launcherURL(!!useDefault);
       box.appendChild(fr);
       body.appendChild(box);
       st.box = box; st.frame = fr; st.ready = false; st.lastAlive = now();
     }
     function preload() {
-      try { if (st.enabled && !st.visible) ensureFrame(); } catch (e) { /* ignore */ }
+      try { if (st.enabled && !st.visible) ensureFrame(false); } catch (e) { /* ignore */ }
     }
 
-    function show(reason) {
+    function show(reason, useDefault) {
       st.appOut = 0;
       if (st.visible) return;
       hookScheduler();          // in case Scheduler did not exist yet when the hook loaded
-      ensureFrame();
+      ensureFrame(!!useDefault);
       bringFront();
       st.box.style.zIndex = String(Z);
       st.box.style.visibility = 'visible';
@@ -459,6 +476,36 @@
       return how;
     }
 
+    // The built-in default Home is always served at /launcher?default=1, even
+    // when a custom UI is installed. A double Home press opens it without
+    // resetting settings or moving the custom UI away.
+    function defaultHome(reason) {
+      diag('home-default', { reason: reason, visible: st.visible, backdrop: st.backdrop });
+      if (!st.enabled) { refreshEnabled(); return 'pass'; }
+      if (!sched() || !pages()) { diag('home-pass', { why: 'PHI not ready' }); return 'pass'; }
+      refreshEnabled();
+      if (st.backdrop) closeBackdropPage();
+      if (st.visible) {
+        clearTimeout(st.readyTimer);
+        try { ensureFrame(true); } catch (e) { diag('default-error', { err: errStr(e) }); return 'pass'; }
+        st.box.style.visibility = 'visible';
+        st.box.style.zIndex = String(Z);
+        st.lastAlive = now();
+        focusFrame();
+        st.readyTimer = setTimeout(function () {
+          if (st.visible && !st.ready) { diag('ready-timeout', {}); stockHome('ready-timeout'); }
+        }, READY_TIMEOUT_MS);
+        return 'swallow';
+      }
+      if (leaveSourceThenShow(true)) return 'swallow';
+      try { show('default-home', true); } catch (e) {
+        diag('show-error', { err: errStr(e) });
+        hide({ restore: true });
+        return 'pass';
+      }
+      return 'swallow';
+    }
+
     /* ---------- Home handling ---------- */
     function isHome(e) {
       var k = e && e.keyCode;
@@ -504,20 +551,20 @@
         if (st.lastDown !== at) return;          // more keydowns came: the key is being held
         st.firstDown = 0; st.upSinceFirst = false;
         diag('home', { source: 'settled', double: true, visible: st.visible });
-        stockHome('double-home');
+        if (defaultHome('double-home') === 'pass') stockHome('double-home');
       }, SETTLE_MS);
     }
 
     function onHome(source, kind) {
       diag('home', { source: source, enabled: st.enabled, visible: st.visible, double: kind === 'double', upSeen: st.upSeen, layer: st.layer });
-      if (kind === 'double') return 'stock';
+      if (kind === 'double') return 'default';
       if (!sched() || !pages()) { diag('home-pass', { why: 'PHI not ready' }); return 'pass'; }
       if (!st.enabled) { diag('home-pass', { why: 'disabled or unreachable' }); refreshEnabled(); return 'pass'; }
       refreshEnabled();   // keep the kill switch fresh for the next press
       if (st.visible && st.backdrop) { closeBackdropPage(); return 'swallow'; }
       if (st.visible) { postToFrame({ type: 'home' }); return 'swallow'; }
-      if (leaveSourceThenShow()) return 'swallow';
-      try { show('home'); } catch (e) { diag('show-error', { err: errStr(e) }); hide({ restore: true }); return 'pass'; }
+      if (leaveSourceThenShow(false)) return 'swallow';
+      try { show('home', false); } catch (e) { diag('show-error', { err: errStr(e) }); hide({ restore: true }); return 'pass'; }
       return 'swallow';
     }
 
@@ -528,7 +575,7 @@
     // TV). The launcher goes up once PHI has exited, or an exit while it is up
     // would be kept out (systemExit). Back returns through returnToSource.
     var STREAMING_TV = 26;
-    function leaveSourceThenShow() {
+    function leaveSourceThenShow(useDefault) {
       var S = sched(), src = safe(function () { return S.sourceTypeId; }, null);
       if (typeof src !== 'number' || src === SOURCE_ENUM.SmartTV || src === SOURCE_ENUM.INTERNET || !fn('RpcSourceSwitch')) return false;
       var smart = SOURCE_ENUM.SmartTV;
@@ -547,7 +594,7 @@
       }, function (e) {
         diag('left-source-error', { from: src, err: errStr(e) });
       }).then(function () {
-        try { show('home'); } catch (e) { diag('show-error', { err: errStr(e) }); hide({ restore: true }); }
+        try { show(useDefault ? 'default-home' : 'home', !!useDefault); } catch (e) { diag('show-error', { err: errStr(e) }); hide({ restore: true }); }
       });
       return true;
     }
@@ -614,10 +661,8 @@
             return;
           }
           var r = onHome('window-capture', kind);
-          if (r === 'stock') {
-            if (!st.visible) return;      // overlay not up: let this Home through, PHI runs the stock path itself
-            stockHome('double-home');     // overlay up: close it and run the stock path ourselves
-            st.swallowKeyup = true; swallow(e);
+          if (r === 'default') {
+            if (defaultHome('double-home') === 'swallow') { st.swallowKeyup = true; swallow(e); }
             return;
           }
           if (r === 'swallow') { st.swallowKeyup = true; swallow(e); }
@@ -889,8 +934,9 @@
         if (type === 'alive') { st.lastAlive = now(); return; }
         if (type === 'ready') {
           st.ready = true; st.lastAlive = now(); if (st.visible) focusFrame();   // may be a preload
-          diag('ready', { frameKeys: d.info || null });
+          diag('ready', { frameKeys: d.info || null, defaultFrame: !!st.defaultFrame });
           postToFrame({ type: 'hello', v: VERSION, caps: capabilities(), visible: !!st.visible });
+          if (st.visible) postToFrame({ type: 'shown', reason: st.defaultFrame ? 'default-home' : 'ready' });
           return;
         }
         if (type === 'key') {            // key the launcher did not use (Home, volume, ...)
@@ -901,7 +947,7 @@
             if (kind === 'up' || kind === 'repeat') return;
             if (kind === 'maybe-double') { settleDouble(); return; }
             var r = onHome('iframe', kind);
-            if (r === 'stock') stockHome('double-home-iframe');
+            if (r === 'default') defaultHome('double-home-iframe');
           } else if (d.ev === 'keydown' && typeof d.keyCode === 'string') {
             var S = sched();
             try { if (S && S.dispatch) S.dispatch({ type: 'keydown', keyCode: d.keyCode }); } catch (e) { diag('forward-error', { err: errStr(e) }); }
