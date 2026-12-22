@@ -138,55 +138,55 @@ function mockData(): Data {
       },
     },
     apps: [
-      { id: "netflix", label: "Netflix", kind: "native", accent: "#e50914", tagline: "Series, films, and originals.", genre: "Streaming", featured: [
+      { id: "netflix", label: "Netflix", kind: "native", icon: "/icons/banner/netflix.jpg", accent: "#e50914", tagline: "Series, films, and originals.", genre: "Streaming", featured: [
         { title: "Stranger Things", meta: "Series · Sci-fi · Horror", summary: "A group of friends uncover dark secrets in Hawkins, Indiana." },
         { title: "Wednesday", meta: "Series · Comedy · Mystery", summary: "Wednesday Addams studies at Nevermore Academy and investigates a mystery." },
         { title: "Squid Game", meta: "Series · Thriller · Drama", summary: "Cash-strapped players compete in deadly children's games." },
       ] },
-      { id: "youtube", label: "YouTube", kind: "native", accent: "#ff0033", tagline: "Videos, music, and live streams.", genre: "Video", featured: [
+      { id: "youtube", label: "YouTube", kind: "native", icon: "/icons/banner/youtube.jpg", accent: "#ff0033", tagline: "Videos, music, and live streams.", genre: "Video", featured: [
         { title: "Trending", meta: "Videos · Music · Live", summary: "Popular videos and live streams from around the world." },
         { title: "Live now", meta: "Live · News · Sports", summary: "Live coverage and events from channels you follow." },
       ] },
-      { id: "prime", label: "Prime Video", kind: "native", accent: "#00a8e1", tagline: "Films, series, and originals.", genre: "Streaming", featured: [
+      { id: "prime", label: "Prime Video", kind: "native", icon: "/icons/banner/prime.jpg", accent: "#00a8e1", tagline: "Films, series, and originals.", genre: "Streaming", featured: [
         { title: "The Boys", meta: "Series · Action · Drama", summary: "Superheroes abuse their powers and a team of vigilantes takes them on." },
         { title: "The Rings of Power", meta: "Series · Fantasy · Adventure", summary: "The history of Middle-earth returns to the Second Age." },
       ] },
-      { id: "disney", label: "Disney+", kind: "native", accent: "#1f80e0", tagline: "Disney, Pixar, Marvel, Star Wars, and National Geographic.", genre: "Streaming", featured: [
+      { id: "disney", label: "Disney+", kind: "native", icon: "/icons/banner/disney.jpg", accent: "#1f80e0", tagline: "Disney, Pixar, Marvel, Star Wars, and National Geographic.", genre: "Streaming", featured: [
         { title: "The Mandalorian", meta: "Series · Sci-fi · Western", summary: "A lone bounty hunter travels the galaxy with a mysterious child." },
         { title: "Loki", meta: "Series · Sci-fi · Adventure", summary: "The God of Mischief steps into a new timeline." },
       ] },
-      { id: "spotify", label: "Spotify", kind: "native", accent: "#1db954", tagline: "Music, podcasts, and playlists.", genre: "Music", featured: [
+      { id: "spotify", label: "Spotify", kind: "native", icon: "/icons/banner/spotify.jpg", accent: "#1db954", tagline: "Music, podcasts, and playlists.", genre: "Music", featured: [
         { title: "Discover Weekly", meta: "Playlist · Music", summary: "A personal playlist built from the music you listen to." },
         { title: "Today's Top Hits", meta: "Playlist · Music", summary: "The biggest songs on Spotify right now." },
       ] },
-      { id: "appletv", label: "Apple TV", kind: "native", accent: "#e5e7eb", tagline: "Apple originals and films.", genre: "Streaming", featured: [
+      { id: "appletv", label: "Apple TV", kind: "native", icon: "/icons/banner/appletv.jpg", accent: "#e5e7eb", tagline: "Apple originals and films.", genre: "Streaming", featured: [
         { title: "Foundation", meta: "Series · Sci-fi · Drama", summary: "A band of exiles fights to save humanity and rebuild civilization." },
         { title: "Severance", meta: "Series · Drama · Mystery", summary: "Employees at Lumon Industries separate work memories from personal life." },
       ] },
-      { id: "rakuten", label: "Rakuten TV", kind: "native", accent: "#bf0000", tagline: "Films, series, and rentals.", genre: "Streaming", featured: [
+      { id: "rakuten", label: "Rakuten TV", kind: "native", icon: "/icons/banner/rakuten.jpg", accent: "#bf0000", tagline: "Films, series, and rentals.", genre: "Streaming", featured: [
         { title: "New releases", meta: "Films · Rent or buy", summary: "Recent films and series to rent or buy from the store." },
       ] },
-      { id: "crunchyroll", label: "Crunchyroll", kind: "native", accent: "#f47521", tagline: "Anime series, films, and simulcasts.", genre: "Anime", featured: [
+      { id: "crunchyroll", label: "Crunchyroll", kind: "native", icon: "/icons/banner/crunchyroll.jpg", accent: "#f47521", tagline: "Anime series, films, and simulcasts.", genre: "Anime", featured: [
         { title: "One Piece", meta: "Anime · Adventure · Fantasy", summary: "Monkey D. Luffy and his crew search for the ultimate treasure." },
       ] },
-      { id: "redbull", label: "Red Bull TV", kind: "native", accent: "#ffd400", tagline: "Action sports, adventure, and live events.", genre: "Sports", featured: [
+      { id: "redbull", label: "Red Bull TV", kind: "native", icon: "/icons/banner/redbull.jpg", accent: "#ffd400", tagline: "Action sports, adventure, and live events.", genre: "Sports", featured: [
         { title: "Red Bull Rampage", meta: "Event · Mountain biking", summary: "Riders take on a steep desert course built for big lines." },
       ] },
-      { id: "plex_tv", label: "Plex", kind: "native", accent: "#e5a00d", tagline: "Your media library and free channels.", genre: "Media", featured: [
+      { id: "plex_tv", label: "Plex", kind: "native", icon: "/icons/banner/plex_tv.jpg", accent: "#e5a00d", tagline: "Your media library and free channels.", genre: "Media", featured: [
         { title: "Your library", meta: "Films · Series · Music", summary: "Play media from your own Plex server on the TV." },
       ] },
-      { id: "jellyfin_tv", label: "Jellyfin", kind: "native", accent: "#00a4dc", tagline: "Your open-source media server.", genre: "Media" },
-      { id: "hbomax", label: "HBO Max", kind: "native", accent: "#6f3ff5", tagline: "HBO originals, films, and series.", genre: "Streaming", featured: [
+      { id: "jellyfin_tv", label: "Jellyfin", kind: "native", icon: "/icons/banner/jellyfin_tv.jpg", accent: "#00a4dc", tagline: "Your open-source media server.", genre: "Media" },
+      { id: "hbomax", label: "HBO Max", kind: "native", icon: "/icons/banner/hbomax.jpg", accent: "#6f3ff5", tagline: "HBO originals, films, and series.", genre: "Streaming", featured: [
         { title: "House of the Dragon", meta: "Series · Fantasy · Drama", summary: "The Targaryen civil war begins two centuries before Game of Thrones." },
       ] },
-      { id: "paramount", label: "Paramount+", kind: "native", accent: "#0064ff", tagline: "Paramount originals, films, and live TV.", genre: "Streaming" },
-      { id: "twitch", label: "Twitch", kind: "native", accent: "#9146ff", tagline: "Live streams, gaming, and chat.", genre: "Live" },
-      { id: "deezer", label: "Deezer", kind: "native", accent: "#a238ff", tagline: "Music, podcasts, and playlists.", genre: "Music" },
-      { id: "tidal", label: "Tidal", kind: "native", accent: "#00d2d3", tagline: "High-fidelity music and videos.", genre: "Music" },
-      { id: "youtube_music", label: "YouTube Music", kind: "native", accent: "#ff0033", tagline: "Songs, videos, and live sets.", genre: "Music" },
-      { id: "kodi", label: "Kodi", kind: "native", accent: "#17b2e5", tagline: "Your local media player.", genre: "Media", hidden: true },
-      { id: "stremio", label: "Stremio", kind: "web", accent: "#7b5cff", tagline: "Streaming add-ons in the browser.", genre: "Media" },
-      { id: "homeassistant", label: "Home Assistant", kind: "web", accent: "#41bdf5", tagline: "Your smart home dashboard.", genre: "Home" },
+      { id: "paramount", label: "Paramount+", kind: "native", icon: "/icons/banner/paramount.jpg", accent: "#0064ff", tagline: "Paramount originals, films, and live TV.", genre: "Streaming" },
+      { id: "twitch", label: "Twitch", kind: "native", icon: "/icons/banner/twitch.jpg", accent: "#9146ff", tagline: "Live streams, gaming, and chat.", genre: "Live" },
+      { id: "deezer", label: "Deezer", kind: "native", icon: "/icons/banner/deezer.jpg", accent: "#a238ff", tagline: "Music, podcasts, and playlists.", genre: "Music" },
+      { id: "tidal", label: "Tidal", kind: "native", icon: "/icons/banner/tidal.jpg", accent: "#00d2d3", tagline: "High-fidelity music and videos.", genre: "Music" },
+      { id: "youtube_music", label: "YouTube Music", kind: "native", icon: "/icons/banner/youtube_music.jpg", accent: "#ff0033", tagline: "Songs, videos, and live sets.", genre: "Music" },
+      { id: "kodi", label: "Kodi", kind: "native", icon: "/icons/banner/kodi.jpg", accent: "#17b2e5", tagline: "Your local media player.", genre: "Media", hidden: true },
+      { id: "stremio", label: "Stremio", kind: "web", icon: "/icons/banner/stremio.jpg", accent: "#7b5cff", tagline: "Streaming add-ons in the browser.", genre: "Media" },
+      { id: "homeassistant", label: "Home Assistant", kind: "web", icon: "/icons/banner/homeassistant.jpg", accent: "#41bdf5", tagline: "Your smart home dashboard.", genre: "Home" },
     ],
     backgrounds: [],
     caps: { level: 3.5, safe: true, flags: { custom_nfsb_mount: true } },
@@ -331,6 +331,7 @@ function appTile(app: AppEntry, cls: string): HTMLElement {
   b.dataset.focus = "1";
   b.dataset.app = app.id;
   b.setAttribute("aria-label", app.label + (app.kind === "web" ? ", web app" : ", app"));
+  if (app.icon) b.classList.add("has-icon");
   applyAccentTint(b, app);
   b.append(appIcon(app));
   if (!cls.includes("pinned-tile")) b.append(el("span", "tile-label", app.label));

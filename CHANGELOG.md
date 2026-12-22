@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Add rectangular typographic banner icons for every seed app in
+  `ui/tv/public/icons/banner/` and point catalog entries at them, so the
+  pinned dock and app library show coloured app banners instead of letter
+  marks. The build still stages the four stock firmware logos under `/icons/`
+  for catalog entries that want them.
+- Raise the first Home screen by 100px so the app library header and the top
+  edge of its first row peek in at the bottom. Stack the top-right clock over
+  the date in the corner and drop the old pill.
 - Make the Home layout closer to tvOS and Hume: the first screen is a
   full-bleed banner with the focused app's featured title and one meta line
   at bottom-left, and the six-app glass dock at the bottom with icon-only

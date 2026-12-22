@@ -116,7 +116,7 @@ button {
 
 .hero-screen {
   position: relative;
-  min-height: 100vh;
+  min-height: calc(100vh - 100px);
   display: flex;
   flex-direction: column;
   padding: clamp(18px, 2.8vh, 34px) clamp(26px, 3.6vw, 56px) clamp(20px, 3vh, 34px);
@@ -184,31 +184,27 @@ button {
 .clock-capsule {
   display: flex;
   align-items: center;
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  background: rgba(12, 14, 20, 0.4);
-  backdrop-filter: blur(22px) saturate(1.2);
-  -webkit-backdrop-filter: blur(22px) saturate(1.2);
 }
 
 .clockbox {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
   text-shadow: 0 1px 16px rgba(0, 0, 0, 0.5);
 }
 
 .time {
   font-family: var(--display);
-  font-size: clamp(18px, 1.4vw, 24px);
+  font-size: clamp(22px, 1.75vw, 30px);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
 .date {
-  font-size: clamp(11px, 0.72vw, 13px);
+  font-size: clamp(11px, 0.74vw, 14px);
   color: rgba(255, 255, 255, 0.6);
 }
 
@@ -350,7 +346,12 @@ button {
   color: var(--ink);
   cursor: pointer;
   outline: none;
+  overflow: hidden;
   transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.pinned-tile.has-icon {
+  padding: 0;
 }
 
 .pinned-tile .mono {
@@ -374,6 +375,14 @@ button {
   object-fit: contain;
   border-radius: 12px;
   flex: 0 0 auto;
+}
+
+.pinned-tile.has-icon .icon {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  display: block;
 }
 
 .pinned-tile.focus,
@@ -494,7 +503,16 @@ button {
   color: var(--ink);
   cursor: pointer;
   outline: none;
+  overflow: hidden;
   transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.library-tile.has-icon {
+  padding: 0;
+}
+
+.library-tile.has-icon .tile-label {
+  display: none;
 }
 
 .library-tile .mono {
@@ -517,6 +535,14 @@ button {
   object-fit: contain;
   border-radius: 7px;
   flex: 0 0 auto;
+}
+
+.library-tile.has-icon .icon {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  display: block;
 }
 
 .library-tile .tile-label {
@@ -666,10 +692,10 @@ button {
 }
 
 .app-card .icon {
-  width: 48px;
-  height: 48px;
+  width: 76px;
+  height: 46px;
   object-fit: contain;
-  border-radius: 10px;
+  border-radius: 8px;
   flex: 0 0 auto;
 }
 
@@ -1136,7 +1162,10 @@ button {
 }
 
 .search-result .icon {
+  width: 52px;
+  height: 36px;
   object-fit: contain;
+  border-radius: 6px;
 }
 
 .result-text {

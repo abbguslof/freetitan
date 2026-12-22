@@ -1,10 +1,16 @@
 # Provenance
 
 The product screenshots (`home.png`, `setup.png`, `remote.png`, `settings.png`)
-come from the FreeTitan web apps in mock mode. They are MIT. The mock tiles
-use accent-tinted letter marks; the TV build reads the stock app logos from
-the owner's firmware at build time. The banner featured titles and metadata
-are example catalog entries in the mock data, not live recommendations.
+come from the FreeTitan web apps in mock mode. They are MIT. The app tiles use
+the banner icons in `ui/tv/public/icons/banner/`; the TV build can also stage
+the stock app logos from the owner's firmware at build time. The banner
+featured titles and metadata are example catalog entries in the mock data, not
+live recommendations.
+
+The banner icons in `ui/tv/public/icons/banner/` are original typographic
+artwork for FreeTitan: app names set in Outfit on accent-tinted backgrounds.
+They are MIT. They are not official app logos. App names and trademarks remain
+the property of their owners.
 
 `wallpapers/05.jpg` is a generated dusk landscape for FreeTitan, made with
 ImageMagick gradients, blurred light layers, and ridge shapes. It is MIT.

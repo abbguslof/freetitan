@@ -121,7 +121,7 @@ FreeTitan does not ship that secret.
 | `label` | yes | Text shown on the tile. |
 | `kind` | yes | `native`, `web`, or `action`. |
 | `target` | yes | App name, URL, or action name. |
-| `icon` | no | Path such as `/icons/netflix.png`. |
+| `icon` | no | Path such as `/icons/banner/netflix.jpg`, or `/icons/netflix.png` for the stock logo staged from firmware. Apps without an icon use an accent-tinted letter mark. |
 | `web` | no | Optional `http(s)` fallback URL for a native app. The server tries the native launch first, then opens this URL through the browser helper. |
 | `tagline` | no | Short banner line under the app name. |
 | `genre` | no | Short category shown in the banner and searched by Search. |

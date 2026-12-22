@@ -115,9 +115,14 @@ Stremio, and Home Assistant. A connection needs an `http://` or `https://`
 URL with a host to become active. The server adds one web tile per active
 connection to `/api/catalog`.
 
-The build copies the four stock app logos from the TV firmware when it finds
-the offline-launcher directory. Other apps use their accent-tinted letter
-mark; the real build uses logos from firmware when present.
+Banner icons ship in `ui/tv/public/icons/banner/` and the seed catalog points
+each app at `/icons/banner/<id>.jpg`. They are simple typographic banners in
+each app's accent colour, not official logos. Set `icon` to any local image
+path or URL to replace one. The build also stages the four stock app logos
+from the TV firmware under `/icons/` (`/icons/netflix.png`,
+`/icons/youtube.png`, `/icons/prime.png`, `/icons/disney.png`); point a
+catalog entry at one of those paths to use it instead. Apps without an icon
+fall back to an accent-tinted letter mark.
 
 ### Weather
 

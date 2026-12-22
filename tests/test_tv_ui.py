@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import json
 import unittest
 from pathlib import Path
 
@@ -34,6 +35,17 @@ class TestTVUI(unittest.TestCase):
             "/api/backgrounds",
         ):
             self.assertIn(token, source)
+
+    def test_catalog_banner_icons_exist(self):
+        catalog = json.loads(
+            (REPO_ROOT / "rootfs-overlay" / "etc" / "freetitan" / "catalog.json").read_text(encoding="utf-8")
+        )
+        for app in catalog["apps"]:
+            if app.get("kind") == "action":
+                continue
+            icon = app.get("icon", "")
+            self.assertTrue(icon.startswith("/icons/banner/"), app["id"])
+            self.assertTrue((UI / "public" / icon.lstrip("/")).is_file(), icon)
 
     def test_build_stages_tv(self):
         build = (REPO_ROOT / "tools" / "build_custom_rootfs.py").read_text(encoding="utf-8")

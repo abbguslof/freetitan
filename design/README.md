@@ -8,6 +8,7 @@
 | `settings.png` | The TV Settings dialog with colour, clock, background, access, privacy, Home, and Apple Home. |
 | `wallpapers/05.jpg` | The built-in dusk wallpaper. |
 | `PROVENANCE.md` | Where these assets come from. |
+| `../ui/tv/public/icons/banner/` | Rectangular typographic banner icons for the seed catalog. |
 
 The repository banner, logo, and social preview live in `../assets/`:
 `banner.svg`, `freetitan.svg`, and `social-preview.png`.

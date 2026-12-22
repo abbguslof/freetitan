@@ -71,6 +71,9 @@ blocklists.
 - `design/home.png`, `design/setup.png`, `design/remote.png`, and
   `design/settings.png`: captured from FreeTitan. MIT.
 - `design/wallpapers/05.jpg`: generated for FreeTitan. MIT.
+- `ui/tv/public/icons/banner/`: original typographic app banner icons for
+  FreeTitan, set in Outfit on accent backgrounds. MIT. They are not official
+  logos; app names remain trademarks of their owners.
 - `assets/banner.svg`, `assets/freetitan.svg`, `assets/social-preview.png`,
   and `docs/logo/freetitan.svg`: original FreeTitan branding art. MIT. The
   social preview renders wording in the Outfit and Manrope fonts and the
