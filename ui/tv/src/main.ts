@@ -302,7 +302,7 @@ function orderedApps(includeTV: boolean): AppEntry[] {
 function appsStrip(): HTMLElement {
   const strip = el("div", "strip");
   strip.id = "apps-row";
-  const apps = orderedApps(false).slice(0, 8);
+  const apps = orderedApps(false).slice(0, 6);
   if (apps.length === 0) {
     strip.append(el("p", "empty", "No apps yet. Add connections from the phone remote."));
   } else {

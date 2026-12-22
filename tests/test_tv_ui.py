@@ -60,6 +60,8 @@ class TestTVUI(unittest.TestCase):
         self.assertIn("prefers-reduced-motion", style)
         self.assertIn('role", "dialog"', main)
         self.assertIn('aria-live", "polite"', main)
+        self.assertIn("scale(1.2)", style)
+        self.assertIn("padding: 26px 30px 22px", style)
 
 
 if __name__ == "__main__":

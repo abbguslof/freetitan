@@ -63,6 +63,13 @@ class TestDocsSite(unittest.TestCase):
             self.assertNotIn("](../STATE.md)", text, str(path))
             self.assertNotIn("](../CONTRIBUTING.md)", text, str(path))
 
+    def test_readme_points_unrooted_owners_to_toolkit(self):
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("Root my TV first (not rooted yet?)", readme)
+        self.assertIn("https://github.com/abbguslof/philips-titanos-tools", readme)
+        self.assertIn("## Support", readme)
+        self.assertIn("https://github.com/sponsors/abbguslof", readme)
+
     def test_docs_workflow_skips_deploy_without_pages(self):
         text = (REPO_ROOT / ".github/workflows/docs.yml").read_text(encoding="utf-8")
         self.assertIn("mkdocs build --strict", text)

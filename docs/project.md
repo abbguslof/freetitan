@@ -11,6 +11,7 @@ Current release: `0.4.0`. The repository is MIT-licensed.
 | [Accessibility](https://github.com/abbguslof/freetitan/blob/main/ACCESSIBILITY.md) | UI and docs scope, known gaps, and reporting. |
 | [Community](community.md) | Discussions, issues, show and tell, and support boundaries. |
 | [Publication audit](https://github.com/abbguslof/freetitan/blob/main/PUBLICATION_AUDIT.md) | Public-release checks and repository settings checklist. |
+| [Support](https://github.com/sponsors/abbguslof) | Optional GitHub Sponsors; it buys project time, not features or priority. |
 | [Licence](https://github.com/abbguslof/freetitan/blob/main/LICENSE) | MIT. |
 
 ## How the project is organized

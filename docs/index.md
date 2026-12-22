@@ -18,10 +18,16 @@
     media stack. Read [SECURITY.md](https://github.com/abbguslof/freetitan/blob/main/SECURITY.md)
     before you start.
 
+!!! tip "Not rooted yet?"
+    Start with the
+    [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools).
+    It covers USB autoroot, persistent root, and the restore path.
+
 ## Start by goal
 
 | I want to... | Go to |
 | :--- | :--- |
+| Root my TV first (not rooted yet?) | [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools) |
 | Install FreeTitan on a rooted TV | [Install](guides/install.md) |
 | Change the look, apps, backgrounds, and server settings | [Customise FreeTitan](guides/customize.md) |
 | Replace Home with your own HTML, CSS, and JavaScript | [Full custom UI](guides/custom-ui.md) |
@@ -132,6 +138,7 @@ repo stands on its own; changes to root or recovery go to the toolkit.
 | [Security](https://github.com/abbguslof/freetitan/blob/main/SECURITY.md) | Threat model, disclosure, and redaction. |
 | [Accessibility](https://github.com/abbguslof/freetitan/blob/main/ACCESSIBILITY.md) | UI and docs scope, known gaps, and reporting. |
 | [Credits](https://github.com/abbguslof/freetitan/blob/main/CREDITS.md) | People and projects FreeTitan builds on. |
+| [Support](https://github.com/sponsors/abbguslof) | Optional GitHub Sponsors; it buys project time, not features or priority. |
 | [Licence](https://github.com/abbguslof/freetitan/blob/main/LICENSE) | MIT. |
 
 ## Credits

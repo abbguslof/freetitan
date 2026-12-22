@@ -18,6 +18,11 @@
 > [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools)
 > unlocks your TV. Keep the USB stick. It restores the stock TV.
 
+> [!TIP]
+> **Not rooted yet?** Start with the
+> [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools).
+> It covers USB autoroot, persistent root, and the restore path.
+
 FreeTitan replaces the parts of the TV you see and touch. The tuner, HDMI,
 picture, sound, Ambilight, DRM, and hardware decoder keep working. You get a
 calm local home, a real keyboard on every phone, Apple Home, and a TV that
@@ -27,6 +32,7 @@ replaces the cloud home and stops sending telemetry and ad requests.
 
 | I want to... | Go to |
 | :--- | :--- |
+| Root my TV first (not rooted yet?) | [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools) |
 | Install FreeTitan after rooting the TV | [Install](docs/guides/install.md) |
 | Change the look, apps, backgrounds, and server settings | [Customise FreeTitan](docs/guides/customize.md) |
 | Replace the whole Home UI with your own HTML, CSS, and JS | [Full custom UI](docs/guides/custom-ui.md) |
@@ -289,6 +295,11 @@ not emulate the TV.
   reported Titan OS control surfaces and firmware limits.
 
 See [CREDITS.md](CREDITS.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Support
+
+This is student-run, unfunded work. [GitHub Sponsors](https://github.com/sponsors/abbguslof)
+is optional and never required; it buys project time, not features or priority.
 
 ## License
 

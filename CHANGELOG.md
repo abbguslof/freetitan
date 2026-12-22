@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Polish the Home layout toward the Hume Launcher reference: the title sits
+  above the glass dock, six large 5:3 app cards fill the dock with a 1.2x
+  focus lift, the clock and weather share one small status capsule, the dock
+  navigation is quieter, and the scrolling strips have room so focus rings are
+  no longer clipped. Update the Home and Settings screenshots.
+- Add a root-first row and tip to the README and docs index that point to the
+  Philips Titan OS Toolkit when the TV is not rooted yet. Add a Support
+  section to the end of the README and docs project links, matching the
+  toolkit.
 - Redesign the TV Home with a full-screen dusk scene and glass shelf. Apps use
   larger tiles (up to eight across), inputs use a compact secondary row, focus
   lifts with a white ring, and the dock is a quiet text bar. Outfit sets the
