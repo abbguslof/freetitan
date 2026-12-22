@@ -1019,6 +1019,12 @@
       var finished = false;
       var done = function (ok, v) { if (finished) return; finished = true; bridgeReply(id, ok, v); };
       try {
+        if (method === 'show-default-home') {
+          var shown = defaultHome('remote');
+          if (shown === 'swallow') done(true, { shown: true });
+          else done(false, 'default Home could not open');
+          return;
+        }
         if (method === 'launch') {
           // loadApp freezes this page, so answer once the launch is under way
           // rather than wait for a promise that may never settle.

@@ -76,6 +76,9 @@ class TestTVUI(unittest.TestCase):
         self.assertIn("openMore", main)
         self.assertIn("resetHome", main)
         self.assertIn("Go to default Home", main)
+        self.assertIn("Reset default Home", main)
+        self.assertIn("confirm-box", main)
+        self.assertIn("syncOverlayFocus", main)
         api = (UI / "src" / "api.ts").read_text(encoding="utf-8")
         for token in ("featured", "web", "tagline", "accent"):
             self.assertIn(token, api)

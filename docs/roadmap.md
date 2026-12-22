@@ -21,21 +21,22 @@ setup format.
 - Accent colours, 12/24-hour clocks, five date formats, custom backgrounds,
   optional weather, dock selection, and integration URLs.
 - Full custom UI override in `/swdl/freetitan/custom-ui/`, with `/custom-ui.js`,
-  an example, a deploy tool, and **Go to default Home** in TV Settings and the phone
-  remote.
+  an example, a deploy tool, and **Go to default Home** and **Reset default
+  Home** in TV Settings and the phone remote.
 - Host tests, Go tests, UI builds, CI, and docs.
 
 ## Next
 
 ### 1. Finish the built-in Home
 
-- [x] Add **Go to default Home** to TV Settings and the phone remote. It
-  restores the built-in look, dock order, background, and weather, and moves a
-  custom UI directory to a backup folder.
+- [x] Split the Home escape into two actions: **Go to default Home** opens the
+  built-in Home once, and **Reset default Home** restores the default look,
+  dock order, background, and weather and moves a custom UI directory to a
+  backup folder after a confirmation warning.
 - [x] Make a double Home press load the built-in default Home at
   `/launcher?default=1`, bypassing a custom UI without resetting settings.
-- [ ] Verify Go to default Home on the TV with a broken custom UI and confirm
-  the backup folder appears.
+- [ ] Verify Go to default Home and Reset default Home on the TV with a broken
+  custom UI and confirm the backup folder appears.
 - [ ] Confirm the Home hook keeps FreeTitan on screen and double Home opens the
   built-in default Home on the TV.
 - [ ] Replace the vendor dashboard fallback with a local retry page when the

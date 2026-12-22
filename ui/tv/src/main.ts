@@ -219,6 +219,7 @@ let data: Data = emptyData();
 let homeGrid: Grid = { rows: [], row: 0, col: 0 };
 let overlayGrid: Grid | null = null;
 let overlayEl: HTMLElement | null = null;
+let overlayPerRow = 4;
 let idleEl: HTMLElement | null = null;
 let toastEl: HTMLElement | null = null;
 let toastTimer: number | undefined;
@@ -636,6 +637,27 @@ function closeOverlay(): void {
   paintFocus();
 }
 
+function syncOverlayFocus(preferred?: HTMLElement): void {
+  if (!overlayEl) return;
+  const prev = overlayGrid;
+  const nodes = Array.from(overlayEl.querySelectorAll<HTMLElement>("[data-focus]")).filter((node) => node.offsetParent !== null);
+  overlayGrid = gridFrom(nodes, overlayPerRow);
+  if (preferred) {
+    for (let r = 0; r < overlayGrid.rows.length; r++) {
+      const c = overlayGrid.rows[r].indexOf(preferred);
+      if (c >= 0) {
+        overlayGrid.row = r;
+        overlayGrid.col = c;
+        break;
+      }
+    }
+  } else if (prev) {
+    overlayGrid.row = Math.min(prev.row, Math.max(overlayGrid.rows.length - 1, 0));
+    overlayGrid.col = Math.min(prev.col, Math.max((overlayGrid.rows[overlayGrid.row]?.length ?? 1) - 1, 0));
+  }
+  paintFocus();
+}
+
 function openOverlay(title: string, body: HTMLElement, perRow: number, subtitle?: string): void {
   closeOverlay();
   const back = el("div", "overlay");
@@ -655,6 +677,7 @@ function openOverlay(title: string, body: HTMLElement, perRow: number, subtitle?
   });
   document.getElementById("app")!.append(back);
   overlayEl = back;
+  overlayPerRow = perRow;
   overlayGrid = gridFrom(Array.from(sheet.querySelectorAll<HTMLElement>("[data-focus]")), perRow);
   paintFocus();
 }
@@ -922,12 +945,40 @@ function openSettings(): void {
   const resetGroup = el("section", "setting-group");
   resetGroup.append(el("h3", "group-title", "Default Home"));
   resetGroup.append(
-    el("p", "hint", "Restore the built-in look, dock order, and wallpaper. A custom UI moves to a backup folder."),
+    el("p", "hint", "Open the built-in Home once, or reset the Home to its defaults. A reset moves a custom UI to a backup folder."),
   );
-  const resetButton = button("Go to default Home", "chip", () => void resetDefaultHome());
-  resetButton.style.alignSelf = "flex-start";
-  resetGroup.append(resetButton);
+  const goButton = button("Go to default Home", "chip", goToDefaultHome);
+  const resetButton = button("Reset default Home", "chip danger", () => showResetConfirm());
+  const resetActions = el("div", "confirm-actions");
+  resetActions.append(goButton, resetButton);
+  const confirmBox = el("div", "confirm-box");
+  confirmBox.hidden = true;
+  confirmBox.append(
+    el(
+      "p",
+      "confirm-text",
+      "Reset FreeTitan Home? This restores the default look, dock order, wallpaper, and weather. It moves any custom UI to a backup folder. You cannot undo this from the TV.",
+    ),
+  );
+  const confirmActions = el("div", "confirm-actions");
+  const cancelButton = button("Cancel", "chip", () => cancelResetConfirm());
+  const confirmButton = button("Reset Home", "chip danger", () => void resetDefaultHome());
+  confirmActions.append(cancelButton, confirmButton);
+  confirmBox.append(confirmActions);
+  resetGroup.append(resetActions, confirmBox);
   left.append(resetGroup);
+
+  function showResetConfirm(): void {
+    resetActions.hidden = true;
+    confirmBox.hidden = false;
+    syncOverlayFocus(cancelButton);
+  }
+
+  function cancelResetConfirm(): void {
+    confirmBox.hidden = true;
+    resetActions.hidden = false;
+    syncOverlayFocus(resetButton);
+  }
 
   const panel = el("div", "settings-panel");
   if (data.settings.access_code) {
@@ -1028,6 +1079,15 @@ async function toggleHome(install: boolean): Promise<void> {
   }
 }
 
+function goToDefaultHome(): void {
+  if (MOCK) {
+    toast("Preview mode: opening default Home");
+    return;
+  }
+  const target = location.pathname.startsWith("/launcher") ? "/launcher?default=1" : "/?default=1";
+  location.href = target;
+}
+
 async function resetDefaultHome(): Promise<void> {
   if (MOCK) {
     data.settings.profile.accent = ACCENTS[0];
@@ -1038,7 +1098,7 @@ async function resetDefaultHome(): Promise<void> {
     if (data.settings.launcher) data.settings.launcher.weather = { latitude: null, longitude: null };
     closeOverlay();
     render();
-    toast("Preview mode: default Home restored");
+    toast("Preview mode: default Home reset");
     return;
   }
   try {
@@ -1048,7 +1108,7 @@ async function resetDefaultHome(): Promise<void> {
     accentVars(data.settings.profile.accent || ACCENTS[0]);
     closeOverlay();
     render();
-    toast("Default Home restored");
+    toast("Default Home reset");
   } catch (err) {
     toast(errText(err), true);
   }

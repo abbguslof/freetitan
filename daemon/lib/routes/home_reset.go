@@ -47,6 +47,21 @@ func (s *Server) handleHomeReset(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "custom_ui_removed": removed})
 }
 
+// handleHomeShowDefault asks the Home hook to load the built-in default Home
+// once, without changing settings or moving a custom UI.
+func (s *Server) handleHomeShowDefault(w http.ResponseWriter, r *http.Request) {
+	o, err := s.phi.call("show-default-home", nil, dur(s.phi.answer, phiAnswerWait))
+	if err != nil {
+		writeErr(w, http.StatusGatewayTimeout, err.Error())
+		return
+	}
+	if !o.OK {
+		writeErr(w, http.StatusBadGateway, o.Error)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+}
+
 func homeResetBackupPath(dir string) string {
 	base := dir + ".removed-" + time.Now().UTC().Format("20060102-150405")
 	candidate := base

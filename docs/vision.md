@@ -47,6 +47,7 @@ this repo owns the product layer.
   device identifiers.
 - The custom rootfs and data image survive a cold boot.
 - HomeKit shows the TV after pairing.
-- **Go to default Home** restores the built-in Home and moves a custom UI to a backup
-  folder.
+- **Go to default Home** opens the built-in Home once. **Reset default Home**
+  restores the defaults and moves a custom UI to a backup folder after a
+  confirmation warning.
 - The kill switch and hook backup restore the stock UI.

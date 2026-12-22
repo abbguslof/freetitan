@@ -93,11 +93,11 @@ runtime config stays at mode `0600`, and the init opens only ports `8088` and
 
 To undo a change:
 
-- Press Home twice on the TV remote to open the built-in default Home without
+- Press Home twice on the TV remote, or choose **Go to default Home** in TV
+  Settings or the phone remote, to open the built-in default Home once without
   changing settings.
-- **Go to default Home** from TV Settings or the phone remote. This restores
-  the default look, dock order, wallpaper, and weather, and moves a custom UI
-  to a backup folder.
+- **Reset default Home** restores the default look, dock order, wallpaper, and
+  weather, and moves a custom UI to a backup folder after you confirm.
 - **Restore the stock Home** from TV Settings, or run
   `tools/install_home_hook.py --remove`.
 - `touch /mtd_rwarea/apdat/no_custom_rootfs` and cold boot to disable
@@ -131,8 +131,9 @@ in `/swdl/freetitan/custom-ui/`. The server serves that directory at `/` and
 remote, admin page, and Home hook available. Deploy the example with
 `python3 tools/deploy_custom_ui.py --host <TV_IP> examples/custom-ui`. If a
 custom UI breaks, press Home twice on the TV remote, or open `/remote/`, expand
-**Default Home**, and choose **Go to default Home**. See
-[Full custom UI](guides/custom-ui.md).
+**Default Home**, and choose **Go to default Home** to open the built-in Home
+once. Choose **Reset default Home** to restore the defaults and move the custom
+UI aside. See [Full custom UI](guides/custom-ui.md).
 
 Read [Customise FreeTitan](guides/customize.md) for the full guide. To share a
 result, follow [Share your setup](guides/share.md) and post it in

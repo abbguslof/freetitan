@@ -98,9 +98,10 @@ behaves, and share a setup with other owners.
 Open Settings on the TV or `/remote/` on your phone to change the accent,
 clock, backgrounds, connections, weather location, privacy block, and Home
 hook. The `server.json` profile stores those choices in one place. **Go to
-default Home** returns to the built-in defaults and moves a custom UI to a
-backup folder. Pressing Home twice on the TV remote also opens the built-in
-default Home, without resetting settings.
+default Home** opens the built-in Home once without changing settings.
+**Reset default Home** restores the built-in defaults and moves a custom UI to
+a backup folder after you confirm. Pressing Home twice on the TV remote also
+opens the built-in default Home, without resetting settings.
 
 For deeper changes, edit the source in this repo:
 
@@ -131,9 +132,9 @@ python3 tools/deploy_custom_ui.py --host <TV_IP> my-ui
 
 If a custom UI breaks, press Home twice on the TV remote to load the built-in
 default Home. To reset the defaults and move the custom UI aside, open
-`/remote/`, expand **Default Home**, and choose **Go to default Home**. The
-server moves the custom directory to a backup folder and serves the built Home
-again.
+`/remote/`, expand **Default Home**, and choose **Reset default Home**. Confirm
+the warning. The server moves the custom directory to a backup folder and
+serves the built Home again.
 
 The [custom UI guide](docs/guides/custom-ui.md) covers the hook protocol,
 events, API helper, and rollback.
@@ -221,12 +222,13 @@ build options are in [Dev setup](docs/guides/dev-setup.md).
 
 ## Undo
 
-- **Open the built-in default Home.** Press Home twice on the TV remote. This
+- **Open the built-in default Home once.** Press Home twice on the TV remote,
+  or choose **Go to default Home** in Settings or the phone remote. This
   bypasses a custom UI without changing settings.
-- **Reset the built-in Home.** Settings, **Default Home**, **Go to default
-  Home**, or the same button on the phone remote. This restores the default
-  accent, clock, dock order, background, and weather, and moves a custom UI to
-  a backup folder.
+- **Reset the built-in Home.** Choose **Reset default Home** in Settings or the
+  phone remote and confirm the warning. This restores the default accent,
+  clock, dock order, background, and weather, and moves a custom UI to a backup
+  folder.
 - **Keep telemetry and ads.** Turn the privacy toggle off in Settings.
 - **Restore the stock Home.** Settings, **Home screen**, **Restore stock
   Home**, then restart.

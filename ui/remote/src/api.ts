@@ -119,6 +119,8 @@ export const saveWeather = (latitude: number, longitude: number) =>
   });
 export const clearWeather = () =>
   request<Settings>("/api/settings", { method: "POST", body: JSON.stringify({ launcher: { weather: { clear: true } } }) });
+export const showDefaultHome = () =>
+  request<{ ok: boolean }>("/api/home/default", { method: "POST", body: "{}" });
 export const resetHome = () =>
   request<{ ok: boolean; custom_ui_removed?: string }>("/api/home/reset", { method: "POST", body: "{}" });
 

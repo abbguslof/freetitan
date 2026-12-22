@@ -25,9 +25,11 @@
   at six apps, live six-slot dock preview, numbered dock order, banner icons on
   app rows, dock selection saved to `profile.apps`, a finish summary that names
   the dock apps, and an experimental notice.
-- Added **Go to default Home** to TV Settings and the phone remote, backed by
-  `POST /api/home/reset`, with tests for restoring defaults and moving a custom
-  UI directory to a backup folder.
+- Added **Go to default Home** to TV Settings and the phone remote for a
+  one-time switch to the built-in Home, backed by `POST /api/home/default`.
+  Added **Reset default Home**, backed by `POST /api/home/reset`, with a
+  confirmation warning before it resets defaults and moves a custom UI
+  directory to a backup folder. Tests cover both routes.
 - Added a repository banner, logo, and social preview in `assets/`, refreshed
   to show the current Home, and updated the Home, setup, and Settings
   screenshots.

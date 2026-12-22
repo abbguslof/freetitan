@@ -10,6 +10,7 @@ import {
   removeBackground,
   resetHome,
   saveBackground,
+  showDefaultHome,
   saveIntegrations,
   saveWeather,
   sendText,
@@ -455,22 +456,65 @@ function defaultHomeCard(): HTMLElement {
     el(
       "p",
       "hint",
-      "Restore the built-in Home look, dock order, and wallpaper. A custom UI moves to a backup folder.",
+      "Open the built-in Home once on the TV, or reset the Home to its defaults. A reset moves a custom UI to a backup folder.",
     ),
   );
-  det.append(
+
+  const actions = el("div", "row default-home-actions");
+  const status = el("p", "hint");
+  status.hidden = true;
+  const confirm = el("div", "confirm-inline");
+  confirm.hidden = true;
+  confirm.append(
+    el(
+      "p",
+      "hint",
+      "Reset FreeTitan Home? This restores the default look, dock order, wallpaper, and weather. It moves any custom UI to a backup folder. You cannot undo this from the remote.",
+    ),
+  );
+  const confirmRow = el("div", "row");
+  const cancel = button("Cancel", "key", () => {
+    confirm.hidden = true;
+    actions.hidden = false;
+    status.hidden = true;
+  });
+  const confirmReset = button("Reset Home", "key", () => {
+    void (async () => {
+      try {
+        if (!MOCK) await resetHome();
+        if (MOCK) {
+          ui.background = defaultBackground();
+          render();
+        } else {
+          await boot();
+        }
+      } catch (err) {
+        fail(err);
+      }
+    })();
+  });
+  confirmRow.append(cancel, confirmReset);
+  confirm.append(confirmRow);
+
+  actions.append(
     button("Go to default Home", "key", () => {
       void (async () => {
         try {
-          if (!MOCK) await resetHome();
-          ui.background = defaultBackground();
-          render();
+          if (!MOCK) await showDefaultHome();
+          status.textContent = MOCK ? "Preview: opened the default Home." : "Default Home opened on the TV.";
+          status.hidden = false;
         } catch (err) {
           fail(err);
         }
       })();
     }),
+    button("Reset default Home", "key", () => {
+      actions.hidden = true;
+      confirm.hidden = false;
+      status.hidden = true;
+    }),
   );
+  det.append(actions, confirm, status);
   return det;
 }
 

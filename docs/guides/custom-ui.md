@@ -166,14 +166,15 @@ any code that can control your TV.
 
 To return to the built-in Home:
 
-1. Press Home twice on the TV remote. The hook loads the built-in default Home
+1. Press Home twice on the TV remote, or choose **Go to default Home** in TV
+   Settings or the phone remote. The hook loads the built-in default Home once
    without resetting settings or moving the custom UI.
 2. To reset the Home defaults and disable the custom UI, open `/remote/`, expand
-   **Default Home**, and choose **Go to default Home**. From the built Home,
-   the same button is in TV Settings under **Default Home**. Both call
-   `POST /api/home/reset`. The server resets the Home accent, clock, dock order,
-   background, and weather, and moves `/swdl/freetitan/custom-ui/` to
-   `custom-ui.removed-<timestamp>`.
+   **Default Home**, and choose **Reset default Home**. From the built Home,
+   the same button is in TV Settings under **Default Home**. Confirm the
+   warning. Both call `POST /api/home/reset`. The server resets the Home
+   accent, clock, dock order, background, and weather, and moves
+   `/swdl/freetitan/custom-ui/` to `custom-ui.removed-<timestamp>`.
 3. If the custom UI overrides `/remote/` too, run
    `python3 tools/deploy_custom_ui.py --host <TV_IP> --remove`.
 4. Reload Home. Keep the USB autoroot stick and the toolkit restore path as

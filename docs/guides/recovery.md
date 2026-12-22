@@ -35,12 +35,13 @@ Cold boot. The hook finds no image and does nothing.
 
 ## Reset the built-in Home
 
-Press Home twice on the TV remote to load the built-in default Home without
-changing settings. To reset the Home defaults and disable a custom UI, open
-**Default Home** in the phone remote and choose **Go to default Home**, or use
-TV Settings under **Default Home**. Both call `POST /api/home/reset`, restore
-the default Home appearance and dock order, and move
-`/swdl/freetitan/custom-ui/` to `custom-ui.removed-<timestamp>`.
+Press Home twice on the TV remote, or choose **Go to default Home** in TV
+Settings or the phone remote, to load the built-in default Home once without
+changing settings. To reset the Home defaults and disable a custom UI, choose
+**Reset default Home** and confirm the warning. Both TV Settings and the phone
+remote call `POST /api/home/reset`, restore the default Home appearance and
+dock order, and move `/swdl/freetitan/custom-ui/` to
+`custom-ui.removed-<timestamp>`.
 
 If neither page is reachable, run this from a workstation:
 

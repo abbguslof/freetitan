@@ -152,6 +152,7 @@ class TestDaemonIntegration(unittest.TestCase):
         self.assertIn("&default=1", hook)
         self.assertIn("defaultHome('double-home')", hook)
         self.assertIn("defaultHome('double-home-iframe')", hook)
+        self.assertIn("show-default-home", hook)
         self.assertNotIn("if (r === 'stock')", hook)
 
     @unittest.skipUnless(shutil.which("go"), "go not installed")

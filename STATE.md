@@ -42,7 +42,7 @@ These parts pass the host suite and still need a full check on the TV.
 | HomeKit | HAP Television bridge. Pairing needs a phone. |
 | Integrations | Jellyfin, Plex, Stremio, and Home Assistant URLs through `/api/settings`; web launch through the Home hook. |
 | NAM browser fallback | Built and host-tested against a fake `libnam.so`; a live TV launch is open. |
-| Custom UI | `/swdl/freetitan/custom-ui/` overrides Home at `/` and `/launcher`. `POST /api/home/reset` and the Settings and remote buttons move it to a backup folder. |
+| Custom UI | `/swdl/freetitan/custom-ui/` overrides Home at `/` and `/launcher`. **Go to default Home** loads the built Home once. **Reset default Home** moves the custom UI to a backup folder after confirmation. |
 
 ## Experimental or unfinished
 
@@ -66,8 +66,8 @@ These parts pass the host suite and still need a full check on the TV.
 - Confirm AirPlay and Cast on the lab TV.
 - Check web integration launch (`loadApp`) and the NAM helper
   (`freetitan-nam`) on the lab TV. PHI launch remains the first path.
-- Verify **Go to default Home** on the TV with a broken custom UI, and confirm
-  the custom directory moves to a backup folder.
+- Verify **Go to default Home** and **Reset default Home** on the TV with a
+  broken custom UI. Confirm the reset warning and the backup folder.
 - Re-run native app, media, and Ambilight checks when firmware or panel changes.
 - Keep the boot chain stock. Do not write boot areas or NFSB images.
 
@@ -82,8 +82,8 @@ research note.
 
 - Kill switch: `touch /mtd_rwarea/apdat/no_custom_rootfs` and cold boot.
 - Hook backups: `customer_env.sh.bak-before-custom-rootfs-*`.
-- A custom UI is moved to `custom-ui.removed-<timestamp>` by **Go to default Home** or
-  `tools/deploy_custom_ui.py --remove`.
+- A custom UI is moved to `custom-ui.removed-<timestamp>` by **Reset default
+  Home** or `tools/deploy_custom_ui.py --remove`.
 - The toolkit's USB autoroot stick remains the first-class recovery path.
 
 See [Recovery](docs/guides/recovery.md).

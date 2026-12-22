@@ -34,6 +34,7 @@ class TestRemoteUI(unittest.TestCase):
             "/api/settings",
             "/api/backgrounds",
             "/api/home/reset",
+            "/api/home/default",
         ):
             self.assertIn(token, source)
         self.assertIn("X-Cactarium-Token", source)

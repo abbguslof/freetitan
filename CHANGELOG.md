@@ -5,12 +5,13 @@
 - Load the built-in default Home on a double Home press at
   `/launcher?default=1`, even when a custom UI is installed. This bypasses a
   custom UI without resetting settings or moving it away.
-- Add **Go to default Home** to TV Settings and a **Default Home** card on the phone
-  remote, backed by `POST /api/home/reset`. It restores the default accent,
-  clock, dock order, wallpaper, and weather, and moves a custom UI directory to
-  `custom-ui.removed-<timestamp>` so the built Home returns immediately. It
-  keeps the TV name, network name, audio preference, privacy block,
-  integrations, access code, and HomeKit settings.
+- Split the Default Home controls into two actions. **Go to default Home** in
+  TV Settings and the phone remote loads the built-in Home once, backed by
+  `POST /api/home/default`. **Reset default Home** asks for confirmation, then
+  restores the default accent, clock, dock order, wallpaper, and weather and
+  moves a custom UI directory to `custom-ui.removed-<timestamp>` through
+  `POST /api/home/reset`. A reset keeps the TV name, network name, audio
+  preference, privacy block, integrations, access code, and HomeKit settings.
 - Rewrite the README and docs front pages for a uniform voice with the
   toolkit: the benefits are a readable list instead of a cramped table, the
   phone remote is described as an addition to the TV remote, and both repos

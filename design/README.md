@@ -5,7 +5,7 @@
 | `home.png` | The first Home screen: focused app banner with rotating featured info and the translucent pinned dock of six apps at the bottom. The full app library sits below on scroll. |
 | `setup.png` | The **Pick your dock** step in the first-run wizard: a live six-slot dock preview, banner icons, dock order numbers, and the catalog app list. |
 | `remote.png` | The phone remote in a 390 by 844 viewport. |
-| `settings.png` | The TV Settings dialog with colour, clock, background, Go to default Home, access, privacy, Home screen, and Apple Home. |
+| `settings.png` | The TV Settings dialog with colour, clock, background, Default Home actions, access, privacy, Home screen, and Apple Home. |
 | `wallpapers/05.jpg` | The built-in dusk wallpaper. |
 | `PROVENANCE.md` | Where these assets come from. |
 | `../ui/tv/public/icons/banner/` | Rectangular typographic banner icons for the seed catalog. |

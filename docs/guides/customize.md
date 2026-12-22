@@ -149,16 +149,18 @@ Leave the location empty to hide the badge.
 
 ### Default Home and reset
 
-Press Home twice on the TV remote to open the built-in default Home. This
+Press Home twice on the TV remote to open the built-in default Home once. This
 bypasses a custom UI without resetting settings or moving the custom UI away.
+TV Settings and the phone remote under **Default Home** have the same action as
+**Go to default Home**.
 
-TV Settings and the phone remote under **Default Home** include **Go to default
-Home**. It restores the default accent colour, clock format, dock order,
-built-in wallpaper, and clears the weather location. It keeps the TV name,
-network name, audio preference, privacy block, integrations, access code, and
-HomeKit settings.
+**Reset default Home** is the permanent reset. It asks for confirmation first.
+After you confirm, it restores the default accent colour, clock format, dock
+order, built-in wallpaper, and clears the weather location. It keeps the TV
+name, network name, audio preference, privacy block, integrations, access
+code, and HomeKit settings.
 
-If `/swdl/freetitan/custom-ui/` exists, the server moves it to
+If `/swdl/freetitan/custom-ui/` exists, the reset moves it to
 `/swdl/freetitan/custom-ui.removed-<timestamp>` and serves the built Home
 again. Use `tools/deploy_custom_ui.py --host <TV_IP> --remove` when the TV is
 unreachable or a custom UI overrides the remote page.

@@ -54,7 +54,8 @@ files in the built dashboard. Server routes keep their own handlers. The
 directory is checked on each request, so removing `index.html` restores the
 built Home without a restart. `GET /` and `GET /launcher` with `?default=1`
 always serve the built Home, which is how the Home hook handles a double Home
-press. See [Full custom UI](guides/custom-ui.md).
+press and the **Go to default Home** action. See
+[Full custom UI](guides/custom-ui.md).
 
 ## Runtime paths
 

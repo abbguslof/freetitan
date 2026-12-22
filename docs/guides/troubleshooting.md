@@ -33,9 +33,9 @@ matches the image, and cold boot after the deploy.
 
 ## A custom UI broke Home or the remote
 
-Press Home twice on the TV remote to load the built-in default Home. To reset
-the Home preferences and move the custom UI aside, open `/remote/`, expand
-**Default Home**, and choose **Go to default Home**. The server moves
+Press Home twice on the TV remote to load the built-in default Home once. To
+reset the Home preferences and move the custom UI aside, open `/remote/`, expand
+**Default Home**, choose **Reset default Home**, and confirm. The server moves
 `/swdl/freetitan/custom-ui/` to `custom-ui.removed-<timestamp>`. If the custom
 UI also overrides `/remote/`, run this from a workstation:
 

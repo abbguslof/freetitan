@@ -69,13 +69,13 @@ put HTML, CSS, and JavaScript in `/swdl/freetitan/custom-ui/` and read
 
 ## How do I reset the Home to default?
 
-Press Home twice on the TV remote to open the built-in default Home without
-resetting settings. To reset the defaults and disable a custom UI, open
-**Settings** on the TV, or **Default Home** in the phone remote, and choose
-**Go to default Home**. This restores the default accent colour, clock format,
-dock order, built-in wallpaper, and weather location. It keeps your TV name,
-network name, audio preference, privacy block, integrations, access code, and
-HomeKit settings. If you installed a custom UI, the server moves
+Press Home twice on the TV remote, or choose **Go to default Home** in Settings
+or the phone remote, to open the built-in default Home once without resetting
+settings. To reset the defaults and disable a custom UI, choose **Reset default
+Home** and confirm the warning. This restores the default accent colour, clock
+format, dock order, built-in wallpaper, and weather location. It keeps your TV
+name, network name, audio preference, privacy block, integrations, access
+code, and HomeKit settings. If you installed a custom UI, the server moves
 `/swdl/freetitan/custom-ui/` to a backup folder and serves the built Home
 again. From a workstation, `python3 tools/deploy_custom_ui.py --host <TV_IP>
 --remove` also restores the built Home.

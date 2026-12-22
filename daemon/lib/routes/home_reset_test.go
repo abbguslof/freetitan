@@ -103,6 +103,25 @@ func TestHomeResetRestoresDefaultsAndMovesCustomUI(t *testing.T) {
 	}
 }
 
+func TestHomeShowDefaultThroughPhi(t *testing.T) {
+	srv, api, _ := setup(t, "s3cret", true)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		hookOnce(t, srv.Handler(), func(j map[string]any) string {
+			if j["method"] != "show-default-home" {
+				t.Errorf("method %v", j["method"])
+			}
+			return `{"id":` + itoa(int(j["id"].(float64))) + `,"ok":true,"result":{"shown":true}}`
+		})
+	}()
+	code, body := call(t, "POST", api.URL+"/api/home/default", `{}`, "s3cret")
+	if code != http.StatusOK || body["ok"] != true {
+		t.Fatalf("default: %d %v", code, body)
+	}
+	<-done
+}
+
 func TestHomeResetWithoutCustomUI(t *testing.T) {
 	store, err := config.Open(filepath.Join(t.TempDir(), "config.json"))
 	if err != nil {
