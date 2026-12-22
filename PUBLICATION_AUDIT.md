@@ -53,31 +53,39 @@
 
 ## Owner settings checklist
 
-GitHub repository settings live outside the repository. Set these before or
-right after the first push:
+GitHub repository settings live outside the repository. Status checked on
+2026-12-22:
 
-- [ ] Enable **GitHub Discussions** with categories: Announcements, General,
-      Ideas, Q&A, Show and tell, Models and firmware. The Q&A, Show and tell,
-      and Ideas templates live in `.github/DISCUSSION_TEMPLATE/`.
-- [ ] Pin a welcome discussion in Announcements that links to the README,
-      docs site, and setup guide.
-- [ ] Confirm **Issues** are enabled and the bug, hardware report, and feature
-      request forms render. The template chooser links to Discussions and the
-      toolkit for root and recovery reports.
+- [x] Enable **GitHub Discussions** with categories Announcements, General,
+      Ideas, Polls, Q&A, Show and tell. The Q&A, Show and tell, and Ideas
+      templates live in `.github/DISCUSSION_TEMPLATE/`.
+- [x] Welcome discussion created at
+      [discussions/1](https://github.com/abbguslof/freetitan/discussions/1) in
+      Announcements.
+- [ ] Pin the welcome discussion in Announcements. GitHub has no public API
+      mutation for pinning Discussions.
+- [x] Confirm **Issues** are enabled. The bug, hardware report, and feature
+      request forms live in `.github/ISSUE_TEMPLATE/`, and the template chooser
+      links to Discussions, the toolkit, and private advisories.
 - [ ] Confirm **Private vulnerability reporting** is enabled under Security, so
       the advisory link in `SECURITY.md` and the issue template config works.
+      The API endpoint returns 404 while the repository is private; enable it
+      under Settings, Security once the repository is public.
 - [x] Set **GitHub Pages** source to **GitHub Actions** so
-      `.github/workflows/docs.yml` can deploy the docs site.
+      `.github/workflows/docs.yml` can deploy the docs site. Verified Pages
+      reports `build_type: workflow`.
 - [ ] Upload `assets/social-preview.png` under Settings, Social preview.
-- [ ] Add the repository description: "A local home, phone remote, and Apple
-      Home for a rooted Philips Titan OS TV."
-- [ ] Add topics: `philips-titan-os`, `titan-os`, `rooted-tv`, `custom-launcher`,
-      `tv-launcher`, `homekit`, `home-assistant`, `right-to-repair`.
-- [ ] Check the repository website field points to
-      `https://abbguslof.github.io/freetitan/`.
-- [ ] Check that the Actions workflows have permission to deploy Pages
-      (`pages: write`, `id-token: write`) and that the environment allows
-      `main`.
+      GitHub has no public API endpoint for this setting.
+- [x] Repository description: "Experimental work in progress: a local home,
+      phone remote, and Apple Home for a rooted Philips Titan OS TV."
+- [x] Topics: `philips-titan-os`, `titan-os`, `rooted-tv`, `custom-launcher`,
+      `tv-launcher`, `experimental`, `homekit`, `home-assistant`,
+      `right-to-repair`, `philips-tv`, `smart-tv`, `golang`, `typescript`,
+      `custom-firmware`, `reverse-engineering`, `mqtt`, `jellyfin`, `plex`,
+      `stremio`.
+- [x] Website field: `https://abbguslof.github.io/freetitan/`.
+- [x] Actions workflows have Pages permissions (`pages: write`,
+      `id-token: write`), and the CI and docs workflows pass on `main`.
 - [ ] Add the repository to the toolkit's related links if desired, and add a
       link back from the toolkit docs.
 

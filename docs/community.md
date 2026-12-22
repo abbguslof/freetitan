@@ -5,7 +5,8 @@ what breaks are useful. Owners share setups, themes, model reports, and fixes
 through [GitHub Discussions](https://github.com/abbguslof/freetitan/discussions),
 [issues](https://github.com/abbguslof/freetitan/issues/new/choose), and pull
 requests. The project is small and volunteer-run; clear reports and good
-reproduction steps help more than volume.
+reproduction steps help more than volume. Start with the
+[welcome discussion](https://github.com/abbguslof/freetitan/discussions/1).
 
 ## Where to post
 
@@ -20,11 +21,11 @@ reproduction steps help more than volume.
 | A fix or new feature | [Pull request](https://github.com/abbguslof/freetitan/contributing) |
 | A security issue | [Private vulnerability report](https://github.com/abbguslof/freetitan/security/advisories/new) |
 
-Discussions has categories for Announcements, General, Ideas, Q&A, Show and
-tell, and Models and firmware. Q&A uses the question template, Show and tell
-uses the sharing template, and Ideas uses the idea template. Issues use YAML
-forms for bugs, hardware reports, and feature requests, with a chooser link to
-the toolkit for root and recovery reports.
+Discussions has categories for Announcements, General, Ideas, Polls, Q&A, and
+Show and tell. Q&A uses the question template, Show and tell uses the sharing
+template, and Ideas uses the idea template. Issues use YAML forms for bugs,
+hardware reports, and feature requests, with a chooser link to the toolkit for
+root and recovery reports.
 
 ## Share a setup
 
