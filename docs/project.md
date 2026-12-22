@@ -1,6 +1,8 @@
 # Project
 
-Current release: `0.4.0`. The repository is MIT-licensed.
+Current release: `0.4.0`. The repository is MIT-licensed. FreeTitan is an
+experimental work in progress; see the warning in the
+[root README](https://github.com/abbguslof/freetitan#readme).
 
 | Page | Use it for |
 | :--- | :--- |

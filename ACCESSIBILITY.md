@@ -27,6 +27,8 @@ keyboard.
   `<button>` or `<a>` elements.
 - The UI draws a visible white focus state for remote navigation and
   `:focus-visible`. Focused tiles scale up and keep their labels visible.
+- Dock cards are icon-only buttons with an `aria-label` that names the app and
+  its type. Search, Inputs, and More are text buttons in the library header.
 - Arrow keys move focus, Enter activates the focused tile, and Back or Escape
   closes an overlay.
 - Swatches have an `aria-label` with the colour value and a title.
@@ -56,8 +58,12 @@ The wizard at `/setup/` renders one step at a time.
   control, and Back or Escape returns to the previous step.
 - Colour swatches carry `aria-label="Use #rrggbb"` and a text preview.
 - The progress marks have a group label that reads the current step number.
-- Choice rows use text labels and a visible selected state, and the access
-  code input has an `aria-label`.
+- Choice rows use text labels and a visible selected state, set `aria-pressed`
+  on app rows, and give the access code input an `aria-label`.
+- The app step shows placeholder banner icons next to text labels and a live
+  six-slot dock preview. The preview is `aria-hidden`; a visible text count
+  reports how many apps are in the dock and how many are selected. Order badges
+  are decorative, and the selected state is carried by the row and its label.
 - The wizard honors `prefers-reduced-motion` by stopping the step transition.
 
 ### Known gaps

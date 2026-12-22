@@ -10,6 +10,13 @@
 
 **Tested on `55PUS8000/12` · release `0.4.0` · MIT**
 
+!!! warning "Work in progress"
+    FreeTitan is experimental and unfinished. Much of the repo will not work
+    properly yet, and the layout, catalog, and API will change. Custom app
+    support and correct banner artwork are still being worked on; the icons in
+    this repo are placeholder typographic tiles. Keep the toolkit's USB stick
+    and a recovery path.
+
 !!! warning "Scope"
     FreeTitan starts from a rooted TV. Root, persistence, recovery, and the USB
     autoroot stick come from the
@@ -43,11 +50,11 @@
 
 ## What you get
 
-![FreeTitan Home: a focused app banner, a pinned app dock, and the full app library over a dusk scene](design/home.png)
+![FreeTitan Home: a focused app banner, a pinned app dock, and the first row of the app library peeking in over a dusk scene](design/home.png)
 
 | | |
 | :---: | :---: |
-| ![First-run setup, final step](design/setup.png) | ![Phone remote](design/remote.png) |
+| ![First-run setup with app selection and a live dock preview](design/setup.png) | ![Phone remote](design/remote.png) |
 | ![Settings and Apple Home](design/settings.png) | ![Built-in dusk wallpaper](design/wallpapers/05.jpg) |
 
 - **A home you own.** A full-screen app banner with rotating featured info, a
@@ -60,11 +67,13 @@
   and pinned apps.
 - **Your apps in one place.** Native TitanOS apps launch first, with optional
   web fallbacks per app. The seed catalog covers the major streaming, music,
-  and media services, and you can edit it.
+  and media services, and you can edit it. Banner icons are placeholders while
+  custom apps and official artwork are in progress.
 - **Apple Home.** Add the TV in the Home app. Power, volume, mute, TV, and HDMI
   inputs.
-- **A calm setup.** The first-run wizard sets the name, colour, apps, sound,
-  access code, privacy, and Home screen. You can change every choice later.
+- **A calm setup.** The first-run wizard sets the name, colour, apps with a
+  live dock preview, sound, access code, privacy, and Home screen. You can
+  change every choice later.
 
 ## Privacy, security, and recovery
 

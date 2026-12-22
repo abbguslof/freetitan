@@ -485,11 +485,11 @@ function home(): HTMLElement {
 
   const capsule = el("div", "clock-capsule");
   const clock = el("div", "clockbox");
-  const time = el("div", "time");
-  time.id = "time";
   const date = el("div", "date");
   date.id = "date";
-  clock.append(time, date);
+  const time = el("div", "time");
+  time.id = "time";
+  clock.append(date, time);
   capsule.append(clock);
   top.append(brandGroup, capsule);
   heroScreen.append(top);

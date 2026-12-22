@@ -1,7 +1,8 @@
 # Community
 
-FreeTitan owners share setups, themes, model reports, and fixes through
-[GitHub Discussions](https://github.com/abbguslof/freetitan/discussions),
+FreeTitan is an experimental work in progress, so reports about what works and
+what breaks are useful. Owners share setups, themes, model reports, and fixes
+through [GitHub Discussions](https://github.com/abbguslof/freetitan/discussions),
 [issues](https://github.com/abbguslof/freetitan/issues/new/choose), and pull
 requests. The project is small and volunteer-run; clear reports and good
 reproduction steps help more than volume.
@@ -14,13 +15,16 @@ reproduction steps help more than volume.
 | A screenshot, theme, profile, or catalog entry | [Discussions](https://github.com/abbguslof/freetitan/discussions), Show and tell |
 | A bug in the home, remote, wizard, server, or docs | [Bug report](https://github.com/abbguslof/freetitan/issues/new/choose) |
 | A result on another model or firmware | [Hardware report](https://github.com/abbguslof/freetitan/issues/new/choose) |
-| An idea for customisation or the community flow | [Feature request](https://github.com/abbguslof/freetitan/issues/new/choose) or Discussions, Ideas |
+| An idea for customisation, custom apps, banner art, or the community flow | [Feature request](https://github.com/abbguslof/freetitan/issues/new/choose) or Discussions, Ideas |
+| Root, persistence, recovery, or firmware research | [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools/issues/new/choose) |
 | A fix or new feature | [Pull request](https://github.com/abbguslof/freetitan/contributing) |
 | A security issue | [Private vulnerability report](https://github.com/abbguslof/freetitan/security/advisories/new) |
 
 Discussions has categories for Announcements, General, Ideas, Q&A, Show and
-tell, and Models and firmware. Show and tell uses the sharing template; Q&A
-uses the question template.
+tell, and Models and firmware. Q&A uses the question template, Show and tell
+uses the sharing template, and Ideas uses the idea template. Issues use YAML
+forms for bugs, hardware reports, and feature requests, with a chooser link to
+the toolkit for root and recovery reports.
 
 ## Share a setup
 

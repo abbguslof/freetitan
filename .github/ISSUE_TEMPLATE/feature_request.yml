@@ -1,12 +1,11 @@
 name: Feature request
 description: Propose a customisation, integration, or community feature.
 title: "[feature] <area>: <idea>"
-labels: enhancement
 body:
   - type: markdown
     attributes:
       value: |
-        Share screenshots or a shared profile in [Discussions](https://github.com/abbguslof/freetitan/discussions). Use this form for a concrete feature request that needs a code or docs change.
+        FreeTitan is an experimental work in progress. Share screenshots or a shared profile in [Discussions](https://github.com/abbguslof/freetitan/discussions). Use this form for a concrete feature request that needs a code or docs change.
 
   - type: dropdown
     id: area
@@ -21,6 +20,7 @@ body:
         - App catalog or integrations
         - Profile sharing or community flow
         - Docs or accessibility
+        - Custom apps or banner art
         - Other
     validations:
       required: true

@@ -140,6 +140,13 @@ function stepWelcome(): HTMLElement {
   const sec = el("section", "step step-welcome");
   sec.append(el("h1", "title", state.settings.profile.onboarded ? "Personalise FreeTitan" : "Welcome to FreeTitan"));
   sec.append(el("p", "lede", "Set up your TV in five short steps. You can change every choice later."));
+  sec.append(
+    el(
+      "p",
+      "wip-note",
+      "Work in progress: FreeTitan is experimental. Some features may not work yet, and app banners are placeholders while custom apps and official artwork are being worked on.",
+    ),
+  );
   const fields = el("div", "fields");
   fields.append(field("TV name", state.name, "Philips TV", "Shown on the dashboard and to Home Assistant.", (v) => (state.name = v)));
   fields.append(
@@ -175,27 +182,82 @@ function stepColour(): HTMLElement {
   const preview = el("div", "preview");
   preview.append(el("span", "preview-dot"));
   preview.append(el("span", "preview-label", "FreeTitan"));
+  preview.append(el("span", "preview-date", "Tue, 22 Dec"));
   preview.append(el("span", "preview-time", "21:04"));
   sec.append(preview);
   return sec;
-}
-
-function renderApps(): void {
-  const grid = document.getElementById("app-chips");
-  if (!grid) return;
-  for (const chip of grid.querySelectorAll<HTMLElement>(".chip")) {
-    chip.classList.toggle("is-on", state.selected.has(chip.dataset.id ?? ""));
-  }
 }
 
 function appChoices(): AppEntry[] {
   return state.apps.filter((a) => a.id !== "tv" && !a.hidden && (a.kind === "native" || a.kind === "web"));
 }
 
+function selectedApps(): AppEntry[] {
+  const byId = new Map(appChoices().map((a) => [a.id, a]));
+  return Array.from(state.selected)
+    .map((id) => byId.get(id))
+    .filter((a): a is AppEntry => a !== undefined);
+}
+
+function dockPreviewSlot(app: AppEntry | undefined): HTMLElement {
+  const slot = el("span", "dock-slot");
+  if (!app) return slot;
+  const fallback = el("span", "dock-fallback", (app.label.trim().charAt(0) || "?").toUpperCase());
+  if (!app.icon) {
+    slot.append(fallback);
+    return slot;
+  }
+  const img = document.createElement("img");
+  img.src = app.icon;
+  img.alt = "";
+  img.loading = "lazy";
+  img.addEventListener("error", () => img.replaceWith(fallback), { once: true });
+  slot.append(img);
+  return slot;
+}
+
+function renderApps(): void {
+  const grid = document.getElementById("app-chips");
+  if (!grid) return;
+  const selected = selectedApps();
+  const order = selected.map((a) => a.id);
+  for (const chip of grid.querySelectorAll<HTMLElement>(".chip")) {
+    const idx = order.indexOf(chip.dataset.id ?? "");
+    chip.classList.toggle("is-on", idx >= 0);
+    chip.setAttribute("aria-pressed", idx >= 0 ? "true" : "false");
+    const badge = chip.querySelector<HTMLElement>(".chip-order");
+    if (badge) {
+      badge.hidden = idx < 0 || idx >= 6;
+      if (!badge.hidden) badge.textContent = String(idx + 1);
+    }
+  }
+  const previewRow = document.getElementById("dock-preview-row");
+  if (previewRow) {
+    const dock = selected.slice(0, 6);
+    previewRow.replaceChildren();
+    for (let i = 0; i < 6; i++) previewRow.append(dockPreviewSlot(dock[i]));
+  }
+  const count = document.getElementById("app-count");
+  if (count) count.textContent = `${Math.min(6, selected.length)} in dock · ${selected.length} selected`;
+}
+
 function stepApps(): HTMLElement {
   const sec = el("section", "step step-apps");
   sec.append(el("h1", "title", "Choose your apps"));
-  sec.append(el("p", "lede", "Pick the apps shown on Home and in All apps. Each app still opens in its own player."));
+  sec.append(el("p", "lede", "The first six apps you pick sit in the pinned dock. Every app stays in All apps, and each app still opens in its own player."));
+
+  const preview = el("div", "dock-preview");
+  const meta = el("div", "dock-preview-meta");
+  meta.append(el("span", "dock-preview-label", "Pinned dock"));
+  const count = el("span", "apps-count");
+  count.id = "app-count";
+  meta.append(count);
+  const previewRow = el("div", "dock-preview-row");
+  previewRow.id = "dock-preview-row";
+  previewRow.setAttribute("aria-hidden", "true");
+  preview.append(meta, previewRow);
+  sec.append(preview);
+
   const choices = appChoices();
   const tools = el("div", "row");
   tools.append(
@@ -225,11 +287,25 @@ function stepApps(): HTMLElement {
     chip.className = "chip" + (state.selected.has(app.id) ? " is-on" : "");
     chip.dataset.nav = "1";
     chip.dataset.id = app.id;
+    chip.setAttribute("aria-pressed", state.selected.has(app.id) ? "true" : "false");
+    if (app.icon) {
+      const img = document.createElement("img");
+      img.src = app.icon;
+      img.alt = "";
+      img.loading = "lazy";
+      img.className = "chip-icon";
+      img.addEventListener("error", () => img.remove(), { once: true });
+      chip.append(img);
+    }
     chip.append(el("span", "chip-label", app.label));
+    const order = el("span", "chip-order");
+    order.hidden = true;
+    order.setAttribute("aria-hidden", "true");
+    chip.append(order);
     chip.addEventListener("click", () => {
       if (state.selected.has(app.id)) state.selected.delete(app.id);
       else state.selected.add(app.id);
-      chip.classList.toggle("is-on", state.selected.has(app.id));
+      renderApps();
     });
     grid.append(chip);
   }
@@ -280,7 +356,9 @@ function stepFinish(): HTMLElement {
   add("Network name", state.hostname.trim() || "not set");
   add("Colour", state.accent);
   add("Sound", state.audio === "auto" ? "Automatic" : state.audio.toUpperCase());
-  add("Apps", String(state.selected.size));
+  const dock = selectedApps().slice(0, 6);
+  add("Dock", dock.length ? dock.map((a) => a.label).join(", ") : "none");
+  add("App library", String(appChoices().length) + " apps");
   left.append(summary);
 
   const security = el("div", "card");
@@ -346,6 +424,13 @@ function stepFinish(): HTMLElement {
 
   cols.append(left, right);
   sec.append(cols);
+  sec.append(
+    el(
+      "p",
+      "hint",
+      "Experimental preview: some features are unfinished, and app banners are placeholders while custom apps and official artwork are in progress.",
+    ),
+  );
   return sec;
 }
 
@@ -414,6 +499,7 @@ function render(resetFocus = true): void {
   if (!root) return;
   root.replaceChildren(shell());
   applyAccent();
+  if (state.step === 2) renderApps();
   if (resetFocus) focusIndex = 0;
   focusables = Array.from(document.querySelectorAll<HTMLElement>("[data-nav]"));
   focusIndex = Math.min(Math.max(focusIndex, 0), Math.max(focusables.length - 1, 0));
@@ -573,14 +659,18 @@ function mockState(start: number): State {
     launcher: { block_titanos: true },
   };
   const apps: AppEntry[] = [
-    { id: "netflix", label: "Netflix", kind: "native" },
-    { id: "youtube", label: "YouTube", kind: "native" },
-    { id: "prime", label: "Prime Video", kind: "native" },
-    { id: "disney", label: "Disney+", kind: "native" },
-    { id: "jellyfin", label: "Jellyfin", kind: "web" },
-    { id: "plex", label: "Plex", kind: "web" },
-    { id: "stremio", label: "Stremio", kind: "web" },
-    { id: "homeassistant", label: "Home Assistant", kind: "web" },
+    { id: "netflix", label: "Netflix", kind: "native", icon: "/icons/banner/netflix.jpg" },
+    { id: "youtube", label: "YouTube", kind: "native", icon: "/icons/banner/youtube.jpg" },
+    { id: "prime", label: "Prime Video", kind: "native", icon: "/icons/banner/prime.jpg" },
+    { id: "disney", label: "Disney+", kind: "native", icon: "/icons/banner/disney.jpg" },
+    { id: "spotify", label: "Spotify", kind: "native", icon: "/icons/banner/spotify.jpg" },
+    { id: "appletv", label: "Apple TV", kind: "native", icon: "/icons/banner/appletv.jpg" },
+    { id: "rakuten", label: "Rakuten TV", kind: "native", icon: "/icons/banner/rakuten.jpg" },
+    { id: "crunchyroll", label: "Crunchyroll", kind: "native", icon: "/icons/banner/crunchyroll.jpg" },
+    { id: "redbull", label: "Red Bull TV", kind: "native", icon: "/icons/banner/redbull.jpg" },
+    { id: "plex_tv", label: "Plex", kind: "native", icon: "/icons/banner/plex_tv.jpg" },
+    { id: "jellyfin_tv", label: "Jellyfin", kind: "native", icon: "/icons/banner/jellyfin_tv.jpg" },
+    { id: "stremio", label: "Stremio", kind: "web", icon: "/icons/banner/stremio.jpg" },
   ];
   return {
     settings,
@@ -614,7 +704,9 @@ async function boot(): Promise<void> {
   root.replaceChildren(el("p", "loading", "Loading FreeTitan…"));
   try {
     const [settings, catalog, caps] = await Promise.all([getSettings(), getCatalog(), getCaps()]);
-    const apps = catalog.apps.filter((a) => !a.hidden);
+    const apps = catalog.apps.filter(
+      (a) => !a.hidden && a.id !== "tv" && (a.kind === "native" || a.kind === "web"),
+    );
     const chosen = settings.profile.apps.length ? settings.profile.apps : apps.map((a) => a.id);
     state = {
       settings,

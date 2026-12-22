@@ -39,9 +39,20 @@ class TestSetupUI(unittest.TestCase):
         self.assertIn("appChoices", main)
         self.assertIn("const MOCK", main)
         self.assertIn("mockState", main)
+        self.assertIn("selectedApps", main)
+        self.assertIn("Array.from(state.selected)", main)
+        self.assertIn('a.kind === "native" || a.kind === "web"', main)
+        self.assertIn("dock-preview-row", main)
+        self.assertIn("chip-order", main)
+        self.assertIn("/icons/banner/", main)
+        self.assertIn("Work in progress", main)
+        api = (UI / "src" / "api.ts").read_text(encoding="utf-8")
+        self.assertIn("icon?: string", api)
         style = (UI / "src" / "style.css").read_text(encoding="utf-8")
         self.assertIn("Manrope", style)
         self.assertIn("prefers-reduced-motion", style)
+        self.assertIn(".dock-preview-row", style)
+        self.assertIn(".chip-icon", style)
 
 
 if __name__ == "__main__":

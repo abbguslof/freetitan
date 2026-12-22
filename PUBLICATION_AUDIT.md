@@ -2,15 +2,32 @@
 
 **Date:** 2026-12-22
 **Target:** FreeTitan `0.4.0`, lab unit `55PUS8000/12` (`TPA256E` / `TPN256E`)
-**Verdict:** **GO** for public release with the owner settings checklist below.
+**Verdict:** **GO for public preview as an experimental work in progress**, with the owner settings checklist below.
 
 ## What changed for publication readiness
 
+- Added work-in-progress and experimental notices across the README, docs site,
+  state page, contributing guide, setup wizard, issue forms, and community
+  docs. They state that custom app support and correct banner artwork are still
+  being worked on and that the shipped banner icons are placeholders.
 - Added a documentation site with MkDocs Material, a docs workflow, and a
   strict build check.
-- Added community files: issue forms, pull request template, Discussions
-  config, funding file, conduct, security, accessibility, and this audit.
-- Added a repository banner, logo, and social preview in `assets/`.
+- Added community files: YAML issue forms for bugs, hardware reports, and
+  feature requests; Discussions templates for Q&A, Show and tell, and Ideas; a
+  template chooser that links to the toolkit for root and recovery reports and
+  to private vulnerability reporting; a pull request template; funding; code
+  of conduct; security; accessibility; and this audit.
+- Reworked the Home toward Apple TV and Hume Launcher: a full-bleed focused app
+  banner, a bottom glass dock for six apps with placeholder banner icons, a
+  compact corner clock with the date to its left, a 100px library peek, and
+  Search, Inputs, and More in the library header.
+- Reworked the setup wizard for the new Home: live six-slot dock preview,
+  numbered dock order, banner icons on app rows, selection order saved to
+  `profile.apps`, a finish summary that names the dock apps, and an experimental
+  notice.
+- Added a repository banner, logo, and social preview in `assets/`, refreshed
+  to show the current Home, and updated the Home, setup, and Settings
+  screenshots.
 - Added customisation, sharing, FAQ, testing, configuration reference, and
   decision pages. Updated the state, server, compatibility, install, dev setup,
   and troubleshooting pages for the current `0.4.0` behavior.
@@ -31,7 +48,8 @@
 | Docs site | `mkdocs build --strict` passes with the docs workflow. |
 | Host tests | `python3 -m unittest discover tests` passes. |
 | CI | Tests, Go checks, ARM build, three UI builds, shell syntax, and docs links run in `.github/workflows/ci.yml`. |
-| Art provenance | `design/PROVENANCE.md`, `CREDITS.md`, and `THIRD_PARTY_NOTICES.md` cover screenshots, wallpapers, fonts, and new branding assets. |
+| Community files | Issue forms, PR template, Discussions templates, chooser links, security policy, conduct, funding, and accessibility records are present and checked by tests. |
+| Art provenance | `design/PROVENANCE.md`, `CREDITS.md`, and `THIRD_PARTY_NOTICES.md` cover screenshots, wallpapers, fonts, placeholder banner icons, and new branding assets. |
 
 ## Owner settings checklist
 
@@ -39,11 +57,16 @@ GitHub repository settings live outside the repository. Set these before or
 right after the first push:
 
 - [ ] Enable **GitHub Discussions** with categories: Announcements, General,
-      Ideas, Q&A, Show and tell, Models and firmware.
-- [ ] Confirm **Issues** are enabled and the issue forms render.
+      Ideas, Q&A, Show and tell, Models and firmware. The Q&A, Show and tell,
+      and Ideas templates live in `.github/DISCUSSION_TEMPLATE/`.
+- [ ] Pin a welcome discussion in Announcements that links to the README,
+      docs site, and setup guide.
+- [ ] Confirm **Issues** are enabled and the bug, hardware report, and feature
+      request forms render. The template chooser links to Discussions and the
+      toolkit for root and recovery reports.
 - [ ] Confirm **Private vulnerability reporting** is enabled under Security, so
       the advisory link in `SECURITY.md` and the issue template config works.
-- [ ] Set **GitHub Pages** source to **GitHub Actions** so
+- [x] Set **GitHub Pages** source to **GitHub Actions** so
       `.github/workflows/docs.yml` can deploy the docs site.
 - [ ] Upload `assets/social-preview.png` under Settings, Social preview.
 - [ ] Add the repository description: "A local home, phone remote, and Apple
@@ -60,6 +83,8 @@ right after the first push:
 
 ## Non-blocking follow-ups
 
+- Replace the placeholder banner icons with correct artwork and finish custom
+  app support. Keep the README and docs warning current until then.
 - Run `mkdocs build --strict` in a clean Python 3.12 environment before the
   first Pages deploy; the local checks used the workstation environment.
 - Pair HomeKit, confirm the on-TV overlay, Wi-Fi setup, and web launch on the

@@ -18,7 +18,9 @@ ImageMagick gradients, blurred light layers, and ridge shapes. It is MIT.
 The repository branding (`../assets/banner.svg`, `../assets/freetitan.svg`,
 `../assets/social-preview.png`, and `../docs/logo/freetitan.svg`) is original
 artwork for FreeTitan. It is MIT. The banner and social preview render wording
-in the Outfit and Manrope fonts.
+in the Outfit and Manrope fonts and show the current Home layout: the focused
+app banner, the bottom glass dock with placeholder banner icons, and the app
+library peek.
 
 The drifting clock and the scene-led home draw on ideas from
 [couch-tv](https://github.com/Seagey/couch-tv) and
@@ -26,7 +28,7 @@ The drifting clock and the scene-led home draw on ideas from
 copied. See [CREDITS.md](../CREDITS.md).
 
 The app uses the Outfit and Manrope fonts from `daemon/assets/fonts/` under the
-SIL Open Font License. The screenshots show the TV's stock app logos on
-hardware builds. Those logos are read from the owner's TV firmware at build
-time; they are not stored in this repository and are trademarks of their
-owners.
+SIL Open Font License. The screenshots show the placeholder banner icons. A
+hardware build can show the stock app logos when a catalog entry points at
+`/icons/`; those logos are read from the owner's TV firmware at build time, are
+not stored in this repository, and remain trademarks of their owners.

@@ -1,0 +1,56 @@
+title: "[Idea] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        FreeTitan is an experimental work in progress. Share an idea for the Home, custom apps, banner art, the setup wizard, phone remote, integrations, or community flow. Check existing ideas first. For a concrete code or docs change, use the [feature request form](https://github.com/abbguslof/freetitan/issues/new/choose).
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - TV Home
+        - Custom apps or banner art
+        - Phone remote
+        - Setup wizard
+        - Server or API
+        - Integrations, MQTT, or HomeKit
+        - Docs or community
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or gap
+      description: What you want to do today, and what stops you.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed idea
+      description: The behaviour or surface you want. Include a mockup or profile snippet if it helps.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing settings, source edits, the toolkit, or another approach you tried.
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: This keeps root, persistence, and recovery in the toolkit.
+          required: false
+        - label: This does not add a hosted account, telemetry, or a required cloud service.
+          required: false
+        - label: I removed secrets and real device identifiers from any example.
+          required: true

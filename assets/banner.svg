@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="title desc">
   <title id="title">FreeTitan</title>
-  <desc id="desc">FreeTitan: a local home, phone remote, and Apple Home for a rooted Philips Titan OS TV.</desc>
+  <desc id="desc">FreeTitan: an experimental local home, phone remote, and Apple Home for a rooted Philips Titan OS TV. The Home shows a focused app banner, a bottom glass dock with six app tiles, and the top of the app library below.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#06080d"/>
@@ -8,15 +8,27 @@
     </linearGradient>
     <linearGradient id="screenSky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#0b1726"/>
-      <stop offset="0.7" stop-color="#0a111b"/>
+      <stop offset="0.68" stop-color="#0a111b"/>
       <stop offset="1" stop-color="#05080d"/>
     </linearGradient>
-    <radialGradient id="horizon" cx="0.68" cy="0.62" r="0.42">
-      <stop offset="0" stop-color="#e7a56a" stop-opacity="0.34"/>
+    <radialGradient id="horizon" cx="0.64" cy="0.36" r="0.48">
+      <stop offset="0" stop-color="#e7a56a" stop-opacity="0.36"/>
       <stop offset="1" stop-color="#e7a56a" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="screenShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#040509" stop-opacity="0.42"/>
+      <stop offset="0.28" stop-color="#040509" stop-opacity="0.05"/>
+      <stop offset="0.55" stop-color="#040509" stop-opacity="0.18"/>
+      <stop offset="0.86" stop-color="#040509" stop-opacity="0.68"/>
+      <stop offset="1" stop-color="#040509" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="screenLeft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#040509" stop-opacity="0.38"/>
+      <stop offset="0.55" stop-color="#040509" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#040509" stop-opacity="0"/>
+    </linearGradient>
     <clipPath id="screen">
-      <rect x="742" y="150" width="456" height="340" rx="14"/>
+      <rect x="734" y="178" width="472" height="265.5" rx="10"/>
     </clipPath>
   </defs>
 
@@ -33,77 +45,92 @@
   <text x="64" y="254" fill="rgba(245,247,251,0.62)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="21">A local home, a phone remote, and Apple Home</text>
   <text x="64" y="284" fill="rgba(245,247,251,0.62)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="21">for a rooted Philips Titan OS TV.</text>
 
-  <text x="64" y="352" fill="rgba(245,247,251,0.45)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="500">Local home  ·  Phone remote  ·  Apple Home  ·  MIT</text>
+  <text x="64" y="350" fill="rgba(245,247,251,0.46)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="500">Local home  ·  Phone remote  ·  Apple Home  ·  MIT</text>
+
+  <circle cx="70" cy="381" r="3.5" fill="#4f8dff"/>
+  <text x="83" y="385.5" fill="rgba(245,247,251,0.64)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="500">Experimental preview  ·  Work in progress</text>
 
   <text x="64" y="580" fill="rgba(245,247,251,0.4)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="15">github.com/abbguslof/freetitan</text>
 
-  <!-- Screen frame -->
-  <rect x="724" y="132" width="492" height="376" rx="22" fill="#090d15" stroke="#27354e" stroke-width="1.5"/>
-  <rect x="742" y="150" width="456" height="340" rx="14" fill="url(#screenSky)"/>
+  <!-- TV frame -->
+  <rect x="716" y="160" width="508" height="310" rx="20" fill="#090d15" stroke="#27354e" stroke-width="1.5"/>
+  <rect x="734" y="178" width="472" height="265.5" rx="10" fill="url(#screenSky)"/>
+
   <g clip-path="url(#screen)">
-    <rect x="742" y="150" width="456" height="340" fill="url(#horizon)"/>
+    <rect x="734" y="178" width="472" height="265.5" fill="url(#horizon)"/>
+
     <!-- distant ridge -->
-    <path d="M742 346 L800 326 L858 344 L926 322 L996 348 L1064 324 L1134 344 L1198 328 L1198 490 L742 490 Z" fill="#0c1a26"/>
+    <path d="M734 312 L790 294 L846 310 L908 290 L972 314 L1036 292 L1100 312 L1162 296 L1206 308 L1206 444 L734 444 Z" fill="#0c1a26"/>
     <!-- mid ridge -->
-    <path d="M742 392 L816 368 L884 388 L960 356 L1034 392 L1110 366 L1198 390 L1198 490 L742 490 Z" fill="#07121b"/>
+    <path d="M734 350 L802 330 L866 348 L934 320 L1002 352 L1072 330 L1140 350 L1206 332 L1206 444 L734 444 Z" fill="#07121b"/>
     <!-- foreground -->
-    <path d="M742 442 L840 424 L948 440 L1060 418 L1198 434 L1198 490 L742 490 Z" fill="#03060a"/>
+    <path d="M734 398 L826 382 L930 396 L1040 376 L1136 392 L1206 382 L1206 444 L734 444 Z" fill="#03060a"/>
 
-    <!-- Top bar inside Home -->
-    <circle cx="766" cy="176" r="5" fill="none" stroke="#4f8dff" stroke-width="1.8"/>
-    <circle cx="766" cy="176" r="1.6" fill="#4f8dff"/>
-    <text x="778" y="180" fill="rgba(255,255,255,0.74)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="9" font-weight="600">FreeTitan</text>
-    <text x="1092" y="180" fill="rgba(255,255,255,0.62)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="7" text-anchor="end">12°C · Partly cloudy</text>
-    <text x="1174" y="183" fill="#f5f7fb" font-family="Outfit, Manrope, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="500" text-anchor="end">14:32</text>
+    <rect x="734" y="178" width="472" height="265.5" fill="url(#screenShade)"/>
+    <rect x="734" y="178" width="472" height="265.5" fill="url(#screenLeft)"/>
 
-    <!-- Hero -->
-    <text x="764" y="238" fill="#f5f7fb" font-family="Outfit, Manrope, 'Helvetica Neue', Arial, sans-serif" font-size="36" font-weight="600" letter-spacing="-1.2">Living Room</text>
-    <text x="764" y="258" fill="rgba(245,247,251,0.6)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="9">Good afternoon · HDMI 1 · Volume 18</text>
+    <!-- Top bar: brand and weather left, date then time right -->
+    <circle cx="754" cy="195" r="4.2" fill="none" stroke="#4f8dff" stroke-width="1.6"/>
+    <circle cx="754" cy="195" r="1.4" fill="#4f8dff"/>
+    <text x="764" y="198" fill="rgba(255,255,255,0.78)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="7.5" font-weight="600">FreeTitan</text>
+    <text x="812" y="198" fill="rgba(255,255,255,0.48)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="5.8">12°C · Partly cloudy</text>
 
-    <!-- Shelf -->
-    <rect x="756" y="318" width="428" height="154" rx="18" fill="rgba(13,15,22,0.6)" stroke="rgba(255,255,255,0.14)"/>
-    <text x="772" y="338" fill="rgba(255,255,255,0.52)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="600">Apps</text>
+    <text x="1148" y="199" fill="rgba(255,255,255,0.56)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="6.4" text-anchor="end">Tue, 22 Dec</text>
+    <text x="1186" y="200" fill="#f5f7fb" font-family="Outfit, Manrope, 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="500" text-anchor="end">15:59</text>
 
-    <!-- App tiles -->
-    <g font-family="Outfit, Manrope, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" fill="#ffffff">
-      <rect x="772" y="348" width="66" height="54" rx="10" fill="rgba(255,255,255,0.2)" stroke="#ffffff" stroke-width="2"/>
-      <rect x="788" y="358" width="22" height="22" rx="6" fill="rgba(255,255,255,0.16)"/>
-      <text x="799" y="374" text-anchor="middle">N</text>
-      <text x="805" y="392" text-anchor="middle" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="6" font-weight="600">Netflix</text>
+    <!-- Focused app banner -->
+    <text x="754" y="291" fill="rgba(255,255,255,0.72)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="6.6" font-weight="600">Netflix</text>
+    <text x="753" y="318" fill="#ffffff" font-family="Outfit, Manrope, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="600" letter-spacing="-0.9">Stranger Things</text>
+    <text x="754" y="330.5" fill="rgba(255,255,255,0.72)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="6.5">Series · Sci-fi · Horror</text>
+    <text x="754" y="340.5" fill="rgba(255,255,255,0.52)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="5.4">A group of friends uncover dark secrets in Hawkins, Indiana.</text>
+    <rect x="754" y="347" width="11" height="2.4" rx="1.2" fill="#ffffff"/>
+    <circle cx="771.5" cy="348.2" r="1.3" fill="rgba(255,255,255,0.3)"/>
+    <circle cx="777.5" cy="348.2" r="1.3" fill="rgba(255,255,255,0.3)"/>
 
-      <rect x="846" y="348" width="66" height="54" rx="10" fill="rgba(255,255,255,0.085)" stroke="rgba(255,255,255,0.1)"/>
-      <rect x="862" y="358" width="22" height="22" rx="6" fill="rgba(255,255,255,0.13)"/>
-      <text x="873" y="374" text-anchor="middle">Y</text>
-      <text x="879" y="392" text-anchor="middle" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="6" font-weight="600" fill="rgba(255,255,255,0.72)">YouTube</text>
+    <!-- Bottom glass dock -->
+    <rect x="750" y="362" width="440" height="55" rx="15" fill="rgba(16,19,27,0.64)" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+    <g font-family="Outfit, Manrope, 'Helvetica Neue', Arial, sans-serif" font-weight="600" text-anchor="middle">
+      <!-- Netflix, focused -->
+      <rect x="755" y="367" width="73" height="45" rx="8" fill="#cf111c" stroke="#ffffff" stroke-width="2.2"/>
+      <text x="835" y="407" font-size="29" font-weight="700" fill="rgba(255,255,255,0.16)" text-anchor="end">N</text>
+      <text x="791.5" y="393" font-size="9.2" fill="#ffffff">Netflix</text>
 
-      <rect x="920" y="348" width="66" height="54" rx="10" fill="rgba(255,255,255,0.085)" stroke="rgba(255,255,255,0.1)"/>
-      <rect x="936" y="358" width="22" height="22" rx="6" fill="rgba(255,255,255,0.13)"/>
-      <text x="947" y="374" text-anchor="middle">P</text>
-      <text x="953" y="392" text-anchor="middle" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="6" font-weight="600" fill="rgba(255,255,255,0.72)">Prime Video</text>
+      <!-- YouTube -->
+      <rect x="829.5" y="370" width="66.5" height="39" rx="6" fill="#b3121c" stroke="rgba(255,255,255,0.1)"/>
+      <text x="889" y="403" font-size="25" font-weight="700" fill="rgba(255,255,255,0.15)" text-anchor="end">Y</text>
+      <text x="862.7" y="393" font-size="8" fill="#ffffff">YouTube</text>
 
-      <rect x="994" y="348" width="66" height="54" rx="10" fill="rgba(255,255,255,0.085)" stroke="rgba(255,255,255,0.1)"/>
-      <rect x="1010" y="358" width="22" height="22" rx="6" fill="rgba(255,255,255,0.13)"/>
-      <text x="1021" y="374" text-anchor="middle">D</text>
-      <text x="1027" y="392" text-anchor="middle" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="6" font-weight="600" fill="rgba(255,255,255,0.72)">Disney+</text>
+      <!-- Prime Video -->
+      <rect x="901" y="370" width="66.5" height="39" rx="6" fill="#0e8fc4" stroke="rgba(255,255,255,0.1)"/>
+      <text x="961" y="403" font-size="25" font-weight="700" fill="rgba(255,255,255,0.15)" text-anchor="end">P</text>
+      <text x="934.2" y="393" font-size="7.2" fill="#ffffff">Prime Video</text>
 
-      <rect x="1068" y="348" width="66" height="54" rx="10" fill="rgba(255,255,255,0.085)" stroke="rgba(255,255,255,0.1)"/>
-      <rect x="1084" y="358" width="22" height="22" rx="6" fill="rgba(255,255,255,0.13)"/>
-      <text x="1095" y="374" text-anchor="middle">J</text>
-      <text x="1101" y="392" text-anchor="middle" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="6" font-weight="600" fill="rgba(255,255,255,0.72)">Jellyfin</text>
+      <!-- Disney+ -->
+      <rect x="972.5" y="370" width="66.5" height="39" rx="6" fill="#1a6fd0" stroke="rgba(255,255,255,0.1)"/>
+      <text x="1032" y="403" font-size="25" font-weight="700" fill="rgba(255,255,255,0.15)" text-anchor="end">D</text>
+      <text x="1005.7" y="393" font-size="8.2" fill="#ffffff">Disney+</text>
+
+      <!-- Spotify -->
+      <rect x="1044" y="370" width="66.5" height="39" rx="6" fill="#1a9c4c" stroke="rgba(255,255,255,0.1)"/>
+      <text x="1103" y="403" font-size="25" font-weight="700" fill="rgba(255,255,255,0.15)" text-anchor="end">S</text>
+      <text x="1077.2" y="393" font-size="8" fill="#ffffff">Spotify</text>
+
+      <!-- Apple TV -->
+      <rect x="1115.5" y="370" width="66.5" height="39" rx="6" fill="#d3d5da" stroke="rgba(255,255,255,0.12)"/>
+      <text x="1177" y="403" font-size="25" font-weight="700" fill="rgba(0,0,0,0.1)" text-anchor="end">A</text>
+      <text x="1148.7" y="393" font-size="7.8" fill="#14161b">Apple TV</text>
     </g>
 
-    <!-- Inputs -->
-    <text x="772" y="418" fill="rgba(255,255,255,0.52)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="600">Inputs</text>
-    <g font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="6" fill="rgba(255,255,255,0.72)">
-      <rect x="772" y="426" width="62" height="22" rx="7" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.08)"/>
-      <text x="790" y="440">T  TV</text>
-      <rect x="842" y="426" width="62" height="22" rx="7" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.08)"/>
-      <text x="856" y="440">H  HDMI 1</text>
-      <circle cx="898" cy="437" r="2" fill="#4f8dff"/>
-      <rect x="912" y="426" width="62" height="22" rx="7" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.08)"/>
-      <text x="926" y="440">H  HDMI 2</text>
-      <rect x="982" y="426" width="62" height="22" rx="7" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.08)"/>
-      <text x="996" y="440">H  HDMI 3</text>
+    <!-- App library peek below the first screen -->
+    <text x="758" y="428" fill="rgba(255,255,255,0.72)" font-family="Outfit, Manrope, 'Helvetica Neue', Arial, sans-serif" font-size="7" font-weight="600">All apps</text>
+    <text x="791" y="428" fill="rgba(255,255,255,0.4)" font-family="Manrope, Outfit, 'Helvetica Neue', Arial, sans-serif" font-size="5.2">19 apps</text>
+    <g opacity="0.92">
+      <rect x="758" y="435" width="66.5" height="18" rx="5" fill="#b4131d"/>
+      <rect x="829.5" y="435" width="66.5" height="18" rx="5" fill="#a0141c"/>
+      <rect x="901" y="435" width="66.5" height="18" rx="5" fill="#0e86b8"/>
+      <rect x="972.5" y="435" width="66.5" height="18" rx="5" fill="#1a69c4"/>
+      <rect x="1044" y="435" width="66.5" height="18" rx="5" fill="#189447"/>
+      <rect x="1115.5" y="435" width="66.5" height="18" rx="5" fill="#c6c9cf"/>
     </g>
   </g>
 </svg>

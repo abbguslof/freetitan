@@ -1,14 +1,13 @@
 name: Bug report
 description: Report a reproducible problem in FreeTitan.
 title: "[bug] <area>: <symptom>"
-labels: bug
 body:
   - type: markdown
     attributes:
       value: |
         Read the [contributing rules](https://github.com/abbguslof/freetitan/blob/main/CONTRIBUTING.md) and the [security policy](https://github.com/abbguslof/freetitan/blob/main/SECURITY.md) before you post.
 
-        Use this form for a reproducible bug in the Home, phone remote, wizard, server, install, or docs. For setup questions or theme sharing, use Discussions. For a security issue, use the private advisory link.
+        FreeTitan is an experimental work in progress, so some features are incomplete or may not work yet. Use this form for a reproducible bug in the Home, phone remote, wizard, server, install, or docs. For setup questions or theme sharing, use Discussions. For a security issue, use the private advisory link.
 
   - type: dropdown
     id: area
@@ -16,6 +15,7 @@ body:
       label: Area
       options:
         - TV Home
+        - App catalog or custom UI
         - Phone remote
         - Setup wizard
         - Server or API

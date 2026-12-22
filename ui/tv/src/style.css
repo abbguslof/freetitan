@@ -188,9 +188,8 @@ button {
 
 .clockbox {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
+  align-items: baseline;
+  gap: 10px;
   text-align: right;
   text-shadow: 0 1px 16px rgba(0, 0, 0, 0.5);
 }

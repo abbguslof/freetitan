@@ -2,6 +2,10 @@
 
 Thanks for helping improve FreeTitan.
 
+FreeTitan is an experimental work in progress. Incomplete features, rough edges,
+and placeholder app banners are expected. Clear bug reports, small fixes, and
+notes about what broke are useful.
+
 FreeTitan is the custom userspace after root. The jailbreak, persistence, and
 recovery path live in the
 [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools).
@@ -83,7 +87,9 @@ server and the three Vite apps. See [Dev setup](docs/guides/dev-setup.md) and
 - **Hardware report** for a result on another model or firmware. Include the
   model, chassis, firmware, FreeTitan revision, commands, observed result, and
   recovery path.
-- **Feature request** for a customisation or community feature.
+- **Feature request** for a customisation, custom app, banner art, or community
+  feature.
+- **Ideas** in Discussions for an open-ended proposal.
 - For a TV-side security issue, use the private advisory form.
 
 ## Pull requests

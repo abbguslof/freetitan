@@ -3,6 +3,7 @@ export type AppEntry = {
   label: string;
   kind: "native" | "web" | "action";
   target?: string;
+  icon?: string;
   rows?: string[];
   hidden?: boolean;
 };

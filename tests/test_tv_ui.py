@@ -84,6 +84,8 @@ class TestTVUI(unittest.TestCase):
         self.assertIn(".library-tile", style)
         self.assertIn(".tool-btn", style)
         self.assertIn(".hero-screen", style)
+        self.assertIn("clock.append(date, time)", main)
+        self.assertIn("aspect-ratio: 5 / 3", style)
 
 
 if __name__ == "__main__":

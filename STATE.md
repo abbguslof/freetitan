@@ -3,6 +3,11 @@
 Updated: 2026-12-22 for docs. Last hardware run: 2026-12-15. Lab unit: `55PUS8000/12`, chassis `TPA256E`/`TPN256E`,
 original firmware `TPA256E_V056.002.236.191`.
 
+FreeTitan is an experimental work in progress. Most of the repo is early, and
+much of it will not work properly yet. Custom app support and correct banner
+artwork are still being worked on. The notes below record what has been tested
+on the lab unit and what is still open; they are not a stability promise.
+
 The original board is in the XBoot loop after a toolkit A/B test; recovery
 needs an eMMC programmer. A replacement mainboard is installed, set up, and
 persistently rooted on `TPN256E_V056.002.236.191`; its read-only backup is

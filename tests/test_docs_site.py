@@ -19,6 +19,9 @@ class TestDocsSite(unittest.TestCase):
             ".github/ISSUE_TEMPLATE/bug_report.yml",
             ".github/ISSUE_TEMPLATE/hardware_report.yml",
             ".github/ISSUE_TEMPLATE/feature_request.yml",
+            ".github/DISCUSSION_TEMPLATE/q-and-a.yml",
+            ".github/DISCUSSION_TEMPLATE/show-and-tell.yml",
+            ".github/DISCUSSION_TEMPLATE/ideas.yml",
             ".github/PULL_REQUEST_TEMPLATE.md",
             "assets/banner.svg",
             "assets/social-preview.png",
@@ -69,6 +72,30 @@ class TestDocsSite(unittest.TestCase):
         self.assertIn("https://github.com/abbguslof/philips-titanos-tools", readme)
         self.assertIn("## Support", readme)
         self.assertIn("https://github.com/sponsors/abbguslof", readme)
+
+    def test_work_in_progress_is_clear(self):
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("Experimental work in progress", readme)
+        self.assertIn("placeholder", readme)
+        self.assertIn("Custom app support", readme)
+        index = (DOCS / "index.md").read_text(encoding="utf-8")
+        self.assertIn("Work in progress", index)
+        state = (REPO_ROOT / "STATE.md").read_text(encoding="utf-8")
+        self.assertIn("experimental work in progress", state)
+        self.assertIn("placeholder", (REPO_ROOT / "docs" / "guides" / "faq.md").read_text(encoding="utf-8"))
+
+    def test_issue_chooser_links_toolkit_and_advisories(self):
+        text = (REPO_ROOT / ".github" / "ISSUE_TEMPLATE" / "config.yml").read_text(encoding="utf-8")
+        self.assertIn("philips-titanos-tools/issues/new/choose", text)
+        self.assertIn("security/advisories/new", text)
+
+    def test_discussion_templates_are_yaml_forms(self):
+        templates = REPO_ROOT / ".github" / "DISCUSSION_TEMPLATE"
+        for name in ("q-and-a.yml", "show-and-tell.yml", "ideas.yml"):
+            text = (templates / name).read_text(encoding="utf-8")
+            self.assertIn("title:", text, name)
+            self.assertIn("body:", text, name)
+            self.assertIn("checkboxes", text, name)
 
     def test_docs_workflow_skips_deploy_without_pages(self):
         text = (REPO_ROOT / ".github/workflows/docs.yml").read_text(encoding="utf-8")

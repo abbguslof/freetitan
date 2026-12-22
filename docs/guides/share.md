@@ -45,8 +45,9 @@ Field notes:
 - `profile.accent` accepts any `#rrggbb` colour.
 - `profile.time_format` is `24h` or `12h`.
 - `profile.date_format` is `long`, `short`, `iso`, `eu`, or `us`.
-- `profile.apps` holds ids from `/api/catalog`. Leave the list out to use the
-  full catalog.
+- `profile.apps` holds ids from `/api/catalog`. The first six form the pinned
+  dock and the rest lead the app library. Leave the list out to use the full
+  catalog in catalog order.
 - `profile.background.mode` is `builtin`, `static`, `random`, or `order`.
   Picture ids point at files on the TV that uploaded them, so leave
   `pictures` out of a shared file and describe your wallpaper separately.

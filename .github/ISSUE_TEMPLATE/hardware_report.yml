@@ -1,14 +1,13 @@
 name: Hardware report
 description: Report what worked and what failed on another TV, firmware, or board.
 title: "[hardware] <model> / <firmware>"
-labels: hardware
 body:
   - type: markdown
     attributes:
       value: |
         Read the [contributing rules](https://github.com/abbguslof/freetitan/blob/main/CONTRIBUTING.md) and the [security policy](https://github.com/abbguslof/freetitan/blob/main/SECURITY.md) before you post.
 
-        Report FreeTitan results here. Send root, persistence, recovery, and firmware findings to the [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools). Use read-only probes on a unit you do not own or cannot restore. Remove serials, MACs, SSIDs, IPs, access codes, tokens, pairing data, and vendor firmware.
+        FreeTitan is an experimental work in progress; reports on what works and what breaks are useful. Report FreeTitan results here. Send root, persistence, recovery, and firmware findings to the [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools). Use read-only probes on a unit you do not own or cannot restore. Remove serials, MACs, SSIDs, IPs, access codes, tokens, pairing data, and vendor firmware.
 
   - type: input
     id: model

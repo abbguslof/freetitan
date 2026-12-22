@@ -54,7 +54,7 @@ credentials and app secret, MQTT password, HomeKit setup code, and device id.
 | `accent` | `#rrggbb` | UI accent colour. The UI offers eight presets. |
 | `theme` | `cinema` | Appearance preset id. The build ships one preset and drives the rest from the accent and background. |
 | `audio` | `auto`, `tv`, `hdmi`, `optical`, `bluetooth` | Stored preference; applied where the TV exposes an output. |
-| `apps` | catalog ids | Launchable apps for Home and All apps. Empty uses the full catalog. |
+| `apps` | catalog ids | Ordered app ids. The first six form the pinned dock and the rest move to the front of the app library. Empty uses the catalog order. |
 | `time_format` | `24h`, `12h` | Clock format. |
 | `date_format` | `long`, `short`, `iso`, `eu`, `us` | Date layout. |
 | `background.mode` | `builtin`, `static`, `random`, `order` | Home background behaviour. |
@@ -125,7 +125,7 @@ FreeTitan does not ship that secret.
 | `web` | no | Optional `http(s)` fallback URL for a native app. The server tries the native launch first, then opens this URL through the browser helper. |
 | `tagline` | no | Short banner line under the app name. |
 | `genre` | no | Short category shown in the banner and searched by Search. |
-| `accent` | no | `#rrggbb` colour used to tint the app monogram and hero icon. |
+| `accent` | no | `#rrggbb` colour used to tint the fallback monogram and banner accents. |
 | `background` | no | Optional image path or URL shown behind Home while the app is focused. |
 | `featured` | no | Array of `{ "title", "meta", "summary" }` items shown in the banner. The Home cycles through them every 6 seconds. |
 | `rows` | no | Row names, for example `home` or `apps`. |
@@ -135,7 +135,7 @@ FreeTitan does not ship that secret.
 | `args` | no | Extra arguments stored with the tile. |
 
 The seed catalog in `rootfs-overlay/etc/freetitan/catalog.json` carries the
-pinned order through `profile.apps`, hero metadata, optional web fallbacks,
+pinned order through `profile.apps`, banner metadata, optional web fallbacks,
 and several streaming, music, and media services. A malformed entry or a bad
 `web`, `accent`, or `featured` field fails catalog validation and the server
 logs the error while keeping controls available.

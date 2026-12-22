@@ -1,5 +1,19 @@
 # FAQ
 
+## Is FreeTitan ready for daily use?
+
+Not yet. FreeTitan is an experimental work in progress, and most features are
+early. Parts may not work or may change without notice. Keep the toolkit's USB
+stick and a recovery path, and treat the repo as a preview. Custom app support
+and correct banner artwork are still being worked on.
+
+## Why do the app tiles use simple text banners?
+
+The banner icons in `ui/tv/public/icons/banner/` are placeholders: app names set
+in Outfit on each app's accent colour. They are not official logos. Correct
+artwork and a custom app flow are in progress, and you can point any catalog
+entry at your own `icon` path or URL today.
+
 ## Is FreeTitan a jailbreak or root tool?
 
 No. The [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools)
@@ -50,9 +64,8 @@ Open **Settings** on the TV home or `/remote/` on a phone to change the accent
 colour, clock, backgrounds, connections, weather, privacy block, and Home
 hook. For source edits and catalog entries, read
 [Customise FreeTitan](customize.md). For a completely different launcher page,
-use the toolkit's
-[Make your own launcher](https://github.com/abbguslof/philips-titanos-tools/blob/main/docs/guides/custom-launcher.md)
-guide.
+put HTML, CSS, and JavaScript in `/swdl/freetitan/custom-ui/` and read
+[Full custom UI](custom-ui.md).
 
 ## Can I share my setup or theme?
 

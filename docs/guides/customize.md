@@ -64,11 +64,13 @@ The Home layout works like a tvOS home and scrolls down like one:
 1. **App banner.** The focused app fills the screen with its name and rotating
    `featured` items (title, short meta line, and one-line summary). An app can
    set `background` to override the Home wallpaper while it is focused. The
-   top bar keeps only the brand, optional weather, and a small clock and date
-   capsule.
+   top bar keeps only the brand, optional weather, and a compact clock in the
+   corner with the date beside it.
 2. **Pinned dock.** The first six ids in `profile.apps` sit in the translucent
    glass dock at the bottom of the first screen. Set the order in the wizard,
-   `/setup/`, or the settings API.
+   `/setup/`, or the settings API. The app step in the wizard shows a live dock
+   preview and marks each docked app with its position. The first screen stops
+   just above the app library so the header and top of the first row peek in.
 3. **App library.** Press Down from the dock to scroll to the full app grid
    below. The **Search** button filters the library by name, genre, tagline, or
    featured title. The **Inputs** button switches ports next to Search. The
@@ -116,9 +118,10 @@ URL with a host to become active. The server adds one web tile per active
 connection to `/api/catalog`.
 
 Banner icons ship in `ui/tv/public/icons/banner/` and the seed catalog points
-each app at `/icons/banner/<id>.jpg`. They are simple typographic banners in
-each app's accent colour, not official logos. Set `icon` to any local image
-path or URL to replace one. The build also stages the four stock app logos
+each app at `/icons/banner/<id>.jpg`. They are simple typographic placeholders
+in each app's accent colour, not official logos, while custom apps and correct
+banner artwork are being worked on. Set `icon` to any local image path or URL
+to replace one. The build also stages the four stock app logos
 from the TV firmware under `/icons/` (`/icons/netflix.png`,
 `/icons/youtube.png`, `/icons/prime.png`, `/icons/disney.png`); point a
 catalog entry at one of those paths to use it instead. Apps without an icon

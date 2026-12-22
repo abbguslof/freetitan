@@ -23,6 +23,13 @@
 > [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools).
 > It covers USB autoroot, persistent root, and the restore path.
 
+> [!IMPORTANT]
+> **Experimental work in progress.** FreeTitan is early and unfinished. Much
+> of it will not work properly yet, and the layout, catalog, and API will
+> change. Custom app support and correct banner artwork are still being worked
+> on; the icons in this repo are placeholder typographic tiles. Keep the
+> toolkit's USB stick and a recovery path.
+
 FreeTitan replaces the parts of the TV you see and touch. The tuner, HDMI,
 picture, sound, Ambilight, DRM, and hardware decoder keep working. You get a
 calm local home, a real keyboard on every phone, Apple Home, and a TV that
@@ -69,8 +76,8 @@ customise how it behaves, and share their setup with other owners.
 | **Your phone is the remote** | Open `/remote/` on iPhone, Android, or a laptop. D-pad, volume, power, apps, and a keyboard that types into any focused field on the TV. |
 | **Pictures and layout** | Upload your own backgrounds and show one, shuffle them, or rotate them every 15 seconds to a day. Pick an accent colour, clock format, and pinned apps. |
 | **Apple Home** | Add the TV in the Home app. Power, volume, mute, TV, and HDMI inputs. |
-| **Your apps in one place** | Netflix, YouTube, Prime Video, Disney+, Spotify, Apple TV, Rakuten TV, Crunchyroll, Red Bull TV, Plex, Jellyfin, HBO Max, Paramount+, Twitch, Deezer, Tidal, and more. Native TitanOS apps launch first, with an optional web fallback per app. |
-| **A calm setup** | A short first-run wizard sets the name, colour, apps, sound, access code, privacy, and Home screen. Every choice can be changed later. |
+| **Your apps in one place** | Netflix, YouTube, Prime Video, Disney+, Spotify, Apple TV, Rakuten TV, Crunchyroll, Red Bull TV, Plex, Jellyfin, HBO Max, Paramount+, Twitch, Deezer, Tidal, and more. Native TitanOS apps launch first, with an optional web fallback per app. Banner icons are placeholders while custom apps and official artwork are in progress. |
+| **A calm setup** | A short first-run wizard sets the name, colour, apps with a live dock preview, sound, access code, privacy, and Home screen. Every choice can be changed later. |
 | **A server you can reach** | The FreeTitan server on `:8088` exposes the local API, `/admin/` for pairing and deep controls, MQTT and Home Assistant, and a NAM browser fallback for web apps. |
 
 | | |
@@ -90,7 +97,7 @@ For deeper changes, edit the source in this repo:
 - `ui/tv/src/style.css` holds the colour, glass, type, spacing, and motion
   variables.
 - `daemon/lib/config/config.go` defines the config model and defaults.
-- `rootfs-overlay/etc/freetitan/catalog.json` defines the app tiles, hero
+- `rootfs-overlay/etc/freetitan/catalog.json` defines the app tiles, banner
   metadata, featured items, and optional web fallbacks. The first six ids in
   `profile.apps` are pinned; hidden apps appear in More.
 - `rootfs-overlay/etc/freetitan/bind-mounts` overlays files from the custom
@@ -140,6 +147,9 @@ TV's `server.json`, access code, pairing data, or device identifiers.
 
 ## Limits
 
+- **Experimental.** FreeTitan is a work in progress. Expect incomplete
+  features, rough edges, and breaking changes. Custom app support and correct
+  app banners are not finished.
 - The lab unit is a `55PUS8000/12`. Other models are untested.
 - The uinput keyboard types ASCII; accented characters and emoji use the TV's
   own keyboard.
@@ -155,8 +165,9 @@ TV's `server.json`, access code, pairing data, or device identifiers.
 - A computer for the first install with Python 3.9+, Go 1.22+, Node 20+ with
   npm, `mksquashfs`, `mkfs.ext4`, and `gzip`. `mise.toml` pins Go 1.22.
 - The matching stock firmware and app assets, extracted locally. FreeTitan does
-  not ship vendor firmware. The build reads the four stock app logos from the
-  TV's offline-launcher assets; without them the tiles use letters.
+  not ship vendor firmware. The build stages the four stock app logos from the
+  TV's offline-launcher assets when they are present. The seed catalog ships
+  placeholder banner icons, so the UI builds without those vendor assets.
 
 ## Install
 
@@ -204,6 +215,10 @@ build options are in [Dev setup](docs/guides/dev-setup.md).
   [restore guide](https://github.com/abbguslof/philips-titanos-tools/blob/main/docs/guides/restore-to-stock.md).
 
 ## Status
+
+FreeTitan is an experimental work in progress. The notes below record what has
+been tested on the lab unit and what is still open; they are not a stability
+promise.
 
 The replacement mainboard is installed, set up, persistently rooted, and has
 FreeTitan 0.4.0 running on `TPN256E_V056.002.236.191`; its read-only backup is

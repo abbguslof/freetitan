@@ -3,6 +3,9 @@ contact_links:
   - name: Questions, setups, and ideas
     url: https://github.com/abbguslof/freetitan/discussions
     about: Ask a question, share a theme or setup, or propose an idea in Discussions.
+  - name: Root, recovery, and firmware research
+    url: https://github.com/abbguslof/philips-titanos-tools/issues/new/choose
+    about: Report root, persistence, recovery, or firmware findings in the Philips Titan OS Toolkit.
   - name: Private vulnerability report
     url: https://github.com/abbguslof/freetitan/security/advisories/new
     about: Report a security issue privately. Do not post device identifiers, access codes, or pairing credentials. CWE is required.
