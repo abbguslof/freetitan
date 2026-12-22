@@ -24,6 +24,7 @@
 | :--- | :--- |
 | Install FreeTitan on a rooted TV | [Install](guides/install.md) |
 | Change the look, apps, backgrounds, and server settings | [Customise FreeTitan](guides/customize.md) |
+| Replace Home with your own HTML, CSS, and JavaScript | [Full custom UI](guides/custom-ui.md) |
 | Share a theme, profile, or setup | [Share your setup](guides/share.md) |
 | Look up a config field or API route | [Configuration reference](reference/configuration.md) |
 | Check whether my model is supported | [Compatibility](COMPATIBILITY.md) |
@@ -94,6 +95,13 @@ For deeper changes, edit the source:
 - `rootfs-overlay/etc/freetitan/catalog.json` defines the app tiles.
 - `rootfs-overlay/etc/freetitan/bind-mounts` overlays files onto stock paths.
 - `design/wallpapers/` holds the built-in Home wallpaper.
+
+For full control of the screen, drop your own `index.html`, CSS, JS, and
+assets in `/swdl/freetitan/custom-ui/`. The server serves that directory at
+`/` and `/launcher` before the built dashboard and keeps the API, setup
+wizard, phone remote, admin page, and Home hook available. Deploy the example
+with `python3 tools/deploy_custom_ui.py --host <TV_IP> examples/custom-ui`.
+See [Full custom UI](guides/custom-ui.md).
 
 Read [Customise FreeTitan](guides/customize.md) for the full guide. If you want
 to share your result, follow [Share your setup](guides/share.md) and post it in

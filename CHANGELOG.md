@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Add full custom UI support. The server accepts `-custom-ui <dir>` and
+  `freetitan-init` points it at `/swdl/freetitan/custom-ui`. When the
+  directory has `index.html`, it replaces the built Home at `/` and
+  `/launcher`, and its files win over same-path files in the built dashboard,
+  with automatic fallback when a file is absent. Server routes stay intact.
+  The server checks the directory on each request, so no reboot or rebuild is
+  needed to switch. Add `/custom-ui.js` with the Home hook handshake, parent
+  events, and API auth helper; add `examples/custom-ui/` and
+  `tools/deploy_custom_ui.py`; and document the hook contract in
+  `docs/guides/custom-ui.md`.
+- Fix the docs workflow on repositories without GitHub Pages enabled. The
+  build job checks the Pages API and skips configure and deploy steps until
+  Pages is turned on, so `mkdocs build --strict` still runs on every push and
+  pull request.
 - Add a MkDocs Material documentation site, a Pages workflow, and a strict
   docs build with a new index, community page, FAQ, testing guide,
   configuration reference, and customisation and sharing guides.

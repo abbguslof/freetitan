@@ -3,5 +3,5 @@ package assets
 
 import "embed"
 
-//go:embed ui.html ui phi-hook.js fonts launcher tvapp
+//go:embed ui.html ui phi-hook.js custom-ui.js fonts launcher tvapp
 var FS embed.FS

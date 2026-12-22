@@ -89,6 +89,14 @@ The phone remote at `/remote/` is a PWA for iPhone, Android, and desktop.
 - Focus styles are not consistent across every button and input.
 - Nobody has measured contrast for the muted text.
 
+## Custom UI example
+
+The custom UI example in `examples/custom-ui/` uses a focus ring, keyboard
+drawn focus class, native buttons, an `aria-label` on each tile, a live toast
+region, and `prefers-reduced-motion`. It has not been audited against WCAG
+2.2 or tested with a screen reader. A custom UI you write owns its own
+accessibility.
+
 ## Admin page
 
 The embedded page at `/admin/` is derived from Cactarium and Glasshouse.

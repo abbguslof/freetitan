@@ -71,6 +71,10 @@ server and the three Vite apps. See [Dev setup](docs/guides/dev-setup.md) and
 - **Keep docs and site consistent.** Follow the existing voice, use plain
   sentences, and avoid em dashes. Update the matching page when behaviour
   changes.
+- **Custom UI changes.** Keep the Home hook handshake and helper in
+  `daemon/assets/custom-ui.js` compatible with the contract in
+  `docs/guides/custom-ui.md`. Test `examples/custom-ui/` in a browser before
+  changing the helper or API it uses.
 
 ## Issues
 

@@ -53,6 +53,7 @@ func main() {
 	listen := flag.String("listen", "", "listen address (overrides config.listen)")
 	tv := flag.String("tv", "", "TV host (overrides config.jointspace.host)")
 	dashboard := flag.String("dashboard", "", "serve this directory at / and /launcher instead of the embedded dashboard")
+	customUI := flag.String("custom-ui", "", "serve this directory at / and /launcher when it has an index.html (default: <config dir>/ui)")
 	catalogPath := flag.String("catalog", "/etc/freetitan/catalog.json", "app catalog JSON path")
 	capsPath := flag.String("caps", "/run/freetitan/caps.json", "capability contract JSON path")
 	showVersion := flag.Bool("version", false, "print version and exit")
@@ -70,6 +71,10 @@ func main() {
 	store, err := config.Open(*cfgPath)
 	if err != nil {
 		log.Fatalf("config %s: %v", *cfgPath, err)
+	}
+	uiDir := *customUI
+	if uiDir == "" {
+		uiDir = filepath.Join(filepath.Dir(*cfgPath), "ui")
 	}
 	cfg := store.Get()
 	host := cfg.JointSpace.Host
@@ -115,6 +120,7 @@ func main() {
 		NetSync:           netblock.Sync,
 		Catalog:           cat,
 		DashboardDir:      *dashboard,
+		CustomUIDir:       uiDir,
 		AppCatalog:        appCatalog,
 		Caps:              capabilities,
 		TextInjector:      keyboard,

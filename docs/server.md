@@ -46,6 +46,13 @@ launcher. FreeTitan Home at `/` reads the `profile` block that TV Settings,
 the wizard, and the phone remote write. The
 [customisation guide](guides/customize.md) maps each surface to its settings.
 
+The server accepts `-custom-ui <dir>`; `freetitan-init` passes
+`/swdl/freetitan/custom-ui`. When that directory has `index.html`, the server
+serves it at `/` and `/launcher` and serves custom files before same-path
+files in the built dashboard. Server routes keep their own handlers. The
+directory is checked on each request, so removing `index.html` restores the
+built Home without a restart. See [Full custom UI](guides/custom-ui.md).
+
 ## Runtime paths
 
 - `:8088` serves the home at `/`, the setup wizard at `/setup/`, the phone
@@ -59,6 +66,9 @@ the wizard, and the phone remote write. The
   once.
 - `/etc/freetitan/bin/freetitan-nam` is the optional ARMHF helper for the NAM
   browser fallback. The boot hook copies it from the image.
+- `/swdl/freetitan/custom-ui/` is the optional owner UI directory. It lives
+  outside the images and survives a rebuild. When `index.html` exists, the
+  server serves it before the built Home.
 
 ## NAM browser fallback
 
@@ -161,8 +171,9 @@ apps into the writable data image.
 
 - Home: `http://<TV_IP>:8088/`.
 - Setup: `/setup/`. Phone remote: `/remote/`. Admin: `/admin/`.
-- Customisation: [Customise FreeTitan](guides/customize.md). Shareable
-  profiles: [Share your setup](guides/share.md).
+- Customisation: [Customise FreeTitan](guides/customize.md). Full UI
+  replacement: [Full custom UI](guides/custom-ui.md). Shareable profiles:
+  [Share your setup](guides/share.md).
 - Access code: the wizard sets it. The phone enters it once; the TV keeps a
   same-site session.
 - Privacy: the first run blocks TitanOS telemetry, ACR, and the known

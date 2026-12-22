@@ -67,6 +67,13 @@ NFSB images.
   Treat it like the API: keep it on a trusted LAN and protect the access code.
 - **Home hook.** It changes the native Home surface. Restore the stock Home in
   Settings, or run `tools/install_home_hook.py --remove`, then cold boot.
+- **Custom UI.** Files in `/swdl/freetitan/custom-ui/` are served by the
+  server at `/` and `/launcher` and can call the same API as the built Home.
+  The TV browser is trusted over loopback; a LAN browser still needs the
+  access code. Treat a custom UI from someone else as code that can control
+  your TV: read it before deploying it. Keep tokens and pairing data out of
+  the files you share. Remove `index.html` or run
+  `tools/deploy_custom_ui.py --remove` to restore the built Home.
 
 ## Recovery
 

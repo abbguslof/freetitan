@@ -53,6 +53,13 @@ type Options struct {
 	// embedded Cactarium dashboard stays available at "/admin/" for pairing,
 	// MQTT and the full remote/telemetry tabs.
 	DashboardDir string
+	// CustomUIDir is an optional owner-supplied UI directory. When it contains
+	// index.html, its index replaces the built Home at "/" and "/launcher", and
+	// any file it contains is served before a same-path file in DashboardDir.
+	// Server routes (API, admin, hooks, uploads) keep their own handlers. On the
+	// TV this is /swdl/freetitan/custom-ui, outside the image, so a rebuild
+	// leaves it alone. Removing index.html restores the built Home.
+	CustomUIDir string
 	// AppCatalog is FreeTitan's app catalog served at /api/catalog. Nil is an
 	// empty catalog.
 	AppCatalog *catalog.Catalog
@@ -117,6 +124,7 @@ type Server struct {
 	wallClient *http.Client                                                // nil = http.DefaultClient
 	iconGet    func(ctx context.Context, u string) ([]byte, string, error) // titan-icon download; nil = HTTPS
 	dashboard  string
+	customUI   string
 
 	// FreeTitan domain: the app catalog and the capability contract.
 	appCatalog    *catalog.Catalog
@@ -140,38 +148,70 @@ func New(o Options) *Server {
 		store: o.Store, js: o.JS, sampler: o.Sampler, version: o.Version,
 		listen: o.Listen, mqttStatus: o.MQTTStatus, onSettings: o.OnSettingsChanged, onCommand: o.OnCommand,
 		refresh: make(chan struct{}, 1), netSync: o.NetSync, catalog: o.Catalog,
-		dashboard: o.DashboardDir, appCatalog: appCatalog, capabilities: capabilities,
+		dashboard: o.DashboardDir, customUI: o.CustomUIDir, appCatalog: appCatalog, capabilities: capabilities,
 		homeKitStatus: o.HomeKitStatus, injector: o.TextInjector, webLauncher: o.WebLauncher,
 		allowLoopback: o.AllowLoopback,
 	}
+}
+
+// customIndex returns the path to the owner-supplied custom Home, or "".
+func (s *Server) customIndex() string {
+	if s.customUI == "" {
+		return ""
+	}
+	index := filepath.Join(s.customUI, "index.html")
+	if st, err := os.Stat(index); err == nil && st.Mode().IsRegular() {
+		return index
+	}
+	return ""
+}
+
+// hasCustomPath reports whether the custom UI directory contains urlPath.
+// http.Dir.Open cleans the path and rejects traversal outside the directory.
+func (s *Server) hasCustomPath(urlPath string) bool {
+	if s.customIndex() == "" {
+		return false
+	}
+	f, err := http.Dir(s.customUI).Open(urlPath)
+	if err != nil {
+		return false
+	}
+	_ = f.Close()
+	return true
 }
 
 // Handler returns the full HTTP handler (static files + API).
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	if s.dashboard != "" {
-		// FreeTitan: the built home is the visible Home. The served index
-		// is built as a symlink to cinema.html; a source checkout uses the
-		// file directly. The Cactarium dashboard keeps its own /admin/ surface.
+		// FreeTitan: the built home is the visible Home. A custom UI index
+		// with files in the owner's UI directory replaces it at "/" and
+		// "/launcher", and its files win over same-path files in the built
+		// dashboard. The Cactarium dashboard keeps its own /admin/ surface.
 		index := filepath.Join(s.dashboard, "index.html")
-		fs := noCache(http.FileServer(http.Dir(s.dashboard)))
-		mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+		builtFS := noCache(http.FileServer(http.Dir(s.dashboard)))
+		customFS := noCache(http.FileServer(http.Dir(s.customUI)))
+		serveHome := func(w http.ResponseWriter, r *http.Request) {
 			if s.needsSetup() {
 				http.Redirect(w, r, "/setup/", http.StatusFound)
 				return
 			}
 			w.Header().Set("Cache-Control", "no-store")
-			http.ServeFile(w, r, index)
-		})
-		mux.Handle("GET /", fs)
-		mux.HandleFunc("GET /launcher", func(w http.ResponseWriter, r *http.Request) {
-			if s.needsSetup() {
-				http.Redirect(w, r, "/setup/", http.StatusFound)
+			if custom := s.customIndex(); custom != "" {
+				http.ServeFile(w, r, custom)
 				return
 			}
-			w.Header().Set("Cache-Control", "no-store")
 			http.ServeFile(w, r, index)
-		})
+		}
+		mux.HandleFunc("GET /{$}", serveHome)
+		mux.HandleFunc("GET /launcher", serveHome)
+		mux.Handle("GET /", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if s.hasCustomPath(r.URL.Path) {
+				customFS.ServeHTTP(w, r)
+				return
+			}
+			builtFS.ServeHTTP(w, r)
+		}))
 	} else {
 		mux.Handle("GET /", noCache(http.FileServerFS(assets.FS)))
 		mux.Handle("GET /{$}", noCache(serveEmbedded("ui.html", "text/html; charset=utf-8")))
@@ -191,6 +231,8 @@ func (s *Server) Handler() http.Handler {
 
 	// Home-button hook: no token (see launcher.go).
 	mux.HandleFunc("GET /phi-hook.js", serveEmbedded("phi-hook.js", "application/javascript; charset=utf-8"))
+	// Helper for owner-supplied custom UIs: handshake, parent events, and API auth.
+	mux.HandleFunc("GET /custom-ui.js", serveEmbedded("custom-ui.js", "application/javascript; charset=utf-8"))
 	// The TV app behind the launcher's Cactarium tile: the page carries the access
 	// token, so it is served to the TV itself only (tvapp.go).
 	mux.HandleFunc("GET /tvapp", s.handleTVAppPage)

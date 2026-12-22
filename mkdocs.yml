@@ -65,6 +65,7 @@ nav:
   - Start here:
       - Install: guides/install.md
       - Customise FreeTitan: guides/customize.md
+      - Full custom UI: guides/custom-ui.md
       - Share your setup: guides/share.md
       - FAQ: guides/faq.md
       - Compatibility: COMPATIBILITY.md

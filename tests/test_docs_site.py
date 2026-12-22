@@ -26,7 +26,13 @@ class TestDocsSite(unittest.TestCase):
             "docs/community.md",
             "docs/project.md",
             "docs/guides/customize.md",
+            "docs/guides/custom-ui.md",
             "docs/guides/share.md",
+            "examples/custom-ui/index.html",
+            "examples/custom-ui/style.css",
+            "examples/custom-ui/app.js",
+            "daemon/assets/custom-ui.js",
+            "tools/deploy_custom_ui.py",
             "docs/guides/faq.md",
             "docs/guides/testing.md",
             "docs/reference/configuration.md",
@@ -56,6 +62,12 @@ class TestDocsSite(unittest.TestCase):
             self.assertNotIn("](../README.md)", text, str(path))
             self.assertNotIn("](../STATE.md)", text, str(path))
             self.assertNotIn("](../CONTRIBUTING.md)", text, str(path))
+
+    def test_docs_workflow_skips_deploy_without_pages(self):
+        text = (REPO_ROOT / ".github/workflows/docs.yml").read_text(encoding="utf-8")
+        self.assertIn("mkdocs build --strict", text)
+        self.assertIn("steps.pages.outputs.enabled", text)
+        self.assertIn("needs.build.outputs.pages == 'true'", text)
 
     def test_issue_forms_are_yaml_forms(self):
         templates = REPO_ROOT / ".github" / "ISSUE_TEMPLATE"

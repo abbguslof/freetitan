@@ -47,6 +47,7 @@ stock UI continues
 | `ui/remote/` | Vite and TypeScript phone remote, keyboard PWA, and background, weather, and connections editor, served at `/remote/`. |
 | `ui/tv/` | Vite and TypeScript Home with the clock, weather, app logos, inputs, overlays, and backgrounds, served at `/`. |
 | `design/` | Product screenshots, the built-in Home wallpaper, and asset provenance. |
+| `examples/` | Working examples, including `examples/custom-ui/` for the full custom Home. |
 | `assets/` | Repository banner, logo, and social preview. Local firmware and raw captures stay under the gitignored `assets/firmware/` and `assets/` paths. |
 | `rootfs-overlay/` | Init and seeds: `server.json`, `catalog.json`, `caps.json`, version, and bind mounts. |
 | `tools/` | Image build, USB/network deploy, UI build, Home hook installer, NAM helper, safety, and TV shell client. |
@@ -83,8 +84,18 @@ FreeTitan keeps its customisation in four layers:
 3. **Web app source.** `ui/tv`, `ui/remote`, and `ui/setup` contain the markup,
    CSS tokens, and UI logic. `daemon/assets/` contains the admin page and the
    PHI hook.
-4. **Server source.** `daemon/lib/config/config.go` owns defaults and
+4. **Custom UI files.** `/swdl/freetitan/custom-ui/` holds optional
+   owner-supplied HTML, CSS, JS, and assets. When `index.html` exists, the
+   server serves it at `/` and `/launcher` and serves custom files before
+   same-path files in the built dashboard. The directory sits on `/swdl` and
+   survives image rebuilds. See [Full custom UI](guides/custom-ui.md).
+5. **Server source.** `daemon/lib/config/config.go` owns defaults and
    validation. `daemon/lib/routes/` owns the HTTP contracts.
+
+The server checks the custom UI directory on each request.
+`daemon/assets/custom-ui.js` is the optional helper that implements the Home
+hook handshake, parent events, and API auth for custom pages. `-custom-ui`
+overrides the path; `freetitan-init` passes `/swdl/freetitan/custom-ui`.
 
 The [customisation guide](guides/customize.md) explains each layer. The
 [configuration reference](reference/configuration.md) lists every field and
@@ -100,6 +111,7 @@ route.
 | `tools/deploy_custom_rootfs.py` | Push the images over the root shell with resume. |
 | `tools/custom_rootfs_boot.sh` | The `customer_env.sh` boot hook. |
 | `tools/install_home_hook.py` | Install, inspect, or remove the Home hook. |
+| `tools/deploy_custom_ui.py` | Upload, inspect, or remove a custom UI directory on the TV. |
 | `tools/freetitan-nam.c` | Optional ARMHF helper for the NAM browser fallback. |
 | `rootfs-overlay/usr/bin/freetitan-init` | Start and supervise the local server. |
 | `daemon/` | JointSpace, telemetry, MQTT, PHI bridge, admin page, netblock, HomeKit, and the uinput keyboard. |

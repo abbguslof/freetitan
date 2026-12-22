@@ -58,6 +58,83 @@ func TestDashboardDir(t *testing.T) {
 	}
 }
 
+func TestCustomUIOverrideAndFallback(t *testing.T) {
+	dashboard := t.TempDir()
+	custom := t.TempDir()
+	write := func(dir, rel, body string) {
+		t.Helper()
+		path := filepath.Join(dir, rel)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(dashboard, "index.html", "built-home")
+	write(dashboard, "style.css", "/* built */")
+	write(dashboard, "setup/index.html", "built-setup")
+	write(dashboard, "remote/index.html", "built-remote")
+	write(custom, "index.html", "custom-home")
+	write(custom, "style.css", "/* custom */")
+	write(custom, "app.js", "// custom")
+
+	store, err := config.Open(filepath.Join(t.TempDir(), "config.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Update(func(c *config.Config) { c.Profile.Onboarded = true }); err != nil {
+		t.Fatal(err)
+	}
+	srv := New(Options{
+		Store:        store,
+		JS:           jointspace.New("127.0.0.1", "", ""),
+		Version:      "test",
+		DashboardDir: dashboard,
+		CustomUIDir:  custom,
+	})
+	handler := srv.Handler()
+	get := func(path string) (int, string) {
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+		return rec.Code, rec.Body.String()
+	}
+
+	for _, path := range []string{"/", "/launcher"} {
+		if code, body := get(path); code != http.StatusOK || body != "custom-home" {
+			t.Fatalf("%s: code=%d body=%q", path, code, body)
+		}
+	}
+	if code, body := get("/app.js"); code != http.StatusOK || body != "// custom" {
+		t.Fatalf("custom file: code=%d body=%q", code, body)
+	}
+	if code, body := get("/style.css"); code != http.StatusOK || body != "/* custom */" {
+		t.Fatalf("custom override: code=%d body=%q", code, body)
+	}
+	for path, want := range map[string]string{
+		"/setup/":  "built-setup",
+		"/remote/": "built-remote",
+	} {
+		if code, body := get(path); code != http.StatusOK || body != want {
+			t.Fatalf("%s fallback: code=%d body=%q", path, code, body)
+		}
+	}
+	if code, body := get("/custom-ui.js"); code != http.StatusOK || !strings.Contains(body, "FreeTitan") {
+		t.Fatalf("helper: code=%d len=%d", code, len(body))
+	}
+
+	if err := os.Remove(filepath.Join(custom, "index.html")); err != nil {
+		t.Fatal(err)
+	}
+	if code, body := get("/"); code != http.StatusOK || body != "built-home" {
+		t.Fatalf("removed custom index: code=%d body=%q", code, body)
+	}
+	if code, body := get("/style.css"); code != http.StatusOK || body != "/* built */" {
+		t.Fatalf("removed custom override: code=%d body=%q", code, body)
+	}
+}
+
 func TestDashboardDefaultIsEmbedded(t *testing.T) {
 	store, err := config.Open(filepath.Join(t.TempDir(), "config.json"))
 	if err != nil {

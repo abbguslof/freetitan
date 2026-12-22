@@ -29,6 +29,7 @@ replaces the cloud home and stops sending telemetry and ad requests.
 | :--- | :--- |
 | Install FreeTitan after rooting the TV | [Install](docs/guides/install.md) |
 | Change the look, apps, backgrounds, and server settings | [Customise FreeTitan](docs/guides/customize.md) |
+| Replace the whole Home UI with your own HTML, CSS, and JS | [Full custom UI](docs/guides/custom-ui.md) |
 | Share a theme, profile, or setup with others | [Share your setup](docs/guides/share.md) |
 | Ask a question or show your TV | [Discussions](https://github.com/abbguslof/freetitan/discussions) |
 | Report a bug or request a feature | [Issues](https://github.com/abbguslof/freetitan/issues/new/choose) |
@@ -87,6 +88,22 @@ For deeper changes, edit the source in this repo:
 - `rootfs-overlay/etc/freetitan/bind-mounts` overlays files from the custom
   root onto stock paths.
 - `design/wallpapers/` holds the built-in home wallpaper.
+
+### Replace the whole Home
+
+For full control of the UI, put your own `index.html`, CSS, JS, and assets in
+`/swdl/freetitan/custom-ui/`. The server serves that directory at `/` and
+`/launcher` before the built dashboard, checks it on every request, and keeps
+the API, setup wizard, phone remote, admin page, and Home hook available.
+Deploy it from a workstation:
+
+```sh
+cp -R examples/custom-ui my-ui
+python3 tools/deploy_custom_ui.py --host <TV_IP> my-ui
+```
+
+The [custom UI guide](docs/guides/custom-ui.md) covers the hook protocol,
+events, API helper, and rollback.
 
 Read [Customise FreeTitan](docs/guides/customize.md) for every option and
 [Share your setup](docs/guides/share.md) for a safe profile file you can post
@@ -207,6 +224,7 @@ record.
 | [Documentation index](docs/index.md) | The full map with status labels. |
 | [Install](docs/guides/install.md) | Root with the toolkit, build, deploy, and first boot. |
 | [Customise FreeTitan](docs/guides/customize.md) | Home options, source edits, catalog entries, and custom launchers. |
+| [Full custom UI](docs/guides/custom-ui.md) | Replace Home with your own HTML, CSS, and JavaScript. |
 | [Share your setup](docs/guides/share.md) | A sanitised profile format and community posting guide. |
 | [Configuration reference](docs/reference/configuration.md) | Config fields, catalog entries, runtime paths, and API routes. |
 | [FreeTitan server](docs/server.md) | The daemon, PHI bridge, NAM fallback, MQTT, and security model. |

@@ -32,6 +32,9 @@ other owners.
 - Accent colours, 12/24-hour clocks, five date formats, custom backgrounds with
   static, shuffle, and ordered rotation, optional weather, app selection, and
   integration URLs.
+- Full custom UI override: HTML, CSS, JS, and assets in
+  `/swdl/freetitan/custom-ui/` replace Home at `/` and `/launcher` without a
+  rebuild, with the Home hook helper, an example, and a deploy tool.
 - Host tests, Go tests, UI builds, CI, and docs.
 
 ## Next

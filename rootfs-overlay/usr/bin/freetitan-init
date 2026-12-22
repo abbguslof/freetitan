@@ -27,6 +27,7 @@ URL_TEXT="http://127.0.0.1:8088/"
 CATALOG=/etc/freetitan/catalog.json
 CAPS="$RUN/caps.json"
 CAPS_SEED=/etc/freetitan/caps.json
+CUSTOM_UI=/swdl/freetitan/custom-ui
 
 log() {
     mkdir -p "$LOG" 2>/dev/null
@@ -72,7 +73,7 @@ supervise_server() {
     crashes=0
     while :; do
         "$SERVER" -config "$SERVER_CONFIG" -listen ":$PORT" -dashboard "$BASE" \
-            -catalog "$CATALOG" -caps "$CAPS" \
+            -custom-ui "$CUSTOM_UI" -catalog "$CATALOG" -caps "$CAPS" \
             >>"$SERVER_LOG" 2>&1 &
         pid=$!
         echo "$pid" > "$RUN/server.pid" 2>/dev/null
@@ -190,6 +191,7 @@ case "$1" in
         echo "dashboard: $(ls -l "$BASE/index.html" 2>/dev/null)"
         echo "server: $([ -x "$SERVER" ] && echo present || echo missing)"
         echo "nam launcher: $([ -x /etc/freetitan/bin/freetitan-nam ] && echo present || echo absent)"
+        echo "custom ui: $([ -f "$CUSTOM_UI/index.html" ] && echo present || echo absent)"
         echo "listener: $(is_dashboard && echo listening || echo not-running)"
         [ -f "$SERVER_CONFIG" ] && echo "config: $SERVER_CONFIG"
         [ -f "$URL_FILE" ] && echo "url: $(cat "$URL_FILE")"

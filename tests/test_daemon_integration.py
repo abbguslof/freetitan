@@ -34,6 +34,9 @@ class TestDaemonIntegration(unittest.TestCase):
             "freetitan-nam",
             "/var/lib/freetitan/server.json",
             "-dashboard",
+            "-custom-ui",
+            "/swdl/freetitan/custom-ui",
+            "custom ui:",
             "-catalog",
             "-caps",
             "catalog.json",
@@ -76,6 +79,7 @@ class TestDaemonIntegration(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn("DashboardDir", routes)
+        self.assertIn("CustomUIDir", routes)
         self.assertIn("/admin/", routes)
         self.assertIn("withCORS", routes)
         self.assertIn("WebLauncher", routes)

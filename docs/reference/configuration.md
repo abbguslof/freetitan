@@ -17,6 +17,7 @@ and can change between releases.
 | `/etc/freetitan/dashboard/` | Built `tv`, `setup`, and `remote` apps plus wallpapers and icons. | The boot hook when `dashboard.version` changes. |
 | `/etc/freetitan/bin/freetitan-server` | Static ARM server binary. | The boot hook when the image binary changes. |
 | `/etc/freetitan/bind-mounts` | Overlay map from custom root to stock paths. | The image. |
+| `/swdl/freetitan/custom-ui/` | Optional owner-supplied UI. When `index.html` exists it is served at `/` and `/launcher` before the built dashboard. | `tools/deploy_custom_ui.py` or the TV root shell. |
 | `/swdl/UI/page/` | Copy of the native PHI page with the Home loader. | `tools/install_home_hook.py` or TV Settings. |
 | `/mtd_rwarea/apdat/customer_env.sh` | Boot hook that mounts the rootfs and starts the init. | The installer, with a backup beside it. |
 | `/mtd_rwarea/apdat/no_custom_rootfs` | Kill switch file. | You. |
@@ -147,6 +148,8 @@ origin. JSON routes require `Content-Type: application/json`.
 | `/api/caps` | LAN | Capability level and flags. |
 | `/api/backgrounds` | LAN | Uploaded Home picture list. |
 | `/backgrounds/<hash>.<ext>` | none | One uploaded picture. The content hash is the address. |
+| `/custom-ui.js` | none | Optional helper for a custom UI: handshake, events, and API auth. |
+| `/setup/`, `/remote/`, static dashboard files | LAN | Built dashboard files; a custom UI file at the same path wins. |
 | `/api/launcher/enabled` | none | Home hook kill switch and layer for the PHI page. |
 | `/api/launcher/background` | none | Embedded launcher background view. |
 | `/api/launcher/wallpaper?slot=<name>` | none | One time-of-day wallpaper picture. |

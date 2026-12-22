@@ -16,7 +16,8 @@ this repo owns the product layer.
 4. Make setup and daily use work without a forced vendor account, cloud
    sign-up, or ad feed.
 5. Let owners change the look, app set, backgrounds, and behaviour from the TV
-   or phone, and edit the source when they want more.
+   or phone, edit the source when they want more, and replace the whole Home
+   with their own HTML, CSS, and JavaScript.
 6. Let owners share a safe profile, theme, or catalog entry without leaking
    credentials or device data.
 7. Keep changes reversible with backups, a kill switch, and USB recovery.
@@ -40,7 +41,8 @@ this repo owns the product layer.
 - Setup, Wi-Fi, apps, inputs, and settings work from the TV and the phone
   remote without the vendor cloud dashboard.
 - A user can change the accent, clock, backgrounds, app set, weather, and
-  connections from the TV or phone, and can rebuild the UI from source.
+  connections from the TV or phone, rebuild the UI from source, or replace
+  Home with a custom HTML, CSS, and JavaScript directory without rebuilding.
 - A shared profile carries UI preferences and no credentials, tokens, or
   device identifiers.
 - The custom rootfs and data image survive a cold boot.

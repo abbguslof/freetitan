@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FreeTitan custom Home</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/custom-ui.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="scrim" aria-hidden="true"></div>
+
+  <main class="stage">
+    <header class="topbar">
+      <span class="brand">FreeTitan</span>
+      <div class="status">
+        <span id="weather" class="weather" hidden></span>
+        <span id="clock" class="clock">--:--</span>
+        <span id="date" class="date"></span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1 id="tv-name">Living room</h1>
+      <p id="tv-line" class="sub">Loading your home…</p>
+    </section>
+
+    <section class="shelf" aria-label="Apps and inputs">
+      <div class="row" id="apps-row" aria-label="Apps"></div>
+      <div class="row" id="inputs-row" aria-label="Inputs"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="gate" class="gate" hidden>
+    <form id="gate-form" class="gate-card">
+      <h1>Enter the access code</h1>
+      <p class="sub">The TV stays signed in. This browser needs the code once.</p>
+      <input id="gate-input" type="password" autocomplete="off" aria-label="Access code">
+      <button type="submit">Connect</button>
+    </form>
+  </div>
+</body>
+</html>

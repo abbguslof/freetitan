@@ -2,14 +2,15 @@
 
 FreeTitan keeps the look and behaviour in a small settings profile and the
 source of the web apps, server, and overlay in this repository. You can change
-the daily experience on the TV or phone, edit a file, or rebuild with your own
-markup and styles.
+the daily experience on the TV or phone, edit a file, rebuild with your own
+markup and styles, or replace the whole Home UI with HTML, CSS, and JavaScript
+in `/swdl/freetitan/custom-ui/`.
 
 ## Where each surface lives
 
 | Surface | Address or path | Edit it with |
 | :--- | :--- | :--- |
-| TV Home | `http://<TV_IP>:8088/` | TV Settings overlay, phone remote, or `ui/tv` |
+| TV Home | `http://<TV_IP>:8088/` | TV Settings overlay, phone remote, `ui/tv`, or a [full custom UI](custom-ui.md) |
 | Phone remote | `http://<TV_IP>:8088/remote/` | `ui/remote` |
 | First-run wizard | `http://<TV_IP>:8088/setup/` | `ui/setup`; reopen to change the profile |
 | Admin page | `http://<TV_IP>:8088/admin/` | Embedded page in `daemon/assets/` |
@@ -17,6 +18,7 @@ markup and styles.
 | App catalog | `/etc/freetitan/catalog.json` | Seed in `rootfs-overlay/etc/freetitan/catalog.json` |
 | Runtime config | `/var/lib/freetitan/server.json` | First run, settings API, or a deliberate hand edit |
 | Wallpapers | `/var/lib/freetitan/var/home-backgrounds/` | Phone remote upload or the build |
+| Custom UI | `/swdl/freetitan/custom-ui/` | `tools/deploy_custom_ui.py` or the TV root shell |
 | Home hook | `/swdl/UI/page/` | TV Settings or `tools/install_home_hook.py` |
 
 ## Change the daily experience
@@ -264,22 +266,39 @@ To use a different home source without editing this repo, pass `--tv-ui
 <path>` to `tools/build_custom_rootfs.py`. The path needs a Vite project or a
 prebuilt `dist/index.html`.
 
-## Replace the home with your own launcher
+## Replace the whole Home UI
 
-FreeTitan is one launcher on Titan OS. If you want to write a different one,
-you have two paths:
+For full control of the TV screen, drop your own HTML, CSS, and JavaScript in
+`/swdl/freetitan/custom-ui/` with an `index.html` at the top. The server
+serves that directory at `/` and `/launcher` before the built dashboard, and
+checks it on every request. No rebuild or reboot is needed. The built
+`/setup/`, `/remote/`, `/admin/`, and `/api/` routes stay available.
 
-- **Fork the FreeTitan home.** Keep the server, Home hook, and API, then
-  replace `ui/tv` with your own markup and styling. The PHI hook contract and
-  the ready/alive heartbeat are in `ui/tv/src/main.ts` and
-  `daemon/assets/phi-hook.js`.
+```sh
+cp -R examples/custom-ui my-ui
+$EDITOR my-ui/index.html my-ui/style.css my-ui/app.js
+python3 tools/deploy_custom_ui.py --host <TV_IP> my-ui
+```
+
+The page can call every `/api/*` route, render its own layout and focus
+model, and include `/custom-ui.js` to handle the Home hook heartbeat and
+access code. Delete `custom-ui/index.html` or run the deploy tool with
+`--remove` to restore the built Home.
+
+Read [Full custom UI](custom-ui.md) for the file layout, hook protocol,
+events, API helper, deploy commands, and recovery.
+
+### Other launcher options
+
+- **Fork the built Home.** Keep the server, Home hook, and API, and replace
+  `ui/tv` in the repository. Rebuild the rootfs to ship it in the image.
 - **Use the toolkit's WPE path.** The
   [Make your own launcher](https://github.com/abbguslof/philips-titanos-tools/blob/main/docs/guides/custom-launcher.md)
   guide in the toolkit covers `titan-render`, its page messages, background
   video, and TV settings. That path uses a full WPE WebKit runtime instead of
   the stock browser.
 
-Both paths keep the stock tuner, HDMI, DRM, and media stack. Test a new page
+All paths keep the stock tuner, HDMI, DRM, and media stack. Test a new page
 in a desktop browser first and keep the USB autoroot stick nearby.
 
 ## Share what you make

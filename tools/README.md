@@ -9,6 +9,7 @@
 | `custom_rootfs_boot.sh` | TV boot hook | Mount the images, bind the stock executables, seed the data `/etc`, and start `freetitan-init`. |
 | `freetitan-nam.c` | TV (ARMHF) | Optional helper for the NAM `generic` browser launch fallback. |
 | `install_home_hook.py` | workstation to TV | Install, inspect, or remove the FreeTitan Home hook. |
+| `deploy_custom_ui.py` | workstation to TV | Pack, upload, inspect, or remove a custom Home UI under `/swdl/freetitan/custom-ui`. |
 | `tv_shell.py` | workstation | Minimal root-shell client for `:2323`. |
 | `safety.py` | workstation | Shared output-path and TV install-path guards. |
 
@@ -48,4 +49,5 @@ The full procedure is in [install](../docs/guides/install.md). Root and the
 static BusyBox come from the
 [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools).
 Customisation options are in
-[customise FreeTitan](../docs/guides/customize.md).
+[customise FreeTitan](../docs/guides/customize.md), and the full UI
+replacement workflow is in [full custom UI](../docs/guides/custom-ui.md).
