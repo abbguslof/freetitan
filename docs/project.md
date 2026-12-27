@@ -16,7 +16,7 @@ experimental work in progress; see the warning in the
 | [Support](https://github.com/sponsors/abbguslof) | Optional GitHub Sponsors; it buys project time, not features or priority. |
 | [Licence](https://github.com/abbguslof/freetitan/blob/main/LICENSE) | MIT. |
 
-## How the project is organized
+## How the project is organised
 
 - `daemon/` contains the first-party Go server, its packages, and the embedded
   admin UI and Home hook.

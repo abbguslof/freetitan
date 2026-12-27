@@ -142,7 +142,7 @@ reports `listener`; BusyBox httpd is the fallback when the server is absent.
 ## Writable state
 
 The data image is mounted over `/etc`, `/var`, `/home`, `/root`, `/opt`, and
-`/usr/local`. On first boot, `/etc` is initialized from the image; after that
+`/usr/local`. On first boot, `/etc` is initialised from the image; after that
 the data copy wins. To reset it, unmount and clear the data image (or
 `rm -rf /tmp/freetitan-data/etc` and reboot).
 
@@ -184,7 +184,7 @@ when the files are missing. The server serves the home at `:8088/` and
 `/launcher`, and the admin page at `/admin/`. BusyBox httpd is the static
 fallback. The Home hook opens the home ([server](server.md)).
 
-The image seeds the web apps and the 9 MB server binary, so the default 64 MB
+The image seeds the web apps and the 9 MB server binary, so the default 64 MiB
 data image leaves room for `/var`, `/home`, `/opt`, and `/usr/local`.
 Rebuild with `--data-size 128M` if more writable space is needed.
 
@@ -219,7 +219,7 @@ Two firmware details affect the enforcing-policy boot:
 
 ## Limits
 
-- This is a runtime/chroot OS, not a bootloader/kernel replacement.
+- This is a runtime chroot layer, not a bootloader or kernel replacement.
 - The stock kernel, ATF, XBoot, NFSB rootfs, and the media/DRM stack remain.
 - A full PID-1 rootfs replacement or custom kernel still needs boot-chain
   control (signed/encrypted images, `NVHC`, no proven unbrick).

@@ -38,10 +38,10 @@
   screenshots.
 - Added customisation, sharing, FAQ, testing, configuration reference, and
   decision pages. Updated the state, server, compatibility, install, dev setup,
-  and troubleshooting pages for the current `0.4.0` behavior.
+  and troubleshooting pages for the current `0.4.0` behaviour.
 - Removed a personal TV name from the state page and fixed stale references to
   `third_party/cactarium`, `design/variants`, and the removed `levels/` path.
-- Fixed the first-run app selection so the Home and All apps views honor the
+- Fixed the first-run app selection so the Home and All apps views honour the
   chosen app ids and order.
 
 ## Checks completed

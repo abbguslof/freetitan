@@ -187,7 +187,7 @@ server routes still work and the root shell can remove the directory.
 ## Build on the server source instead
 
 A custom UI directory replaces the Home drawing layer while the server stays
-the same. If you want to change the server, API, auth, or HomeKit behavior,
+the same. If you want to change the server, API, auth, or HomeKit behaviour,
 edit `daemon/` and `ui/` and rebuild the image. See
 [Customise FreeTitan](customize.md) and [Dev setup](dev-setup.md) for that
 path.

@@ -86,7 +86,7 @@ behaves, and share a setup with other owners.
   [Smart home integrations](docs/guides/smart-home.md).
 - **Apps in one place.** Netflix, YouTube, Prime Video, Disney+, Spotify, Apple
   TV, Rakuten TV, Crunchyroll, Red Bull TV, Plex, Jellyfin, HBO Max,
-  Paramount+, Twitch, Deezer, Tidal, and more. Native TitanOS apps launch
+  Paramount+, Twitch, Deezer, Tidal, and more. Native Titan OS apps launch
   first, with a web fallback per app. Banner icons are placeholders while
   custom apps and official artwork are in progress.
 - **Setup and reset.** The first-run wizard sets the name, colour, up to six
@@ -156,7 +156,7 @@ TV's `server.json`, access code, pairing data, or device identifiers.
 
 - **Local by default.** The home and server run on the TV. FreeTitan sends no
   usage data to its own service, and your streaming logins stay with the apps.
-  The first run blocks TitanOS telemetry, ACR, and the known ad-bidding hosts.
+  The first run blocks Titan OS telemetry, ACR, and the known ad-bidding hosts.
   `app.titanos.tv` stays reachable so stock NetTV sign-up and Wi-Fi setup keep
   working, and the Home hook keeps the cloud home off screen.
 - **Weather is optional.** The Home weather badge reads Open-Meteo only after

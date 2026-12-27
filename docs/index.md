@@ -67,7 +67,7 @@
 - **Backgrounds and layout.** Upload backgrounds, choose one, shuffle them, or
   rotate them on an interval. Pick an accent colour, clock format, and up to
   six dock apps.
-- **Your apps in one place.** Native TitanOS apps launch first, with optional
+- **Your apps in one place.** Native Titan OS apps launch first, with optional
   web fallbacks per app. The seed catalog covers the major streaming, music,
   and media services, and you can edit it. Banner icons are placeholders while
   custom apps and official artwork are in progress.
@@ -83,7 +83,7 @@
 ## Privacy, security, and recovery
 
 FreeTitan runs the home and server on the TV and sends no usage data to its own
-service. The first run blocks TitanOS telemetry, ACR, and the known ad-bidding
+service. The first run blocks Titan OS telemetry, ACR, and the known ad-bidding
 hosts. `app.titanos.tv` stays reachable so stock NetTV sign-up and Wi-Fi setup
 keep working, and the Home hook keeps the cloud home off screen. The Home
 weather badge uses Open-Meteo only after you set a location. The phone remote

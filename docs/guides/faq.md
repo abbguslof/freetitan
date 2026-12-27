@@ -40,13 +40,13 @@ their stock playback path.
 The home and server run on the TV. FreeTitan has no cloud service of its own.
 The optional weather badge sends your chosen coordinates to Open-Meteo when the
 badge refreshes. The phone remote sends a city name to Open-Meteo's geocoder
-when you search it. The server talks to the public TitanOS catalog when you set
+when you search it. The server talks to the public Titan OS catalog when you set
 a market, model, and firmware. Home Assistant, Jellyfin, Plex, Stremio, and
 your MQTT broker are reached only if you configure them.
 
 ## Does it block the cloud home and ads?
 
-The first run blocks TitanOS telemetry, ACR, and the known ad-bidding hosts.
+The first run blocks Titan OS telemetry, ACR, and the known ad-bidding hosts.
 It keeps `app.titanos.tv` reachable so stock NetTV sign-up and Wi-Fi setup keep
 working. The Home hook keeps the cloud home off screen. You can turn the block
 off in Settings if you need the stock keyboard or sign-up. See
@@ -68,7 +68,7 @@ through Home Assistant when you need those ecosystems.
 
 FreeTitan does not modify the update path. Read the toolkit's research notes
 before you install a firmware update; update packages can change the boot
-hooks, SELinux policy, or browser behavior the root and Home paths rely on.
+hooks, SELinux policy, or browser behaviour the root and Home paths rely on.
 
 ## How do I customise the home screen?
 
@@ -118,7 +118,7 @@ replace its UI.
 
 Yes. Edit `/etc/freetitan/catalog.json` inside the chroot or the seed in
 `rootfs-overlay/etc/freetitan/catalog.json`. Each entry can name a native
-TitanOS app, a web URL, or an action. A native entry can also carry a `web`
+Titan OS app, a web URL, or an action. A native entry can also carry a `web`
 fallback URL that the server opens through the NAM browser helper when the
 native launch fails. See [Customise FreeTitan](customize.md) and the
 [configuration reference](../reference/configuration.md).

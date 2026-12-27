@@ -55,7 +55,7 @@ Terms used in FreeTitan and its docs.
   `/swdl/UI` and adds `freetitan-hook.js`.
 
 **Telemetry block**
-: The default network rule set that rejects known TitanOS telemetry, ACR, and
+: The default network rule set that rejects known Titan OS telemetry, ACR, and
   ad-bidding hosts. It keeps `app.titanos.tv` reachable so NetTV sign-up and
   Wi-Fi setup work. The Home hook hides the cloud home.
 

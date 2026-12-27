@@ -179,7 +179,7 @@ Glasshouse. It carries the deeper controls that do not fit the TV overlay:
 | :--- | :--- |
 | Control | Remote keys, panel power, input switching, volume, playback, and picture presets. |
 | Metrics | CPU, memory, process, and network telemetry from the TV. |
-| Apps | Launch entries from the TitanOS catalog and the app row configuration. |
+| Apps | Launch entries from the Titan OS catalog and the app row configuration. |
 | Home | Home hook switch, telemetry block, weather coordinates, and the embedded launcher settings. |
 | Picture, Audio, Game, Ambilight | TV controls exposed through the PHI bridge and JointSpace. |
 | System | TV name, timers, HDMI-CEC, and system information. |
@@ -276,7 +276,7 @@ names a tile:
 }
 ```
 
-- `kind: native` launches an installed TV app by its TitanOS target name.
+- `kind: native` launches an installed TV app by its Titan OS target name.
 - `kind: web` opens a URL in the TV browser.
 - `kind: action` runs a UI or server action such as `inputs`, `settings`, or
   `ambilight`.

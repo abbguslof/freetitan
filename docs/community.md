@@ -18,7 +18,7 @@ reproduction steps help more than volume. Start with the
 | A result on another model or firmware | [Hardware report](https://github.com/abbguslof/freetitan/issues/new/choose) |
 | An idea for customisation, custom apps, banner art, or the community flow | [Feature request](https://github.com/abbguslof/freetitan/issues/new/choose) or Discussions, Ideas |
 | Root, persistence, recovery, or firmware research | [Philips Titan OS Toolkit](https://github.com/abbguslof/philips-titanos-tools/issues/new/choose) |
-| A fix or new feature | [Pull request](https://github.com/abbguslof/freetitan/contributing) |
+| A fix or new feature | [Pull request](https://github.com/abbguslof/freetitan/blob/main/CONTRIBUTING.md) |
 | A security issue | [Private vulnerability report](https://github.com/abbguslof/freetitan/security/advisories/new) |
 
 Discussions has categories for Announcements, General, Ideas, Polls, Q&A, and

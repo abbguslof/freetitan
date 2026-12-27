@@ -180,7 +180,7 @@ apps into the writable data image.
   [Share your setup](guides/share.md).
 - Access code: the wizard sets it. The phone enters it once; the TV keeps a
   same-site session.
-- Privacy: the first run blocks TitanOS telemetry, ACR, and the known
+- Privacy: the first run blocks Titan OS telemetry, ACR, and the known
   ad-bidding hosts. `app.titanos.tv` stays reachable for NetTV sign-up and
   Wi-Fi setup; the Home hook hides the cloud home. Change it in Settings or in
   `/api/settings`.
@@ -231,8 +231,6 @@ apps into the writable data image.
   custom rootfs. The stock UI and the root shell remain.
 - Stop the server or rename `freetitan-server` to make Home stock at the hook's
   next check.
-- Create `/mtd_rwarea/apdat/no_custom_rootfs` and cold boot to disable the whole
-  custom rootfs.
 
 ## Security
 

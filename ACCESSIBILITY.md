@@ -35,7 +35,7 @@ keyboard.
 - The settings overlay declares `role="dialog"`, `aria-modal="true"`, and an
   accessible name from its title.
 - The toast uses `role="status"` and `aria-live="polite"`.
-- `ui/tv/src/style.css` honors `prefers-reduced-motion` by stopping the
+- `ui/tv/src/style.css` honours `prefers-reduced-motion` by stopping the
   background drift, idle drift, and transitions.
 - The idle clock drifts and can run without user input.
 
@@ -67,7 +67,7 @@ The wizard at `/setup/` renders one step at a time.
   reports how many apps are pinned and how many stay in All apps. App rows set
   `aria-pressed`, order badges are decorative, and a text notice explains when
   the six-app dock is full.
-- The wizard honors `prefers-reduced-motion` by stopping the step transition.
+- The wizard honours `prefers-reduced-motion` by stopping the step transition.
 
 ### Known gaps
 
@@ -119,7 +119,7 @@ The embedded page at `/admin/` is derived from Cactarium and Glasshouse.
 - Many icon buttons carry `aria-label`, switches expose `aria-checked`, and
   toggles expose `aria-pressed`.
 - The page supports a light, dark, and auto theme.
-- The stylesheet honors `prefers-reduced-motion` by disabling transitions.
+- The stylesheet honours `prefers-reduced-motion` by disabling transitions.
 
 ### Known gaps
 

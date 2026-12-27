@@ -42,7 +42,7 @@ body:
     attributes:
       label: TV model, chassis, and firmware
       description: Use the full strings. Write "unknown" if you cannot confirm one.
-      placeholder: 55PUS8000/12, TPA256E/TPN256E, TPA256E_V056.002.236.191
+      placeholder: 55PUS8000/12, TPA256E/TPN256E, TPN256E_V056.002.236.191
     validations:
       required: true
 

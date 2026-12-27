@@ -15,7 +15,7 @@ covers which TVs can be rooted. This page covers the FreeTitan layer.
 
 | Model | Chassis | Firmware | Scope |
 | :--- | :--- | :--- | :--- |
-| `55PUS8000/12` | `TPA256E` / `TPN256E` | `TPA256E_V056.002.236.191` | Custom rootfs, data image, server, telemetry block, setup, Home hook, and persistent writes. |
+| `55PUS8000/12` | `TPA256E` / `TPN256E` | `TPN256E_V056.002.236.191` | Custom rootfs, data image, server, telemetry block, setup, Home hook, and persistent writes. |
 
 ## Reported
 

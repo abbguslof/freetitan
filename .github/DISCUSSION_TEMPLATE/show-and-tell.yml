@@ -9,7 +9,7 @@ body:
     id: model
     attributes:
       label: TV model, chassis, and firmware
-      placeholder: 55PUS8000/12, TPA256E/TPN256E, TPA256E_V056.002.236.191
+      placeholder: 55PUS8000/12, TPA256E/TPN256E, TPN256E_V056.002.236.191
     validations:
       required: true
 
@@ -33,7 +33,7 @@ body:
     id: files
     attributes:
       label: Profile, CSS, or catalog entry
-      description: Paste the sanitized JSON or code, or link a file. Include the licence and credit for any third-party work.
+      description: Paste the sanitised JSON or code, or link a file. Include the licence and credit for any third-party work.
 
   - type: textarea
     id: screenshots

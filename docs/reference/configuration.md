@@ -11,7 +11,7 @@ and can change between releases.
 | `/var/lib/freetitan/server.json` | Runtime config, mode `0600`. | First boot seed, `/api/settings`, pairing, and token claim. |
 | `/var/lib/freetitan/var/home-backgrounds/` | Uploaded Home pictures, named by content hash. | `POST /api/backgrounds`. |
 | `/var/lib/freetitan/var/home-wallpapers/` | Glasshouse-derived wallpaper sets and time-of-day pictures. | `/api/launcher/wallpapers/*`. |
-| `/var/lib/freetitan/var/titan-catalog.json` | Cached TitanOS app catalog. | The server. |
+| `/var/lib/freetitan/var/titan-catalog.json` | Cached Titan OS app catalog. | The server. |
 | `/etc/freetitan/catalog.json` | App tile manifest. | Seeded from `rootfs-overlay/`. |
 | `/run/freetitan/caps.json` | Capability contract. | Seeded from the image or a level layer. |
 | `/etc/freetitan/dashboard/` | Built `tv`, `setup`, and `remote` apps plus wallpapers and icons. | The boot hook when `dashboard.version` changes. |
@@ -70,8 +70,8 @@ credentials and app secret, MQTT password, HomeKit setup code, and device id.
 | `block_titanos` | boolean | Enable the telemetry, ACR, and ad-host block at start and on change. |
 | `weather.latitude`, `longitude` | decimal numbers or absent | Optional weather location. Both must be set. |
 | `debug` | boolean | Enable the hook debug channel. Keep it off in normal use. |
-| `apps` | TitanOS catalog codes | Ordered row for the embedded Glasshouse-derived launcher. |
-| `catalog.market`, `locale` | strings, defaults `NL`, `nl` | Query for the public TitanOS catalog. |
+| `apps` | Titan OS catalog codes | Ordered row for the embedded Glasshouse-derived launcher. |
+| `catalog.market`, `locale` | strings, defaults `NL`, `nl` | Query for the public Titan OS catalog. |
 | `catalog.model`, `firmware` | strings, empty | The catalog does not fetch until both are set. |
 | `background.kind` | `none`, `pictures`, `animated` | Background for the embedded launcher. |
 | `background.pictures` | `landscape`, `abstract`, `own` | Picture set for `kind: pictures`. |
@@ -168,7 +168,7 @@ origin. JSON routes require `Content-Type: application/json`.
 | `/api/launcher/wallpaper?slot=<name>` | none | One time-of-day wallpaper picture. |
 | `/api/launcher/apps` | none | Embedded launcher app row. |
 | `/api/launcher/weather` | none | Optional weather badge data. |
-| `/api/titan/catalog` | LAN | Cached TitanOS app catalog. |
+| `/api/titan/catalog` | LAN | Cached Titan OS app catalog. |
 | `/api/setup/home-hook` | LAN | Home hook status. |
 | `/api/tv/phi/next` | loopback | PHI job long poll for the hook. |
 | `/phi-hook.js` | none | The Home hook script. |

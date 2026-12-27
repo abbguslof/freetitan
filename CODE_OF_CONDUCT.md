@@ -3,9 +3,9 @@
 ## Scope
 
 This project covers modifying TVs you own. Do not use it to help with
-unauthorized access, harassment, or attacks on other people's devices.
+unauthorised access, harassment, or attacks on other people's devices.
 
-## Expected behavior
+## Expected behaviour
 
 - Be direct and technical. Disagreement about a design, a finding, or a test is
   welcome; personal attacks are not.

@@ -58,9 +58,10 @@ app launch (`deeplink`), remote keys (`rc`), keyboard input (`keyboard`), the
 installed-app list (`proxy`), and home state (`channels/state`). The toolkit
 note lists the payloads and Linux keycodes.
 
-This is a fallback for firmware where JointSpace app launch is blocked. FreeTitan
-does not ship an MQTT client; the FreeTitan server uses JointSpace and the PHI
-bridge.
+This is the vendor control channel, a fallback for firmware where JointSpace app
+launch is blocked. FreeTitan does not consume it; the FreeTitan server controls
+the TV over JointSpace and the PHI bridge. FreeTitan's own MQTT support is a
+separate Home Assistant bridge and does not use this channel.
 
 ## NAM/libnam generic shortcut (REPORTED / BUILT)
 
@@ -82,7 +83,7 @@ the same `generic` manifest shortcut. FreeTitan is installed on the lab TV,
 but a live NAM launch is still an open hardware check.
 Prometheus released this path under GPL-3.0-or-later;
 FreeTitan's helper is an independent MIT implementation from the observed ABI
-and behavior, not a copy of Prometheus code.
+and behaviour, not a copy of Prometheus code.
 
 See the toolkit's
 [NAM research note](https://github.com/abbguslof/philips-titanos-tools/blob/main/docs/research/60-nam-generic-shortcut-local-launch-2026-12-14.md)

@@ -11,7 +11,7 @@ devices you do not own.
   `TPA256E_V056.002.236.191`, and the replacement board on
   `TPN256E_V056.002.236.191`.
 - **Not claimed:** that every other Philips model or firmware uses the same
-  hooks, partitions, or browser behavior. Verify each model before use.
+  hooks, partitions, or browser behaviour. Verify each model before use.
 - **Welcome:** reports and pull requests for other models and firmware
   versions.
 - **Not claimed:** remote exploitation, bypassing Widevine or other DRM, or
@@ -23,7 +23,7 @@ devices you do not own.
 - It appends a hook to `/mtd_rwarea/apdat/customer_env.sh` and writes backups
   and a dashboard URL under `/mtd_rwarea/apdat`.
 - It starts a local server on `:8088` and sets an access code at first run.
-- It blocks TitanOS telemetry, ACR, and known ad-bidding hosts by default.
+- It blocks Titan OS telemetry, ACR, and known ad-bidding hosts by default.
   `app.titanos.tv` stays reachable so stock NetTV sign-up and Wi-Fi setup work.
 - The optional Home hook copies the native PHI page under `/swdl/UI` and adds
   a loader. It removes the cloud home from the screen.
@@ -50,7 +50,7 @@ NFSB images.
   and phone cannot send a header from an `<img>` tag. The content hash is the
   only protection; anyone on the LAN who knows the URL can view that picture.
   The list, upload, and remove routes stay authenticated.
-- **Telemetry block.** The first run blocks known TitanOS telemetry, ACR, and
+- **Telemetry block.** The first run blocks known Titan OS telemetry, ACR, and
   ad-bidding hosts. `app.titanos.tv` stays reachable for NetTV sign-up and
   Wi-Fi setup. The stock TV may still contact other vendor endpoints. Turn the
   block off in Settings if the cloud keyboard is needed.

@@ -108,7 +108,7 @@
 - Add root-first README and docs index links that point to the Philips Titan OS
   Toolkit when the TV is not rooted yet, and add a Support section matching the
   toolkit.
-- Fix the first-run app selection so the Home and All apps views honor the
+- Fix the first-run app selection so the Home and All apps views honour the
   chosen ids and order, and run the wizard's app list from the live catalog.
 - Fix wizard controls for the TV remote: Enter/OK activates the focused control,
   Back/Escape returns, clicks move the focus ring, and the privacy and Home
@@ -118,7 +118,7 @@
   rooted, with the boot chain stock. Record the first-run setup fixes, loopback
   trust for the TV Home iframe, `app.titanos.tv` reachability for Wi-Fi setup,
   and the `ready`/`alive` heartbeat that keeps `phi-hook.js` from bouncing back
-  to TitanOS.
+  to Titan OS.
 - Fix custom-rootfs boot on the stock enforcing policy: use the toolkit BusyBox
   `losetup` so the data image mounts read-write, and copy the stock
   `iptables`/`ip6tables` binaries into the data bin so firewall and telemetry
@@ -131,9 +131,9 @@
 
 ## 0.4.0
 
-- Block TitanOS telemetry, ACR, and the known ad-bidding hosts, not only the
+- Block Titan OS telemetry, ACR, and the known ad-bidding hosts, not only the
   cloud home. The rule set is derived from the public smart-TV blocklist in
-  `philips-titan-tools`.
+  `philips-titanos-tools`.
 - Replace the Online pill and the dot beside the wordmark with the clock, an
   optional weather line, and the TV's own app logos.
 - Add 12/24-hour clocks, five date formats, custom backgrounds with one,
@@ -150,7 +150,7 @@ Privacy, security, and a real Home.
 - Remove the old Cinema design and its review assets.
 - Add a first-run access code with a same-site session on the TV.
 - Add one-click install and restore for the native Home hook.
-- Block the TitanOS cloud home by default for new installs.
+- Block the Titan OS cloud home by default for new installs.
 - Add privacy and Home controls to the TV settings and the phone remote.
 - Rewrite the README around plain-language benefits and current screenshots.
 - Cut the image to about 23 MB.
@@ -189,7 +189,7 @@ First public release.
 - `freetitan-init` service control, server supervision, and the BusyBox httpd
   fallback.
 - Cactarium-inspired server: JointSpace, telemetry, MQTT/Home Assistant, the
-  TitanOS cloud-launcher block, and the PHI bridge.
+  Titan OS cloud-launcher block, and the PHI bridge.
 - Optional Home hook and installer.
 - Cinema dashboard, 50 generated scenes, and refreshed screenshots.
 - Host tests, Go tests, CI, and release documentation.

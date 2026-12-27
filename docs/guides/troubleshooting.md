@@ -67,7 +67,7 @@ error. Current builds block only telemetry, ACR, and ad hosts and remove the old
 suffix rules on server start; the Home hook hides the cloud home. Restart the
 server after upgrading, and check that `app.titanos.tv` resolves on the TV.
 
-## Home shows FreeTitan briefly then returns to TitanOS
+## Home shows FreeTitan briefly then returns to Titan OS
 
 `phi-hook.js` expects the launcher iframe to send `ready` and an `alive`
 message every 2 seconds. The FreeTitan dashboard now sends both. Rebuild the UI
