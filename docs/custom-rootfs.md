@@ -110,8 +110,8 @@ python3 tools/deploy_custom_rootfs.py --host <TV_IP> --timeout 3500
 
 The deploy resumes a partial `.part` file, verifies SHA-256 on the TV, and
 prints transfer progress. It backs up the current data image; pass
-`--keep-data` to skip the data push. The TV's USB-over-Ethernet path has been
-very slow (tens of KB/s) on this unit; prefer USB for the rootfs.
+`--keep-data` to skip the data push. The TV's USB-over-Ethernet path runs at
+tens of KB/s on this unit; prefer USB for the rootfs.
 
 ## Boot and use
 
