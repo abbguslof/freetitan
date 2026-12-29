@@ -25,7 +25,7 @@ These results come from the lab TV and the host test suite.
 | First-run setup | The wizard runs from the TV remote and saves the profile and access code. The TV's own browser is trusted over loopback, so the Home iframe stays signed in. | [Testing](docs/guides/testing.md) |
 | Home hook | The hook is installed over the native PHI page. Home sends `ready` and a 2 second `alive` heartbeat, and the TV browser receives both. | [Server](docs/server.md) |
 | Boot chain | FreeTitan keeps the signed boot chain, stock kernel, and NFSB images untouched. | [Architecture](docs/architecture.md) |
-| Other models | Only the `55PUS8000/12` has been tested. | [Compatibility](docs/COMPATIBILITY.md) |
+| Other models | Only the `55PUS8000/12` has been tested by the maintainer. One owner reported a run on the `55PUS8500/62`. | [Compatibility](docs/COMPATIBILITY.md) |
 
 ## Host-tested
 
@@ -80,6 +80,11 @@ External control-surface reports cover `55PML9019/12` (`TPN248E`) and
 `77OLED759/12`. They are not root reports and were not reproduced here. See
 [Titan OS control surfaces](docs/reference/titan-os-control.md) and the toolkit
 research note.
+
+**REPORTED:** the built-in Home runs on a rooted `55PUS8500/62`
+(`TPN256E_V056.010.035.001`). The wizard and the Home hook work. This firmware
+does not source `customer_env.sh`, so the custom rootfs starts from the
+`/swdl/telnet/telnetd` hook. The maintainer has not reproduced this result.
 
 ## Recovery
 

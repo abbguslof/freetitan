@@ -47,6 +47,7 @@ export type State = {
     inputs?: InputState[];
   };
   mqtt?: { enabled: boolean; connected: boolean; error?: string };
+  stats?: { addresses?: string[] };
 };
 
 export type FeaturedItem = { title: string; meta?: string; summary?: string };

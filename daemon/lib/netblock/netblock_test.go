@@ -1,6 +1,7 @@
 package netblock
 
 import (
+	"encoding/hex"
 	"strings"
 	"testing"
 )
@@ -24,28 +25,32 @@ func TestSync(t *testing.T) {
 		}
 		return nil
 	}
-	for _, tool := range tools { // left by an earlier version
-		installed[tool+" OUTPUT "+strings.Join(legacy[0], " ")] = 1
+	for _, old := range legacy { // every rule left by an earlier version
+		for _, tool := range tools {
+			installed[tool+" OUTPUT "+strings.Join(old, " ")] = 1
+		}
 	}
 	if err := Sync(true); err != nil {
 		t.Fatal(err)
 	}
-	for _, tool := range tools {
-		if installed[tool+" OUTPUT "+strings.Join(legacy[0], " ")] != 0 {
-			t.Fatal("legacy rule not removed")
-		}
-		delete(installed, tool+" OUTPUT "+strings.Join(legacy[0], " "))
-	}
 	if err := Sync(true); err != nil { // idempotent
 		t.Fatal(err)
 	}
+	positive := 0
 	for k, n := range installed {
+		if n == 0 {
+			continue
+		}
 		if n != 1 {
 			t.Fatalf("%s installed %d times", k, n)
 		}
+		if strings.Contains(k, "|00|") {
+			t.Fatalf("legacy rule left installed: %s", k)
+		}
+		positive++
 	}
-	if len(installed) != len(rules)*len(tools) {
-		t.Fatalf("installed %d rules, want %d", len(installed), len(rules)*len(tools))
+	if positive != len(rules)*len(tools) {
+		t.Fatalf("installed %d rules, want %d", positive, len(rules)*len(tools))
 	}
 	if err := Sync(false); err != nil {
 		t.Fatal(err)
@@ -77,5 +82,71 @@ func TestNoWholeTitanOSSuffix(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("legacy whole-suffix rules are not cleaned up")
+	}
+}
+
+// wireName encodes a host name as it appears in a DNS query.
+func wireName(host string) string {
+	var b strings.Builder
+	for _, label := range strings.Split(host, ".") {
+		b.WriteByte(byte(len(label)))
+		b.WriteString(label)
+	}
+	b.WriteByte(0)
+	return b.String()
+}
+
+// decodeHexString decodes the iptables --hex-string syntax, in which hex bytes
+// sit between pipes and the rest is literal text.
+func decodeHexString(t *testing.T, pattern string) string {
+	t.Helper()
+	var b strings.Builder
+	for i, part := range strings.Split(pattern, "|") {
+		if i%2 == 0 {
+			b.WriteString(part)
+			continue
+		}
+		raw, err := hex.DecodeString(strings.ReplaceAll(part, " ", ""))
+		if err != nil {
+			t.Fatalf("bad hex string %q: %v", pattern, err)
+		}
+		b.Write(raw)
+	}
+	return b.String()
+}
+
+func TestDNSRuleMatchesQueryNames(t *testing.T) {
+	for _, tc := range []struct {
+		domain, host string
+		want         bool
+	}{
+		{"springserve.com", "springserve.com", true},
+		{"springserve.com", "tiles.springserve.com", true},
+		{"springserve.com", "tiles.springserve.com.home", true},
+		{"corio.com", "corio.com.example", true}, // accepted trade-off
+		{"springserve.com", "xspringserve.com", false},
+		{"springserve.com", "springserve.community", false},
+		{"events.prod.titanos.tv", "app.titanos.tv", false},
+	} {
+		pattern := decodeHexString(t, dnsSuffix(tc.domain))
+		if got := strings.Contains(wireName(tc.host), pattern); got != tc.want {
+			t.Errorf("rule for %s matches %s = %v, want %v", tc.domain, tc.host, got, tc.want)
+		}
+	}
+}
+
+func TestLegacyRemovesRootLabelRules(t *testing.T) {
+	// Literal rules as 0.4 installed them.
+	for _, want := range []string{
+		"-p udp --dport 53 -m string --algo bm --icase --hex-string |0b|springserve|03|com|00| -m comment --comment freetitan-block-titanos -j REJECT",
+		"-p tcp --dport 53 -m string --algo bm --icase --hex-string |0b|springserve|03|com|00| -m comment --comment freetitan-block-titanos -j REJECT --reject-with tcp-reset",
+	} {
+		found := false
+		for _, r := range legacy {
+			found = found || strings.Join(r, " ") == want
+		}
+		if !found {
+			t.Errorf("no cleanup for the 0.4 rule: %s", want)
+		}
 	}
 }
