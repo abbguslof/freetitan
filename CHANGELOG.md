@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Block telemetry and ad hosts when the network adds a search suffix to DNS
+  names (`host.domain.home`). An upgrade removes the 0.4 DNS rules.
 - Surface the existing MQTT and Home Assistant bridge across the product. The
   setup wizard has a **Smart home** step for an optional MQTT broker, the phone
   remote has a **Home Assistant & MQTT** card, TV Settings shows the bridge
