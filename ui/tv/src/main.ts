@@ -29,9 +29,10 @@ import {
   type State,
   type WeatherInfo,
 } from "./api";
+import { fixedGrid, focusedNode, layoutGrid, moveHorizontal, moveVertical, type Grid as FocusGrid } from "./grid";
 
 type Data = { settings: Settings; apps: AppEntry[]; backgrounds: BackgroundPicture[]; caps: Caps; state: State; homeHook: HomeHook | null };
-type Grid = { rows: HTMLElement[][]; row: number; col: number };
+type Grid = FocusGrid<HTMLElement>;
 
 const MOCK = new URLSearchParams(location.search).has("mock");
 const IN_FRAME = window.parent !== window;
@@ -64,7 +65,7 @@ function onHookMessage(event: MessageEvent): void {
     void refreshConfig();
   } else if (message.type === "home") {
     if (overlayGrid) closeOverlay();
-    homeGrid.row = homeGrid.rows[0]?.length ? 0 : firstNonEmptyRow(homeGrid.rows);
+    homeGrid.row = homeGrid.rows[0]?.nodes.length ? 0 : firstNonEmptyRow(homeGrid.rows.map((row) => row.nodes));
     homeGrid.col = 0;
     paintFocus();
   } else if (message.type === "key") {
@@ -219,8 +220,9 @@ function mockData(): Data {
 let data: Data = emptyData();
 let homeGrid: Grid = { rows: [], row: 0, col: 0 };
 let overlayGrid: Grid | null = null;
+let overlayFixedGrid = false;
+let overlayGridTimer = 0;
 let overlayEl: HTMLElement | null = null;
-let overlayPerRow = 4;
 let idleEl: HTMLElement | null = null;
 let toastEl: HTMLElement | null = null;
 let toastTimer: number | undefined;
@@ -278,14 +280,29 @@ function errText(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-function toast(message: string, bad = false): void {
+function toast(message: string, bad = false, ms = 3200): void {
   if (!toastEl) return;
   toastEl.textContent = message;
   toastEl.className = "toast on" + (bad ? " bad" : "");
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => {
     if (toastEl) toastEl.className = "toast";
-  }, 3200);
+  }, ms);
+}
+
+// Server pages (/admin/, /remote/) are for a phone or computer. In the TV home
+// frame the page origin is localhost, so show the TV's LAN address instead of
+// navigating the home frame.
+function openServerPage(path: string): void {
+  closeOverlay();
+  if (!IN_FRAME) {
+    window.open(location.origin + path, "_blank", "noopener");
+    return;
+  }
+  const address = data.state.stats?.addresses?.[0] || "<TV IP>";
+  const host = address.includes(":") ? "[" + address + "]" : address;
+  const port = location.port ? ":" + location.port : "";
+  toast("Open http://" + host + port + path + " on your phone or computer", false, 10000);
 }
 
 function monogram(label: string): HTMLElement {
@@ -571,15 +588,13 @@ function activeGrid(): Grid {
 function paintFocus(): void {
   for (const node of document.querySelectorAll<HTMLElement>(".focus")) node.classList.remove("focus");
   const grid = activeGrid();
-  const node = grid.rows[grid.row]?.[grid.col];
+  const node = focusedNode(grid);
   if (!node) return;
   node.classList.add("focus");
   node.focus({ preventScroll: true });
-  if (!overlayGrid) {
-    const homeEl = document.querySelector<HTMLElement>(".home");
-    if (homeEl && node.closest(".hero-screen")) homeEl.scrollTo({ top: 0, behavior: "auto" });
-    else node.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }
+  const homeEl = document.querySelector<HTMLElement>(".home");
+  if (!overlayGrid && homeEl && node.closest(".hero-screen")) homeEl.scrollTo({ top: 0, behavior: "auto" });
+  else node.scrollIntoView({ block: "nearest", inline: "nearest" });
   const appId = node.dataset.app;
   if (appId) {
     const app = findApp(appId);
@@ -602,50 +617,55 @@ function buildHomeGrid(): void {
   for (let i = 0; i < gridTiles.length; i += 6) rows.push(gridTiles.slice(i, i + 6));
   if (rows.length === 2 && !pinned.length && !gridTiles.length) rows.push([]);
   const start = pinned.length ? 0 : firstNonEmptyRow(rows);
-  homeGrid = { rows, row: start, col: 0 };
+  homeGrid = { ...fixedGrid(rows), row: start };
 }
 
-function moveFocus(dx: number, dy: number): void {
+function moveFocus(dx: -1 | 0 | 1, dy: -1 | 0 | 1): void {
   const grid = activeGrid();
-  if (dy !== 0 && grid.rows.length) {
-    let row = grid.row;
-    for (let i = 0; i < grid.rows.length; i++) {
-      row = (row + dy + grid.rows.length) % grid.rows.length;
-      if (grid.rows[row].length) {
-        grid.row = row;
-        grid.col = Math.min(grid.col, grid.rows[row].length - 1);
-        break;
-      }
-    }
-  }
-  if (dx !== 0) {
-    const items = grid.rows[grid.row];
-    if (items && items.length) grid.col = (grid.col + dx + items.length) % items.length;
-  }
+  if (dy !== 0) moveVertical(grid, dy);
+  if (dx !== 0) moveHorizontal(grid, dx);
   paintFocus();
 }
 
-function gridFrom(nodes: HTMLElement[], perRow: number): Grid {
-  const rows: HTMLElement[][] = [];
-  for (let i = 0; i < nodes.length; i += perRow) rows.push(nodes.slice(i, i + perRow));
-  return { rows, row: 0, col: 0 };
+// overlayLayout reads the D-pad grid from the rendered sheet. Settings columns
+// count as columns only while the stylesheet shows them side by side.
+function overlayLayout(sheet: HTMLElement): Grid {
+  const columns = Array.from(sheet.querySelectorAll<HTMLElement>(".settings-col"));
+  const sideBySide = new Set(columns.map((column) => Math.round(column.getBoundingClientRect().left))).size > 1;
+  const nodes = Array.from(sheet.querySelectorAll<HTMLElement>("[data-focus]"));
+  return layoutGrid(
+    nodes.map((node) => ({
+      node,
+      box: node.getBoundingClientRect(),
+      column: sideBySide ? columns.findIndex((column) => column.contains(node)) + 1 : 0,
+    })),
+  );
 }
 
 function closeOverlay(): void {
   if (overlayEl) overlayEl.remove();
   overlayEl = null;
   overlayGrid = null;
+  overlayFixedGrid = false;
   paintFocus();
+}
+
+function scheduleOverlayGridRefresh(): void {
+  window.clearTimeout(overlayGridTimer);
+  overlayGridTimer = window.setTimeout(() => {
+    if (!overlayEl || overlayFixedGrid) return;
+    const focused = document.activeElement instanceof HTMLElement && overlayEl.contains(document.activeElement) ? document.activeElement : undefined;
+    syncOverlayFocus(focused);
+  }, 150);
 }
 
 function syncOverlayFocus(preferred?: HTMLElement): void {
   if (!overlayEl) return;
   const prev = overlayGrid;
-  const nodes = Array.from(overlayEl.querySelectorAll<HTMLElement>("[data-focus]")).filter((node) => node.offsetParent !== null);
-  overlayGrid = gridFrom(nodes, overlayPerRow);
+  overlayGrid = overlayLayout(overlayEl);
   if (preferred) {
     for (let r = 0; r < overlayGrid.rows.length; r++) {
-      const c = overlayGrid.rows[r].indexOf(preferred);
+      const c = overlayGrid.rows[r].nodes.indexOf(preferred);
       if (c >= 0) {
         overlayGrid.row = r;
         overlayGrid.col = c;
@@ -654,12 +674,12 @@ function syncOverlayFocus(preferred?: HTMLElement): void {
     }
   } else if (prev) {
     overlayGrid.row = Math.min(prev.row, Math.max(overlayGrid.rows.length - 1, 0));
-    overlayGrid.col = Math.min(prev.col, Math.max((overlayGrid.rows[overlayGrid.row]?.length ?? 1) - 1, 0));
+    overlayGrid.col = Math.min(prev.col, Math.max((overlayGrid.rows[overlayGrid.row]?.nodes.length ?? 1) - 1, 0));
   }
   paintFocus();
 }
 
-function openOverlay(title: string, body: HTMLElement, perRow: number, subtitle?: string): void {
+function openOverlay(title: string, body: HTMLElement, subtitle?: string): void {
   closeOverlay();
   const back = el("div", "overlay");
   const sheet = el("div", "sheet");
@@ -678,8 +698,8 @@ function openOverlay(title: string, body: HTMLElement, perRow: number, subtitle?
   });
   document.getElementById("app")!.append(back);
   overlayEl = back;
-  overlayPerRow = perRow;
-  overlayGrid = gridFrom(Array.from(sheet.querySelectorAll<HTMLElement>("[data-focus]")), perRow);
+  overlayFixedGrid = false;
+  overlayGrid = overlayLayout(sheet);
   paintFocus();
 }
 
@@ -700,7 +720,7 @@ function openSearch(): void {
   const syncGrid = () => {
     if (!overlayEl) return;
     const nodes = Array.from(overlayEl.querySelectorAll<HTMLElement>("[data-focus]"));
-    overlayGrid = { rows: nodes.map((n) => [n]), row: 0, col: 0 };
+    overlayGrid = fixedGrid(nodes.map((n) => [n]));
   };
 
   const renderResults = () => {
@@ -749,8 +769,9 @@ function openSearch(): void {
       event.preventDefault();
       event.stopPropagation();
       const first = overlayEl?.querySelector<HTMLElement>(".search-result");
-      if (first && overlayGrid) {
-        overlayGrid.row = 1;
+      const row = overlayGrid && first ? overlayGrid.rows.findIndex((r) => r.nodes[0] === first) : -1;
+      if (overlayGrid && row >= 0) {
+        overlayGrid.row = row;
         overlayGrid.col = 0;
         paintFocus();
       }
@@ -761,7 +782,8 @@ function openSearch(): void {
     }
   });
 
-  openOverlay("Search", body, 1, "Search the full app library.");
+  openOverlay("Search", body, "Search the full app library.");
+  overlayFixedGrid = true;
   renderResults();
   input.focus();
 }
@@ -802,17 +824,11 @@ function openMore(): void {
   addTool("Inputs", () => { closeOverlay(); openInputs(); });
   addTool("Ambilight", () => { closeOverlay(); openAmbilight(); });
   addTool("Settings", () => { closeOverlay(); openSettings(); });
-  for (const [label, href] of [["Server settings", "/admin/"], ["Phone remote", "/remote/"]]) {
-    const a = document.createElement("a");
-    a.className = "app-card";
-    a.href = href;
-    a.dataset.focus = "1";
-    a.append(el("span", "mono", label.slice(0, 1).toUpperCase()));
-    a.append(el("span", "app-name", label));
-    tools.append(a);
+  for (const [label, path] of [["Server settings", "/admin/"], ["Phone remote", "/remote/"]]) {
+    addTool(label, () => openServerPage(path));
   }
   body.append(tools);
-  openOverlay("More", body, 4, hiddenApps.length ? "Hidden apps and TV tools." : "TV tools. Set hidden in catalog.json to keep an app here.");
+  openOverlay("More", body, hiddenApps.length ? "Hidden apps and TV tools." : "TV tools. Set hidden in catalog.json to keep an app here.");
 }
 
 function openInputs(): void {
@@ -833,7 +849,7 @@ function openInputs(): void {
     });
     grid.append(card);
   }
-  openOverlay("Inputs", grid, 4, "The TV's own inputs.");
+  openOverlay("Inputs", grid, "The TV's own inputs.");
 }
 
 function chip(label: string, onClick: () => void): HTMLButtonElement {
@@ -857,7 +873,7 @@ function openAmbilight(): void {
   for (const mode of ["internal", "expert", "lounge"]) modes.append(chip(mode, () => void ambilight({ mode })));
   body.append(el("h3", "sheet-sub", "Power"), power, el("h3", "sheet-sub", "Mode"), modes);
   body.append(el("p", "hint", "Expert lets the server address each LED. Internal is the TV's own safe mode."));
-  openOverlay("Ambilight", body, 3);
+  openOverlay("Ambilight", body);
   void getAmbilight()
     .then((state: Ambilight) => {
       if (state.power) markChip(power, state.power);
@@ -1062,19 +1078,14 @@ function openSettings(): void {
   panel.append(settingRow("About", aboutLines));
 
   const links = el("div", "setting-actions");
-  for (const [label, href] of [["Phone remote", "/remote/"], ["Server settings", "/admin/"]]) {
-    const a = document.createElement("a");
-    a.className = "chip";
-    a.href = href;
-    a.textContent = label;
-    a.dataset.focus = "1";
-    links.append(a);
+  for (const [label, path] of [["Phone remote", "/remote/"], ["Server settings", "/admin/"]]) {
+    links.append(button(label, "chip", () => openServerPage(path)));
   }
   panel.append(links);
   right.append(panel);
 
   body.append(left, right);
-  openOverlay("Settings", body, 4);
+  openOverlay("Settings", body);
 }
 
 async function togglePrivacy(block: boolean): Promise<void> {
@@ -1456,8 +1467,7 @@ function onKey(event: KeyboardEvent): void {
     moveFocus(right ? 1 : left ? -1 : 0, down ? 1 : up ? -1 : 0);
   } else if (key === "Enter" || code === 13) {
     event.preventDefault();
-    const grid = activeGrid();
-    grid.rows[grid.row]?.[grid.col]?.click();
+    focusedNode(activeGrid())?.click();
   }
 }
 
@@ -1509,6 +1519,8 @@ function startTimers(): void {
 function startUi(): void {
   render();
   startTimers();
+  window.addEventListener("resize", scheduleOverlayGridRefresh);
+  if (document.fonts && document.fonts.ready) void document.fonts.ready.then(() => scheduleOverlayGridRefresh());
   window.addEventListener("keydown", onKey);
   document.addEventListener("pointerdown", () => {
     lastInput = Date.now();

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 import json
+import shutil
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -20,6 +22,12 @@ class TestTVUI(unittest.TestCase):
             "src/style.css",
         ):
             self.assertTrue((UI / name).is_file(), name)
+
+    def test_focus_grid(self):
+        if not shutil.which("npm") or not (UI / "node_modules").is_dir():
+            self.skipTest("build ui/tv first")
+        result = subprocess.run(["npm", "test"], cwd=UI, capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_consumes_catalog_and_control_api(self):
         source = (UI / "src" / "api.ts").read_text(encoding="utf-8")

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Fix D-pad navigation in the Home overlays. All five tools in **More** are
+  reachable. In **Settings**, Up and Down stay in one column, and Left and Right
+  cross between columns. Hidden controls no longer take focus. Down from the
+  search field moves to the first result.
+- **Server settings** and **Phone remote** no longer replace the Home on the TV.
+  The TV shows the address to open on a phone or computer. A desktop browser
+  opens a new tab.
 - Block telemetry and ad hosts when the network adds a search suffix to DNS
   names (`host.domain.home`). An upgrade removes the 0.4 DNS rules.
 - Surface the existing MQTT and Home Assistant bridge across the product. The
